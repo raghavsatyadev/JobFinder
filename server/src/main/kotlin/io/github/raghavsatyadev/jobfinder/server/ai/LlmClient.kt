@@ -12,6 +12,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.AiRoute
 import io.github.raghavsatyadev.jobfinder.shared.model.AiTask
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.timeout
@@ -199,6 +200,11 @@ class LlmClient(
     val lanes = lanes?.takeIf { keyId != null }
     if (lanes != null && !lanes.tryEnter(task, target.routeId)) return Sent.Busy
     var used = false
+    // Someone waits on form help: an online model with others behind it gets a short limit, so a
+    // stuck one hands over in seconds rather than minutes. Hitting that limit does not rest the
+    // key.
+    val hurried = task == AiTask.ANSWERS && keyId != null && !cli && !last
+    val config = if (hurried) target.config.hurried() else target.config
     try {
       if (keyId != null && !cli && pool?.take(keyId) == false) return Sent.Unavailable
       used = true
@@ -210,7 +216,7 @@ class LlmClient(
             gate.withTurn(task) {
               chatWith(target.config, system, user, schemaName, schema, maxTokens, last)
             }
-          else -> chatWith(target.config, system, user, schemaName, schema, maxTokens, last)
+          else -> chatWith(config, system, user, schemaName, schema, maxTokens, last)
         }
       if (keyId != null && !cli) pool?.record(keyId, answer.inputTokens + answer.outputTokens)
       health?.succeeded(target.routeId)
@@ -225,6 +231,7 @@ class LlmClient(
       // A CLI source at its limit is busy, not broken.
       throw e
     } catch (e: LlmException) {
+      if (hurried && (e.cause as? RetryableException)?.message == TIMEOUT) throw e
       // A stuck or empty model would cost every following call the same wait.
       if (keyId != null && !cli) pool?.rest(keyId, AiKeyPool.FAILED_REST_MS)
       health?.failed(target.routeId, target.name, e)
@@ -329,7 +336,10 @@ class LlmClient(
         }
         payload
       } catch (e: HttpRequestTimeoutException) {
-        throw RetryableException("timeout", e)
+        throw RetryableException(TIMEOUT, e)
+      } catch (e: SocketTimeoutException) {
+        // No bytes for the socket timeout: as stuck as a request timeout.
+        throw RetryableException(TIMEOUT, e)
       } catch (e: CancellationException) {
         throw e
       } catch (e: LlmException) {
@@ -354,6 +364,21 @@ class LlmClient(
 
     /** The longest single wait for a lane, before the call looks at all its models again. */
     private const val LANE_POLL_MS = 15_000L
+
+    /** Per online model for form help when another model can take over. */
+    private const val HURRIED_TIMEOUT_MS = 20_000L
+
+    private const val TIMEOUT = "timeout"
+
+    private fun LlmConfig.hurried() =
+      LlmConfig(
+        provider,
+        baseUrl,
+        model,
+        apiKey,
+        connectTimeoutMs,
+        minOf(requestTimeoutMs, HURRIED_TIMEOUT_MS),
+      )
 
     /** At most this many calls of one task side by side. */
     private const val MAX_PARALLEL = 6
