@@ -2,34 +2,58 @@ package io.github.raghavsatyadev.jobfinder.server.ai
 
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProblem
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProblemKind
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import org.slf4j.LoggerFactory
 
 /**
- * Which model sources keep failing, for Settings and the desktop's warning. A refused key is a
- * problem at once; other errors after [FAILING_AFTER] in a row. Rate limits and quota never count:
- * the work just goes to the next model. One answer clears the source.
+ * Which model sources keep failing, for Settings and the desktop's warning. A refused key, or
+ * [FAILING_AFTER] other errors in a row, pauses the source for every kind of work for [PAUSE_MS]:
+ * the work goes to the other models meanwhile. Rate limits and quota never count. One answer, an
+ * edited key or a restarted Ollama clears it at once; when the pause ends it is tried again from a
+ * clean count. Pauses are kept in [pauseFile] across restarts.
  */
-class AiHealth(private val clock: () -> Long = System::currentTimeMillis) {
+class AiHealth(
+  private val pauseFile: Path? = null,
+  private val clock: () -> Long = System::currentTimeMillis,
+) {
   private val log = LoggerFactory.getLogger(AiHealth::class.java)
-  private val streaks = ConcurrentHashMap<String, AiProblem>()
+  private val streaks = ConcurrentHashMap<String, AiProblem>(read())
   private val expired = ConcurrentHashMap<String, AiProblem>()
   private val _problems = MutableStateFlow<List<AiProblem>>(emptyList())
+
+  init {
+    publish()
+  }
 
   /** The sources with a problem now, the oldest first. */
   val problems: StateFlow<List<AiProblem>> = _problems.asStateFlow()
 
+  /** Whether no work should try [routeId] now; a pause that has ended is cleared here. */
+  fun paused(routeId: String): Boolean {
+    val problem = streaks[routeId] ?: return false
+    if (problem.pausedUntil == 0L) return false
+    if (problem.pausedUntil > clock()) return true
+    if (streaks.remove(routeId, problem)) changed()
+    return false
+  }
+
   fun succeeded(routeId: String) {
-    if (streaks.remove(routeId) != null) publish()
+    if (streaks.remove(routeId) != null) changed()
   }
 
   fun failed(routeId: String, name: String, error: Throwable) {
     val refused = error is AuthRefusedException
-    val detail = error.message.orEmpty().take(DETAIL_CHARS)
+    val detail = reason(routeId, error)
     val before = streaks[routeId]
+    val failures = (before?.failures ?: 0) + 1
+    val pause = refused || failures >= FAILING_AFTER
     val now =
       AiProblem(
         routeId = routeId,
@@ -37,13 +61,15 @@ class AiHealth(private val clock: () -> Long = System::currentTimeMillis) {
         kind = if (refused) AiProblemKind.KEY_REFUSED else AiProblemKind.FAILING,
         detail = detail,
         since = before?.since ?: clock(),
-        failures = (before?.failures ?: 0) + 1,
+        failures = failures,
+        pausedUntil =
+          before?.pausedUntil?.takeIf { it > 0 } ?: if (pause) clock() + PAUSE_MS else 0,
       )
     streaks[routeId] = now
-    if (shown(now) && (before == null || !shown(before) || before.kind != now.kind)) {
-      log.warn("{} has a problem: {} ({})", name, now.kind, detail)
+    if (pause && (before == null || before.pausedUntil == 0L)) {
+      log.warn("{} paused for a day after {} failures: {}", name, failures, detail)
     }
-    publish()
+    changed()
   }
 
   /** [routeId]'s key expired ([at]); `null` [at] clears it once the date is moved. */
@@ -56,15 +82,19 @@ class AiHealth(private val clock: () -> Long = System::currentTimeMillis) {
     if (changed) publish()
   }
 
-  /** The key was removed: nothing more to say about it. */
+  /** The key was edited or removed, or the source restarted: try it again at once. */
   fun forget(routeId: String) {
     val a = streaks.remove(routeId)
     val b = expired.remove(routeId)
-    if (a != null || b != null) publish()
+    if (a != null || b != null) changed()
   }
 
-  private fun shown(p: AiProblem) =
-    p.kind == AiProblemKind.KEY_REFUSED || p.failures >= FAILING_AFTER
+  private fun shown(p: AiProblem) = p.pausedUntil > 0
+
+  private fun changed() {
+    publish()
+    write()
+  }
 
   private fun publish() {
     _problems.value =
@@ -73,8 +103,49 @@ class AiHealth(private val clock: () -> Long = System::currentTimeMillis) {
         .sortedBy { it.since }
   }
 
+  private fun read(): Map<String, AiProblem> =
+    try {
+      val file = pauseFile
+      if (file == null || !Files.exists(file)) emptyMap()
+      else
+        json
+          .decodeFromString(LIST, Files.readString(file))
+          .filter { it.pausedUntil > clock() }
+          .associate { it.routeId to it.copy(carriedOver = true) }
+    } catch (e: Exception) {
+      log.warn("Could not read the AI pauses: {}", e.message)
+      emptyMap()
+    }
+
+  private fun write() {
+    val file = pauseFile ?: return
+    try {
+      Files.createDirectories(file.parent)
+      Files.writeString(file, json.encodeToString(LIST, streaks.values.filter(::shown)))
+    } catch (e: Exception) {
+      log.warn("Could not keep the AI pauses: {}", e.message)
+    }
+  }
+
   private companion object {
     const val FAILING_AFTER = 3
-    const val DETAIL_CHARS = 240
+    const val PAUSE_MS = 24 * 60 * 60 * 1000L
+    const val DETAIL_CHARS = 200
+    val LIST = ListSerializer(AiProblem.serializer())
+    val json = Json { ignoreUnknownKeys = true }
+
+    /** What went wrong, in words a person reads: the cause, not the wrapped message. */
+    fun reason(routeId: String, error: Throwable): String {
+      val messages = generateSequence(error) { it.cause }.mapNotNull { it.message }.toList()
+      val all = messages.joinToString(" ").lowercase()
+      return when {
+        error is AuthRefusedException -> "the site refused the key"
+        "failed to connect" in all || "connection refused" in all ->
+          if (routeId == AiProblem.LOCAL_ID && ":11434" in all) "Ollama is not running"
+          else "the site could not be reached"
+        "timeout" in all || "timed out" in all -> "no answer in time"
+        else -> (messages.lastOrNull() ?: "unknown error").take(DETAIL_CHARS)
+      }
+    }
   }
 }

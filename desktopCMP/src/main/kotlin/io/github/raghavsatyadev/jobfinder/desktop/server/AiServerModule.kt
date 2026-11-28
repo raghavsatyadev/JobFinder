@@ -23,6 +23,7 @@ import io.github.raghavsatyadev.jobfinder.server.ai.PromptBook
 import io.github.raghavsatyadev.jobfinder.server.ai.PromptTrials
 import io.github.raghavsatyadev.jobfinder.server.db.ServerDatabase
 import io.github.raghavsatyadev.jobfinder.server.parsing.custom.RoomAiUsageRecorder
+import io.github.raghavsatyadev.jobfinder.shared.model.AiTask
 import io.github.raghavsatyadev.jobfinder.shared.repository.AiPromptsRepository
 import io.github.raghavsatyadev.jobfinder.ui.platform.LocalModels
 import java.io.File
@@ -55,8 +56,9 @@ internal fun aiServerModule(dataDir: File) = module {
       health = get(),
     )
   }
-  // Which model sources keep failing, for Settings and the desktop's warning.
-  single { AiHealth() }
+  // Which model sources keep failing, for Settings and the desktop's warning; failing ones rest a
+  // day.
+  single { AiHealth(dataDir.resolve(AI_PAUSES_FILE).toPath()) }
   // One lane per kind of work and online model: each kind runs on all its models at once.
   single { AiLanes() }
   // One client for every LLM call: its gate lets one request at a time reach the main model (form
@@ -109,8 +111,16 @@ internal fun aiServerModule(dataDir: File) = module {
   } bind AiPromptsRepository::class
 }
 
+/** Whether the main AI choice is Ollama and some kind of work goes to it. */
+internal suspend fun usesOllama(ai: AiService, pool: AiKeyPool): Boolean {
+  if (ai.settings().provider.online) return false
+  val main = ai.config()
+  return AiTask.entries.any { task -> pool.targets(task, main).any { it.keyId == null } }
+}
+
 private const val OPENCODE_DIR = "opencode"
 private const val MODELS_DIR = "models"
 private const val MODEL_CHECKS_FILE = "model-checks.json"
 
 private const val OPENCODE_PAUSES_FILE = "opencode-paused-models.txt"
+private const val AI_PAUSES_FILE = "ai-paused-sources.json"

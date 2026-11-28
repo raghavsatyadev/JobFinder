@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ai_problem_expired
 import io.github.raghavsatyadev.jobfinder.resources.ai_problem_failing
+import io.github.raghavsatyadev.jobfinder.resources.ai_problem_paused
 import io.github.raghavsatyadev.jobfinder.resources.ai_problem_refused
 import io.github.raghavsatyadev.jobfinder.resources.ai_problems_dismiss
 import io.github.raghavsatyadev.jobfinder.resources.ai_problems_hint
@@ -31,15 +32,26 @@ import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
-/** What is wrong with a model, in one sentence. */
+/** What is wrong with a model, and how long no work tries it. */
 @Composable
-internal fun aiProblemText(problem: AiProblem): String =
-  when (problem.kind) {
-    AiProblemKind.KEY_REFUSED -> stringResource(Res.string.ai_problem_refused, problem.name)
-    AiProblemKind.KEY_EXPIRED -> stringResource(Res.string.ai_problem_expired, problem.name)
-    AiProblemKind.FAILING ->
-      stringResource(Res.string.ai_problem_failing, problem.name, problem.failures, problem.detail)
-  }
+internal fun aiProblemText(problem: AiProblem): String {
+  val what =
+    when (problem.kind) {
+      AiProblemKind.KEY_REFUSED -> stringResource(Res.string.ai_problem_refused, problem.name)
+      AiProblemKind.KEY_EXPIRED -> stringResource(Res.string.ai_problem_expired, problem.name)
+      AiProblemKind.FAILING ->
+        stringResource(
+          Res.string.ai_problem_failing,
+          problem.name,
+          problem.detail,
+          problem.failures,
+        )
+    }
+  val left = problem.pausedUntil - now()
+  if (left <= 0) return what
+  val hours = ((left + HOUR_MS - 1) / HOUR_MS).toInt()
+  return what + " " + stringResource(Res.string.ai_problem_paused, hours)
+}
 
 /** A model's problem under its row in Settings. */
 @Composable
@@ -52,8 +64,9 @@ internal fun AiProblemLine(problem: AiProblem) {
 }
 
 /**
- * The warning over the main window when a model has a new problem. Each problem shows once per run
- * of the app; "Mute for a day" hides all of them until the same time tomorrow.
+ * The warning over the main window when a model has a new problem. Each problem shows once; one
+ * paused in an earlier run of the app is not shown again. "Mute for a day" hides all of them until
+ * the same time tomorrow.
  */
 @Composable
 fun AiProblemsWarning(source: AiProblems, onOpenSettings: () -> Unit) {
@@ -68,7 +81,7 @@ fun AiProblemsWarning(source: AiProblems, onOpenSettings: () -> Unit) {
         value = now()
       }
     }
-  val fresh = problems.filter { id(it) !in seen }
+  val fresh = problems.filter { !it.carriedOver && id(it) !in seen }
   if (fresh.isEmpty() || now < mutedUntil) return
   fun close() {
     seen = seen + fresh.map(::id)
@@ -114,8 +127,9 @@ fun AiProblemsWarning(source: AiProblems, onOpenSettings: () -> Unit) {
   )
 }
 
-private fun id(problem: AiProblem) = "${problem.routeId}/${problem.kind}"
+private fun id(problem: AiProblem) = "${problem.routeId}/${problem.kind}/${problem.pausedUntil}"
 
 private fun now() = Clock.System.now().toEpochMilliseconds()
 
 private const val MINUTE_MS = 60_000L
+private const val HOUR_MS = 60 * MINUTE_MS

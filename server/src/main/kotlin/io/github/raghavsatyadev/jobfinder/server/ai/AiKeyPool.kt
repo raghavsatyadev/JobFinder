@@ -134,6 +134,8 @@ class AiKeyPool(
         model = key.model?.trim()?.takeIf { it.isNotEmpty() },
       )
     )
+    // Edited, maybe fixed: try it again now rather than when its pause ends.
+    health?.forget(key.id)
   }
 
   /** Records when [id] expires; `null` clears it. */

@@ -15,8 +15,8 @@ enum class AiProblemKind {
 
 /**
  * A model source that keeps failing: an added key ([routeId] is its id), a CLI
- * ([AiRoute.OPEN_CODE_ID], [AiRoute.AGY_ID]) or this computer ([LOCAL_ID]). It clears by itself at
- * the next answer.
+ * ([AiRoute.OPEN_CODE_ID], [AiRoute.AGY_ID]) or this computer ([LOCAL_ID]). A failing one is paused
+ * for all work until [pausedUntil]; it clears at the next answer or when the pause ends.
  */
 @Serializable
 data class AiProblem(
@@ -24,12 +24,16 @@ data class AiProblem(
   /** The key's label or the site's name, e.g. "Groq". */
   val name: String,
   val kind: AiProblemKind,
-  /** The last error as the site gave it, without the key. */
+  /** What went wrong, in plain words, without the key. */
   val detail: String = "",
   /** When the problem began. */
   val since: Long = 0,
   /** Failed calls in a row. */
   val failures: Int = 1,
+  /** Until when (epoch ms) no work tries it; 0 while it is still tried. */
+  val pausedUntil: Long = 0,
+  /** Paused during an earlier run of the app: already warned about. */
+  val carriedOver: Boolean = false,
 ) {
   companion object {
     /** The route id of the main AI choice, usually this computer. */

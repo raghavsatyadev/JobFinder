@@ -40,6 +40,7 @@ import io.github.raghavsatyadev.jobfinder.desktop.server.DevApprovals
 import io.github.raghavsatyadev.jobfinder.desktop.server.EmbeddedServer
 import io.github.raghavsatyadev.jobfinder.desktop.server.LanAnnouncer
 import io.github.raghavsatyadev.jobfinder.desktop.server.serverModule
+import io.github.raghavsatyadev.jobfinder.desktop.server.usesOllama
 import io.github.raghavsatyadev.jobfinder.desktop.setup.DesktopOllamaSetup
 import io.github.raghavsatyadev.jobfinder.desktop.setup.DesktopSetupAssistant
 import io.github.raghavsatyadev.jobfinder.desktop.setup.NetworkSetup
@@ -66,6 +67,7 @@ import io.github.raghavsatyadev.jobfinder.resources.tray_hidden_text
 import io.github.raghavsatyadev.jobfinder.resources.tray_hidden_title
 import io.github.raghavsatyadev.jobfinder.resources.tray_quit
 import io.github.raghavsatyadev.jobfinder.resources.tray_setup
+import io.github.raghavsatyadev.jobfinder.server.ai.AiHealth
 import io.github.raghavsatyadev.jobfinder.server.ai.AiService
 import io.github.raghavsatyadev.jobfinder.server.ai.LlmClient
 import io.github.raghavsatyadev.jobfinder.server.http.ApiServerHost
@@ -84,6 +86,7 @@ import io.github.raghavsatyadev.jobfinder.server.service.CustomBoards
 import io.github.raghavsatyadev.jobfinder.server.service.JobRetention
 import io.github.raghavsatyadev.jobfinder.server.service.NewJobsRecheck
 import io.github.raghavsatyadev.jobfinder.server.service.ats.AtsService
+import io.github.raghavsatyadev.jobfinder.shared.model.AiProblem
 import io.github.raghavsatyadev.jobfinder.shared.repository.LinksRepository
 import io.github.raghavsatyadev.jobfinder.ui.navigation.TopLevel
 import io.github.raghavsatyadev.jobfinder.ui.pairing.PairingApprovalDialog
@@ -423,6 +426,8 @@ private fun desktopModule(runtime: CefRuntime, dataDir: File) = module {
       scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
       aiSettings = { scope.get<AiService>().settings() },
       onModelReady = { scope.get<AtsService>().retryFailed() },
+      usesOllama = { usesOllama(scope.get(), scope.get()) },
+      onOllamaStarted = { scope.get<AiHealth>().forget(AiProblem.LOCAL_ID) },
     )
   } onClose { (it as? AutoCloseable)?.close() }
   single {

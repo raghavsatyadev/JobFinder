@@ -201,6 +201,8 @@ class LlmClient(
     val cli = openCodeCli || agyCli
     if (openCodeCli && openCode == null) return Sent.Unavailable
     if (agyCli && agy == null) return Sent.Unavailable
+    // Failed again and again: no work tries it until its pause ends.
+    if (health?.paused(target.routeId) == true) return Sent.Unavailable
     // Someone waits on form help: an online model with others behind it gets a short limit, so a
     // stuck one hands over in seconds rather than minutes. Hitting that limit skips the key for
     // form help a while, but other tasks, which can wait, keep using it.

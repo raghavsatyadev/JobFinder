@@ -56,6 +56,10 @@ class DesktopSetupAssistant(
    * Runs when Ollama and the app's model are ready: the AI work that failed without them retries.
    */
   private val onModelReady: suspend () -> Unit = {},
+  /** Some work goes to the model on this computer: Ollama starts with the app. */
+  private val usesOllama: suspend () -> Boolean = { false },
+  /** Ollama was started: work that paused it can try it again. */
+  private val onOllamaStarted: () -> Unit = {},
 ) : SetupAssistant, AutoCloseable {
   private val log = LoggerFactory.getLogger(DesktopSetupAssistant::class.java)
   private val _visible = MutableStateFlow(false)
@@ -74,6 +78,7 @@ class DesktopSetupAssistant(
 
   init {
     scope.launch {
+      startOllamaIfUsed()
       checkNow()
       if (
         !memory.seen && _steps.value.any { !it.kind.optional && it.state != SetupStepState.DONE }
@@ -97,6 +102,20 @@ class DesktopSetupAssistant(
           report(SetupStepKind.EXTENSION, true)
         }
       }
+    }
+  }
+
+  /** Starts an installed Ollama that is not running when some work is set to use it. */
+  private suspend fun startOllamaIfUsed() {
+    try {
+      if (!ollama.installed() || !usesOllama()) return
+      // Running now is better news than a pause from an earlier run: try it again.
+      if (ollama.running()) return onOllamaStarted()
+      log.info("Some AI work uses this computer: starting Ollama")
+      if (ollama.start()) onOllamaStarted() else log.warn("Ollama did not start")
+    } catch (e: Exception) {
+      if (e is CancellationException) throw e
+      log.warn("Could not start Ollama: {}", e.message)
     }
   }
 
@@ -185,6 +204,7 @@ class DesktopSetupAssistant(
         notNeeded(SetupStepKind.MODEL)
       } else {
         val running = ollama.running()
+        if (running) onOllamaStarted()
         report(
           SetupStepKind.OLLAMA,
           running,
@@ -279,6 +299,7 @@ class DesktopSetupAssistant(
             set(SetupStep(kind, SetupStepState.WORKING))
           }
           if (!ollama.start()) throw SetupFailure(SetupProblem.OLLAMA_STOPPED)
+          onOllamaStarted()
           finish(kind)
         }
         kind = SetupStepKind.MODEL
