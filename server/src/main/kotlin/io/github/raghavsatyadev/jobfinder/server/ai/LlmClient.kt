@@ -22,6 +22,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
 import org.slf4j.LoggerFactory
@@ -58,6 +59,9 @@ class LlmClient(
     config: LlmConfig = LlmConfig(),
     gate: LocalModelGate = LocalModelGate(),
   ) : this(http, gate, null, null, null, null, null, { config })
+
+  /** Keys too slow for form help lately, until when; other tasks still use them. */
+  private val slowForAnswers = ConcurrentHashMap<String, Long>()
 
   /**
    * How many calls of [task] are worth running side by side: one per online model in its list (at
@@ -197,14 +201,17 @@ class LlmClient(
     val cli = openCodeCli || agyCli
     if (openCodeCli && openCode == null) return Sent.Unavailable
     if (agyCli && agy == null) return Sent.Unavailable
+    // Someone waits on form help: an online model with others behind it gets a short limit, so a
+    // stuck one hands over in seconds rather than minutes. Hitting that limit skips the key for
+    // form help a while, but other tasks, which can wait, keep using it.
+    val hurried = task == AiTask.ANSWERS && keyId != null && !cli && !last
+    if (hurried && (slowForAnswers[keyId] ?: 0) > System.currentTimeMillis()) {
+      return Sent.Unavailable
+    }
+    val config = if (hurried) target.config.hurried() else target.config
     val lanes = lanes?.takeIf { keyId != null }
     if (lanes != null && !lanes.tryEnter(task, target.routeId)) return Sent.Busy
     var used = false
-    // Someone waits on form help: an online model with others behind it gets a short limit, so a
-    // stuck one hands over in seconds rather than minutes. Hitting that limit does not rest the
-    // key.
-    val hurried = task == AiTask.ANSWERS && keyId != null && !cli && !last
-    val config = if (hurried) target.config.hurried() else target.config
     try {
       if (keyId != null && !cli && pool?.take(keyId) == false) return Sent.Unavailable
       used = true
@@ -231,7 +238,10 @@ class LlmClient(
       // A CLI source at its limit is busy, not broken.
       throw e
     } catch (e: LlmException) {
-      if (hurried && (e.cause as? RetryableException)?.message == TIMEOUT) throw e
+      if (hurried && (e.cause as? RetryableException)?.message == TIMEOUT) {
+        slowForAnswers[keyId!!] = System.currentTimeMillis() + SLOW_SKIP_MS
+        throw e
+      }
       // A stuck or empty model would cost every following call the same wait.
       if (keyId != null && !cli) pool?.rest(keyId, AiKeyPool.FAILED_REST_MS)
       health?.failed(target.routeId, target.name, e)
@@ -369,6 +379,9 @@ class LlmClient(
     private const val HURRIED_TIMEOUT_MS = 20_000L
 
     private const val TIMEOUT = "timeout"
+
+    /** How long form help skips a model that ran past [HURRIED_TIMEOUT_MS]. */
+    private const val SLOW_SKIP_MS = 10 * 60_000L
 
     private fun LlmConfig.hurried() =
       LlmConfig(
