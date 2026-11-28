@@ -289,7 +289,17 @@ function groupLabel(el: HTMLInputElement): string | undefined {
 }
 
 function choiceLabel(el: Control): string {
-  return [...(el.labels ?? [])].map(textOf).find(Boolean) || el.getAttribute('aria-label') || (el as HTMLInputElement).value || '';
+  const own = [...(el.labels ?? [])].map(textOf).find(Boolean);
+  if (own) return own;
+  // The choice's text in a sibling element (LinkedIn puts the question, not the choice, in each
+  // radio's aria-label): the text of the closest wrapper that holds no other control.
+  let node = el.parentElement;
+  for (let level = 0; node && level < 3; level++, node = node.parentElement) {
+    if (node.querySelectorAll('input, select, textarea').length > 1) break;
+    const t = textOf(node);
+    if (t) return t.slice(0, FORM_LIMITS.optionChars);
+  }
+  return el.getAttribute('aria-label') || (el as HTMLInputElement).value || '';
 }
 
 function idsText(el: Element, attr: string): string | undefined {

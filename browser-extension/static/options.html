@@ -47,13 +47,28 @@
       </section>
 
       <section aria-labelledby="sites-heading">
-        <h2 id="sites-heading">Sites</h2>
+        <h2 id="sites-heading">Job boards</h2>
         <p class="hint">
           On sites you turn on, the extension checks whether the page you open is a job saved in JobFinder and shows it
           on the toolbar icon. The browser asks for permission once per site. Other sites can be turned on from the
           toolbar popup.
         </p>
         <ul id="site-list" class="site-list"></ul>
+      </section>
+
+      <section aria-labelledby="ats-heading">
+        <h2 id="ats-heading">Company career sites</h2>
+        <p class="hint">
+          Applications on a company's own website. Most companies take them through a hiring system such as Greenhouse,
+          Lever or Workday, often shown inside their careers page. One switch turns on Autofill and AI help for all of
+          them; the browser asks for permission once. Sign-in sharing never covers them. For a company with its own form,
+          open the toolbar popup on its application page and turn that site on.
+        </p>
+        <label class="toggle">
+          <input id="ats-toggle" type="checkbox" role="switch" />
+          <span>Help on company career sites</span>
+        </label>
+        <p class="hint">Covers: <span id="ats-names"></span>.</p>
       </section>
 
       <section aria-labelledby="forms-heading">

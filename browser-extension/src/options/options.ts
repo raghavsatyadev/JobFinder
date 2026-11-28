@@ -8,7 +8,17 @@ import {
   setFieldButtonsOn,
   setRecordingAnswers,
 } from '../shared/settings';
-import { ALL_URLS, KNOWN_SITES, isSiteOn, turnSiteOff, turnSiteOn } from '../shared/sites';
+import {
+  ALL_URLS,
+  ATS_SITES,
+  KNOWN_SITES,
+  areSitesOn,
+  isSiteOn,
+  turnSiteOff,
+  turnSiteOn,
+  turnSitesOff,
+  turnSitesOn,
+} from '../shared/sites';
 import { areSignInsShared, shareSignIns, stopSharingSignIns } from '../shared/signInSharing';
 import { getConnection, onConnectionChange } from '../shared/state';
 import { describeConnection, renderStatus } from '../shared/statusText';
@@ -37,8 +47,24 @@ async function initConnection(): Promise<void> {
 }
 
 async function initSites(): Promise<void> {
-  const list = byId('site-list');
-  const sites = [...new Set([...KNOWN_SITES, ...(await getSites())])].sort();
+  const others = (await getSites()).filter((site) => !ATS_SITES.includes(site));
+  const boards = [...new Set([...KNOWN_SITES, ...others])].sort();
+  await renderSwitches(byId('site-list'), boards);
+
+  // Company career sites: one switch for every hiring system at once.
+  byId('ats-names').textContent = ATS_SITES.join(', ');
+  const ats = byId<HTMLInputElement>('ats-toggle');
+  ats.checked = await areSitesOn(ATS_SITES);
+  ats.addEventListener('change', async () => {
+    ats.disabled = true;
+    if (ats.checked) ats.checked = await turnSitesOn(ATS_SITES);
+    else await turnSitesOff(ATS_SITES);
+    ats.disabled = false;
+  });
+}
+
+/** One switch per site in [list]. */
+async function renderSwitches(list: HTMLElement, sites: string[]): Promise<void> {
   for (const site of sites) {
     const input = document.createElement('input');
     input.type = 'checkbox';

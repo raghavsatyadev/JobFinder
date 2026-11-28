@@ -9,6 +9,11 @@ import { describeControl, fillControl, isControl, typeOf, type Control } from '.
 /** Field types the buttons appear for. */
 const TEXT_TYPES = new Set(['text', 'email', 'tel', 'url', 'number', 'date', 'textarea', 'select', 'radio']);
 
+const DRAFT_MIN_WIDTH = 320;
+const DRAFT_MAX_WIDTH = 560;
+const DRAFT_MAX_ROWS = 12;
+const DRAFT_CHARS_PER_ROW = 60;
+
 const STYLE = `
 :host { all: initial; position: fixed; z-index: 2147483647; font: 13px/1.4 system-ui, 'Segoe UI', sans-serif; }
 .box { color: #1b1b1f; background: #ffffff; border: 1px solid #c4c6d0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.18); padding: 4px; max-width: 360px; }
@@ -19,7 +24,8 @@ button:focus-visible { outline: 2px solid #3355cc; outline-offset: 1px; }
 button.plain { background: transparent; color: #3355cc; }
 .panel { padding: 6px 4px 2px; }
 .panel p { margin: 0 0 6px; }
-textarea { box-sizing: border-box; width: 100%; min-height: 72px; font: inherit; border: 1px solid #c4c6d0; border-radius: 8px; padding: 6px; resize: vertical; color: inherit; background: transparent; }
+.box.wide { box-sizing: border-box; max-width: none; }
+textarea { box-sizing: border-box; width: 100%; min-height: 72px; max-height: 50vh; font: inherit; border: 1px solid #c4c6d0; border-radius: 8px; padding: 6px; resize: vertical; color: inherit; background: transparent; }
 .error { color: #ba1a1a; }
 @media (prefers-color-scheme: dark) {
   .box { color: #e4e1e6; background: #1b1b1f; border-color: #46464f; }
@@ -125,7 +131,8 @@ export class FieldButtons {
     const below = rect.bottom + 4;
     const height = host.getBoundingClientRect().height || 36;
     const top = below + height > (view?.innerHeight ?? 0) && rect.top > height + 4 ? rect.top - height - 4 : below;
-    const left = Math.max(4, rect.left);
+    const width = host.getBoundingClientRect().width;
+    const left = Math.max(4, Math.min(rect.left, (view?.innerWidth ?? 0) - width - 4));
     host.style.top = `${Math.round(top)}px`;
     host.style.left = `${Math.round(left)}px`;
     // Inside a transformed parent, `fixed` is relative to that parent: correct by the drift.
@@ -223,12 +230,18 @@ export class FieldButtons {
     this.pinned = true;
     const box = this.box();
     const doc = box.ownerDocument;
+    // As wide as the field (within reason), so a long answer reads like it will in the form.
+    const fieldWidth = field.getBoundingClientRect().width;
+    const viewWidth = doc.defaultView?.innerWidth ?? DRAFT_MAX_WIDTH;
+    box.classList.add('wide');
+    box.style.width = `${Math.round(Math.min(Math.max(fieldWidth, DRAFT_MIN_WIDTH), DRAFT_MAX_WIDTH, viewWidth - 8))}px`;
     const panel = doc.createElement('div');
     panel.className = 'panel';
     const p = doc.createElement('p');
     p.textContent = 'AI draft. Edit it, then insert it.';
     const area = doc.createElement('textarea');
     area.value = text;
+    area.rows = Math.min(DRAFT_MAX_ROWS, Math.max(3, Math.ceil(text.length / DRAFT_CHARS_PER_ROW)));
     area.setAttribute('aria-label', 'AI draft');
     const row = doc.createElement('div');
     row.className = 'row';
