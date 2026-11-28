@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android system agents (Gemini) read to understand JobFinder's AppFunctions. -->
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="JobFinder collects job postings from the job sites and searches the user saved, scores how well each job matches the user's resume, and tracks which jobs the user applied to.
+Tasks:
+- See the best-matching new jobs (listTopJobMatches) or the newest jobs (listNewJobs).
+- Mark a job as applied (markJobApplied) or star a job to come back to (setJobStarred).
+- Check every saved job search for new jobs (refreshJobs).
+Call order:
+- markJobApplied and setJobStarred need a jobId from listTopJobMatches or listNewJobs. Confirm with the user which job they mean before changing it.
+- refreshJobs only starts a background check; call listNewJobs with foundAfter set to its lastFinishedAt later to see what it found.
+Constraints:
+- Jobs live on the user's computer, which the phone is paired with; when it cannot be reached, functions fail with a message saying so."
+    appfn:displayDescription="@string/appfunctions_display_description" />

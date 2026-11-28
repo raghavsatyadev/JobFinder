@@ -5,6 +5,7 @@ plugins {
   alias(libs.plugins.compose.multiplatform)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  alias(libs.plugins.ksp)
   alias(libs.plugins.screenshot)
 }
 
@@ -78,6 +79,8 @@ dependencies {
   implementation(libs.play.services.code.scanner)
   implementation(libs.compose.components.resources.mp)
   implementation(libs.androidx.room3.runtime)
+  implementation(libs.androidx.appfunctions)
+  ksp(libs.androidx.appfunctions.compiler)
   debugImplementation(libs.compose.ui.tooling)
 
   // Testing

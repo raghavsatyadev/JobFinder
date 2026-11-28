@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown to the user where Android lists what assistants can do in JobFinder. -->
+    <string name="appfunctions_display_description">See your top job matches and new jobs, mark jobs applied or starred, and check job sites for new jobs.</string>
+</resources>

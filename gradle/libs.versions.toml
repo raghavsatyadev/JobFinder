@@ -29,6 +29,7 @@ agp = "9.6.0-alpha03"
 kotlin = "2.5.0-RC"
 ksp = "2.3.13"
 room3 = "3.1.0-alpha03"
+appfunctions = "1.0.0"
 screenshot = "0.0.1-alpha16"
 foojay = "1.0.0"
 
@@ -120,6 +121,10 @@ koin-compose-mp = { module = "io.insert-koin:koin-compose", version.ref = "koin"
 koin-compose-viewmodel-mp = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
 koin-compose-navigation3-mp = { module = "io.insert-koin:koin-compose-navigation3", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+
+# AppFunctions: actions Android system agents (Gemini) can run in the app
+androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "appfunctions" }
+androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "appfunctions" }
 
 # Room 3 + bundled SQLite
 androidx-room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
