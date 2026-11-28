@@ -1,0 +1,54 @@
+name: Release
+
+# On a version tag (v*): builds every public download and opens a draft GitHub release with them.
+# Write the notes and publish it by hand. The Play Store .aab is not here; it is built locally.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  extension:
+    uses: ./.github/workflows/browser-extension.yml
+  windows:
+    uses: ./.github/workflows/windows-msix.yml
+  linux:
+    uses: ./.github/workflows/linux-deb.yml
+  android:
+    uses: ./.github/workflows/android-apk.yml
+    secrets: inherit
+
+  publish:
+    needs: [extension, windows, linux, android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Download builds
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: artifacts
+
+      - name: Name the files
+        run: |
+          set -euo pipefail
+          app="${GITHUB_REF_NAME#v}"
+          ext=$(node -p "require('./browser-extension/package.json').version")
+          mkdir out
+          zip=$(ls artifacts/jobfinder-helper-zip/*.zip | head -1)
+          cp "$zip" "out/JobFinder-Helper-Chrome-v$ext.zip"
+          cp "$zip" "out/JobFinder-Helper-Edge-v$ext.zip"
+          cp "$(ls artifacts/jobfinder-msix/*.msix | head -1)" "out/JobFinder-v$app.msix"
+          cp "$(ls artifacts/jobfinder-msi/*.msi | head -1)" "out/JobFinder-v$app.msi"
+          cp "$(ls artifacts/jobfinder-deb/*.deb | head -1)" "out/JobFinder-v$app-amd64.deb"
+          cp "$(ls artifacts/jobfinder-apk/*.apk | head -1)" "out/JobFinder-v$app.apk"
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          ls -l out
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --draft --generate-notes --title "JobFinder $GITHUB_REF_NAME"

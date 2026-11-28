@@ -1,13 +1,10 @@
 name: Linux .deb
 
-# Manual or on a release tag. GitHub Actions billing on this account is blocked, so this runs
-# locally with act: `act workflow_dispatch -W .github/workflows/linux-deb.yml
-# --artifact-server-path <dir>` (Docker must be running).
+# Manual, or called by release.yml on a version tag. Also runs locally with act:
+# `act workflow_dispatch -W .github/workflows/linux-deb.yml --artifact-server-path <dir>` (Docker).
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - 'v*'
+  workflow_call:
 
 jobs:
   deb:

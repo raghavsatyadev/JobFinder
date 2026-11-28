@@ -1,6 +1,6 @@
 name: CI
 
-# Manual only: GitHub Actions billing on this account is blocked. Runs locally with act:
+# Manual only (the pre-push hook runs the same checks). Also runs locally with act:
 # `act workflow_dispatch -W .github/workflows/ci.yml` (Docker must be running).
 on:
   workflow_dispatch:

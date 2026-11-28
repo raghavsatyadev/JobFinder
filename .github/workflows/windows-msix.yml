@@ -1,13 +1,11 @@
-name: Windows .msix
+name: Windows .msix and .msi
 
-# Manual or on a release tag: the Microsoft Store package of the ProGuard release build, unsigned
-# (the Store signs its own copy). GitHub Actions billing on this account is blocked and act has no
-# Windows runner, so locally run `./gradlew :desktopCMP:packageMsix` instead (needs the Windows SDK).
+# Manual, or called by release.yml on a version tag. The .msix is the Microsoft Store package of the
+# ProGuard release build, unsigned (the Store signs its own copy); the .msi is the installer for
+# everyone else. Locally: `./gradlew :desktopCMP:packageMsix :desktopCMP:packageMsi` (Windows SDK, JDK 21).
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - 'v*'
+  workflow_call:
 
 jobs:
   msix:
@@ -44,9 +42,19 @@ jobs:
       - name: Build the .msix
         run: ./gradlew :desktopCMP:packageMsix --console=plain
 
+      - name: Build the .msi
+        run: ./gradlew :desktopCMP:packageMsi --console=plain
+
       - name: Upload the .msix
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: jobfinder-msix
           path: desktopCMP/build/msix/*.msix
+          if-no-files-found: error
+
+      - name: Upload the .msi
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: jobfinder-msi
+          path: desktopCMP/build/compose/binaries/main/msi/*.msi
           if-no-files-found: error
