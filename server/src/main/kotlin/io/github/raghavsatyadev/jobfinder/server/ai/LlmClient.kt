@@ -24,6 +24,7 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
 import org.slf4j.LoggerFactory
 
@@ -93,6 +94,10 @@ class LlmClient(
     val begun = System.currentTimeMillis()
     val failed = HashSet<Int>()
     var last: Exception? = null
+    // A model that broke, not one that is only busy: then waiting will not help.
+    var broken = false
+    // A model only busy for now (rate limit, lane, quota): then waiting may help.
+    var busy = false
     while (true) {
       var waiting = false
       val patient = System.currentTimeMillis() - begun < LOCAL_AFTER_MS
@@ -111,26 +116,72 @@ class LlmClient(
               log.info("{}: answered by {} in {} s", work, name, took())
               return sent.completion
             }
-            Sent.Busy -> waiting = true
-            Sent.Unavailable -> log.debug("{}: {} skipped (resting or out of quota)", work, name)
+            Sent.Busy -> {
+              waiting = true
+              busy = true
+            }
+            Sent.OutOfQuota -> {
+              busy = true
+              log.debug("{}: {} skipped (resting or out of quota)", work, name)
+            }
+            Sent.Unavailable -> log.debug("{}: {} skipped (paused or off)", work, name)
           }
         } catch (e: CancellationException) {
           throw e
         } catch (e: RateLimitedException) {
           log.info("{}: {} busy after {} s", work, name, took())
+          busy = true
+          failed += index
+          last = e
+        } catch (e: ModelRestingException) {
+          log.info("{}: {} resting after {} s", work, name, took())
+          busy = true
           failed += index
           last = e
         } catch (e: LlmException) {
           log.info("{}: {} failed after {} s: {}", work, name, took(), e.message)
           failed += index
+          broken = true
           if (!more && !waiting) throw e
           last = e
         }
       }
-      if (!waiting) break
-      lanes?.awaitChange(LANE_POLL_MS) ?: break
+      if (waiting) {
+        lanes?.awaitChange(LANE_POLL_MS) ?: break
+        continue
+      }
+      // Background work waits for the next free key; form help, which someone waits on, does not.
+      if (busy && !broken && task !in WAITS_FOR_NO_KEY && awaitFreeKey(work, targets, begun)) {
+        failed.clear()
+        continue
+      }
+      break
     }
-    throw LlmException("Every model for $work is busy or out of quota", last)
+    if (busy && !broken) {
+      throw AllModelsBusyException("Every model for $work is busy or out of quota", last)
+    }
+    throw LlmException("No model for $work answered: failed, paused or off", last)
+  }
+
+  /**
+   * Sleeps until the first of [targets]' keys frees up and says `true`; `false` when none will
+   * today, or not within [BACKGROUND_WAIT_MS] of [begun].
+   */
+  private suspend fun awaitFreeKey(work: String, targets: List<LlmTarget>, begun: Long): Boolean {
+    val pool = pool ?: return false
+    val keys =
+      targets
+        .filter {
+          it.keyId != null && it.keyId != AiRoute.OPEN_CODE_ID && it.keyId != AiRoute.AGY_ID
+        }
+        .filter { health?.paused(it.routeId) != true }
+        .mapNotNull { it.keyId }
+    val at = pool.nextFree(keys) ?: return false
+    if (at - begun > BACKGROUND_WAIT_MS) return false
+    val wait = (at - System.currentTimeMillis()).coerceAtLeast(MIN_KEY_WAIT_MS)
+    log.info("{}: every model is busy; waiting {} s for the next free key", work, wait / 1000)
+    delay(wait)
+    return true
   }
 
   /**
@@ -177,7 +228,10 @@ class LlmClient(
     /** The task's lane on it is taken or resting: free again soon. */
     data object Busy : Sent
 
-    /** Resting after errors, out of quota, or its CLI is off. */
+    /** Resting after a rate limit, or this minute's or day's quota is used up. */
+    data object OutOfQuota : Sent
+
+    /** Paused after failing again and again, too slow for form help, or its CLI is off. */
     data object Unavailable : Sent
   }
 
@@ -215,7 +269,7 @@ class LlmClient(
     if (lanes != null && !lanes.tryEnter(task, target.routeId)) return Sent.Busy
     var used = false
     try {
-      if (keyId != null && !cli && pool?.take(keyId) == false) return Sent.Unavailable
+      if (keyId != null && !cli && pool?.take(keyId) == false) return Sent.OutOfQuota
       used = true
       val answer =
         when {
@@ -397,6 +451,13 @@ class LlmClient(
 
     /** At most this many calls of one task side by side. */
     private const val MAX_PARALLEL = 6
+
+    /** Background work waits this long at most, from its start, for a busy key to free up. */
+    private const val BACKGROUND_WAIT_MS = 15 * 60_000L
+    private const val MIN_KEY_WAIT_MS = 1_000L
+
+    /** Someone waits on these: they fail at once, with the reason, rather than wait for a key. */
+    private val WAITS_FOR_NO_KEY = setOf(AiTask.ANSWERS)
 
     /** A client on OkHttp with the timeout plugin the per-request settings need. */
     fun defaultHttpClient(): HttpClient = HttpClient(OkHttp) { install(HttpTimeout) }

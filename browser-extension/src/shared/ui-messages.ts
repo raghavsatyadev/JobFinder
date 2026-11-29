@@ -4,7 +4,7 @@ import type { FieldInfo } from './protocol';
 import type { ConnectionInfo } from './state';
 
 /** Why autofill or a draft did not run. */
-export type FormProblem = 'not_connected' | 'no_fields' | 'no_permission' | 'timeout' | 'ai_failed' | 'failed';
+export type FormProblem = 'not_connected' | 'no_fields' | 'no_permission' | 'timeout' | 'ai_failed' | 'ai_busy' | 'failed';
 
 export interface AutofillResult {
   problem?: FormProblem;

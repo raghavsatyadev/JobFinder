@@ -295,7 +295,8 @@ may first have to load, so the extension waits up to 5 minutes.
 | `text` | string | The draft, up to 10,000 chars. |
 
 When no draft can be written (no AI set up, the model failed or gave no usable answer) the host
-replies `error` with code `ai_failed`.
+replies `error` with code `ai_failed`, or `ai_busy` when every model is only rate-limited or out of
+quota (the user can try again in a minute, or add a local model or a paid key).
 
 ### `error` (both directions)
 
@@ -319,6 +320,7 @@ A side never answers an `error` with another `error`. The host may answer `jobFo
 | `extract_failed` | extension | The page could not be read (for example a browser error page). |
 | `busy` | extension | 20 reads are already waiting. Retry later. |
 | `ai_failed` | host | The AI could not write a `draft`. |
+| `ai_busy` | host | Every AI model is busy or out of quota, so no `draft` now. |
 | `internal` | both | Anything else. |
 
 ## Connection states shown to the user

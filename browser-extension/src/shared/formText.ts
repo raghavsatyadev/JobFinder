@@ -7,6 +7,9 @@ const PROBLEMS: Record<FormProblem, string> = {
   no_permission: 'JobFinder is not turned on for this site. Turn it on in the JobFinder popup.',
   timeout: 'The JobFinder app did not answer in time. Try again.',
   ai_failed: 'The AI could not write an answer. Check the AI model in JobFinder settings.',
+  ai_busy:
+    'Every AI model you set up is busy right now: free keys allow only a few requests a minute or a day. ' +
+    'Try again in a minute, or tomorrow if today’s free requests are used up. For help that is always there, use a model on this PC (Ollama) or add a paid API key in JobFinder settings.',
   failed: 'Something went wrong. Try again.',
 };
 

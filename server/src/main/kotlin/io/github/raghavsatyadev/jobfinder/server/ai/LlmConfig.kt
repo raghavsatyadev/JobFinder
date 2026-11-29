@@ -74,5 +74,12 @@ class RequestTooLargeException(message: String) : LlmException(message)
 class ModelRestingException(message: String, cause: Throwable? = null) :
   LlmException(message, cause)
 
+/**
+ * Every model for a task is only busy (rate-limited, resting or out of quota), none broken: a free
+ * key frees up within a minute, unless the day's free requests are used up.
+ */
+class AllModelsBusyException(message: String, cause: Throwable? = null) :
+  LlmException(message, cause)
+
 /** The provider refused the key (HTTP 401 or 403): it is wrong, revoked or expired. */
 class AuthRefusedException(message: String) : LlmException(message)

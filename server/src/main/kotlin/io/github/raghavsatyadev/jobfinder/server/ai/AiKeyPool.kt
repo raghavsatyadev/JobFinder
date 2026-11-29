@@ -292,6 +292,32 @@ class AiKeyPool(
     true
   }
 
+  /**
+   * When the first of [keyIds] can take a request again (epoch ms): after its rest and this
+   * minute's window. `null` when every one has used up the day's quota, so waiting will not help.
+   */
+  suspend fun nextFree(keyIds: Collection<String>): Long? = lock.withLock {
+    val now = clock()
+    keyIds
+      .mapNotNull { id ->
+        val key = keys.get(id) ?: return@mapNotNull null
+        val used = keys.usage(id, today())
+        if (key.requestsPerDay != null && (used?.requests ?: 0) >= key.requestsPerDay)
+          return@mapNotNull null
+        if (key.tokensPerDay != null && (used?.tokens ?: 0) >= key.tokensPerDay)
+          return@mapNotNull null
+        val window = minute[id]
+        val windowFree =
+          key.requestsPerMinute
+            ?.takeIf { window != null && window.size >= it }
+            ?.let {
+              window!!.first() + MINUTE_MS
+            } ?: now
+        maxOf(restUntil[id] ?: 0, windowFree, now)
+      }
+      .minOrNull()
+  }
+
   /** Counts a finished request and its tokens against [keyId]'s day. */
   suspend fun record(keyId: String, tokens: Long) {
     keys.addUsage(keyId, today(), 1, tokens)

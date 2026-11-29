@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.jobfinder.server.nativehost
 
+import io.github.raghavsatyadev.jobfinder.server.ai.AllModelsBusyException
 import io.github.raghavsatyadev.jobfinder.server.ai.LlmException
 import io.github.raghavsatyadev.jobfinder.server.forms.FormAnswersService
 import io.github.raghavsatyadev.jobfinder.server.forms.FormField
@@ -67,6 +68,9 @@ class FormMessages(private val forms: FormAnswersService) {
       }
     } catch (e: CancellationException) {
       throw e
+    } catch (e: AllModelsBusyException) {
+      log.info("A form answer draft found every model busy: {}", e.message)
+      NativeProtocol.error(AI_BUSY, "Every AI model is busy or out of quota", id)
     } catch (e: LlmException) {
       log.info("A form answer draft failed: {}", e.message)
       NativeProtocol.error(AI_FAILED, "The AI gave no answer", id)
@@ -128,6 +132,7 @@ class FormMessages(private val forms: FormAnswersService) {
 
     /** The `error` code when the AI could not write a draft. */
     const val AI_FAILED = "ai_failed"
+    const val AI_BUSY = "ai_busy"
 
     /** Requests this class answers. */
     val REQUESTS = setOf(SAVE_ANSWERS, ANSWERS_FOR, DRAFT_ANSWER)

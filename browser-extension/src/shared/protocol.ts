@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'extract_failed'
   | 'busy'
   | 'ai_failed'
+  | 'ai_busy'
   | 'internal';
 
 interface Base {

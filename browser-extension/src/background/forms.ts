@@ -118,6 +118,7 @@ function problemOf(reply: HostResult<unknown> & { ok: false }): FormProblem {
     case 'not_connected':
     case 'timeout':
     case 'ai_failed':
+    case 'ai_busy':
       return reply.code;
     case 'no_permission':
       return 'no_permission';
