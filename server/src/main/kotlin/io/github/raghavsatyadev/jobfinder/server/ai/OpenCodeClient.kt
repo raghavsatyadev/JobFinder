@@ -43,10 +43,12 @@ import org.slf4j.LoggerFactory
  * free tier refuses a session with no tools at all), and `read` only sees that empty folder. The
  * prompt says to answer from the text only. The session and the folder are deleted afterwards.
  *
- * Models go in [OpenCodeCatalog.order]: the chosen one, then every free model OpenCode lists. One
- * out of free use or rate-limited rests a while and the next one takes the call. A model that times
- * out or answers 5xx gets one more try after a pause. Three failures in a row pause a model for a
- * day ([OpenCodeCatalog]).
+ * Models go in [OpenCodeCatalog.order]: the chosen one, then every free model OpenCode lists. A
+ * rate-limited or unavailable model rests a while and the next one takes the call. Free use is one
+ * limit for all free models: once OpenCode says it ran out, no free model is tried for hours. A
+ * model that answers 5xx gets one more try after a pause; a timeout does not, and one call tries
+ * models for at most [ROUND_BUDGET_MS]. Three failures in a row pause a model for a day
+ * ([OpenCodeCatalog]).
  */
 class OpenCodeClient(
   private val server: OpenCodeServer,
@@ -57,6 +59,8 @@ class OpenCodeClient(
 ) {
   private val log = LoggerFactory.getLogger(OpenCodeClient::class.java)
   private val restUntil = ConcurrentHashMap<String, Long>()
+  /** OpenCode's free use is one limit for all free models: once it runs out, none is tried. */
+  @Volatile private var freeUseOutUntil = 0L
 
   /**
    * The JSON answer to [system] and [user], fitting [schema]. [preferred] goes first. Throws
@@ -68,11 +72,19 @@ class OpenCodeClient(
     user: String,
     schema: JsonObject,
   ): ChatCompletion = semaphore.withPermit {
+    if (freeUseOutUntil > clock()) {
+      throw ModelRestingException("No OpenCode model answered: the free use has run out for now")
+    }
     val prompt = prompt(system, user, schema)
     var last: Exception? = null
     val models = catalog.order(preferred.takeUnless { it == ANY_FREE }.orEmpty())
+    val giveUpAt = clock() + ROUND_BUDGET_MS
     for (model in models) {
       if ((restUntil[model] ?: 0) > clock()) continue
+      if (clock() >= giveUpAt) {
+        last = last ?: PassingException("no answer in ${ROUND_BUDGET_MS / 1000} s")
+        break
+      }
       var tries = 0
       while (true) {
         try {
@@ -82,15 +94,23 @@ class OpenCodeClient(
         } catch (e: CancellationException) {
           throw e
         } catch (e: QuotaException) {
+          last = e
+          if (e.restMs >= FREE_USE_REST_MS) {
+            freeUseOutUntil = clock() + e.restMs
+            log.info(
+              "OpenCode free use ran out; no free model is tried for {} h: {}",
+              e.restMs / 3_600_000,
+              e.message,
+            )
+            break
+          }
           restUntil[model] = clock() + e.restMs
           log.info("OpenCode model {} rests {} min: {}", model, e.restMs / 60_000, e.message)
-          // Out of free use counts toward the day's pause; a short rate limit does not.
-          if (e.restMs >= FREE_USE_REST_MS) catalog.failed(model, e.message)
-          last = e
           break
         } catch (e: PassingException) {
           last = e
-          if (++tries > RETRIES) {
+          // A timeout is not tried again: the round has a time limit and the next model may answer.
+          if (e.timedOut || ++tries > RETRIES) {
             catalog.failed(model, e.message)
             break
           }
@@ -102,6 +122,7 @@ class OpenCodeClient(
           break
         }
       }
+      if (freeUseOutUntil > clock()) break
     }
     if (models.isEmpty()) {
       throw LlmException("Every free OpenCode model failed 3 times; they are tried again in a day")
@@ -166,7 +187,7 @@ class OpenCodeClient(
           setBody(body)
         }
       } catch (e: HttpRequestTimeoutException) {
-        throw PassingException("timeout after ${timeoutMs / 1000} s", e)
+        throw PassingException("timeout after ${timeoutMs / 1000} s", e, timedOut = true)
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
@@ -198,8 +219,11 @@ class OpenCodeClient(
   }
 
   /** A failure that may pass: timeout, connection error, 5xx. */
-  private class PassingException(message: String, cause: Throwable? = null) :
-    Exception(message, cause)
+  private class PassingException(
+    message: String,
+    cause: Throwable? = null,
+    val timedOut: Boolean = false,
+  ) : Exception(message, cause)
 
   /** Out of free use or rate-limited: the model rests [restMs]. */
   private class QuotaException(message: String, val restMs: Long) : Exception(message)
@@ -213,6 +237,8 @@ class OpenCodeClient(
     private const val CONNECT_TIMEOUT_MS = 5_000L
     private const val SESSION_TIMEOUT_MS = 10_000L
     private const val GENERATE_TIMEOUT_MS = 20_000L
+    /** All models of one call together; past it the work goes to the next AI choice. */
+    private const val ROUND_BUDGET_MS = 60_000L
     private const val RATE_REST_MS = 5 * 60_000L
     /** Free use runs out per model and can stay out for days. */
     private const val FREE_USE_REST_MS = 6 * 60 * 60_000L
