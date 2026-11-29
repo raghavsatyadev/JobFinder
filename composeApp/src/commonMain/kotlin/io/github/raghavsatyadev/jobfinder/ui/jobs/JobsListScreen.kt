@@ -10,7 +10,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,6 +24,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -47,6 +51,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
@@ -61,20 +67,11 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_all_text
 import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_all_title
 import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_text
 import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_title
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_applied
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_archived
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_archived_all
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_deleted
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_deleted_all
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_failed
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_refresh_running
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_refresh_started
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_refresh_wait
-import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_restored
-import io.github.raghavsatyadev.jobfinder.resources.jobs_wait_hours
-import io.github.raghavsatyadev.jobfinder.resources.jobs_wait_minutes
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
+import io.github.raghavsatyadev.jobfinder.shared.model.JobFilter
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
+import io.github.raghavsatyadev.jobfinder.shared.model.ScanState
+import io.github.raghavsatyadev.jobfinder.shared.model.WorkMode
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
 import io.github.raghavsatyadev.jobfinder.ui.components.ErrorState
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
@@ -84,11 +81,12 @@ import io.github.raghavsatyadev.jobfinder.ui.components.icon
 import io.github.raghavsatyadev.jobfinder.ui.components.label
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
+import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.getKoin
@@ -118,33 +116,6 @@ internal fun JobsListScreen(
     onEvent = viewModel::onEvent,
     onOpenJob = onOpenJob,
   )
-}
-
-/** The snackbar text of a message, or `null` when it needs none. */
-internal suspend fun JobsMessage.text(): String? =
-  when (this) {
-    is JobsMessage.StatusChanged ->
-      when (to) {
-        JobStatus.ARCHIVED -> getString(Res.string.jobs_msg_archived)
-        JobStatus.APPLIED -> getString(Res.string.jobs_msg_applied)
-        JobStatus.DELETED -> getString(Res.string.jobs_msg_deleted)
-        JobStatus.NEW -> getString(Res.string.jobs_msg_restored)
-        else -> null
-      }
-    is JobsMessage.ArchivedAll -> getString(Res.string.jobs_msg_archived_all, count)
-    is JobsMessage.DeletedAll -> getString(Res.string.jobs_msg_deleted_all, count)
-    JobsMessage.Failed -> getString(Res.string.jobs_msg_failed)
-    JobsMessage.RefreshStarted -> getString(Res.string.jobs_msg_refresh_started)
-    JobsMessage.RefreshRunning -> getString(Res.string.jobs_msg_refresh_running)
-    is JobsMessage.RefreshCooldown ->
-      getString(Res.string.jobs_msg_refresh_wait, waitText(waitMillis))
-  }
-
-/** "3 h 20 min" or "20 min", rounded up to the minute. */
-private suspend fun waitText(millis: Long): String {
-  val minutes = ((millis + 59_999) / 60_000).toInt()
-  return if (minutes >= 60) getString(Res.string.jobs_wait_hours, minutes / 60, minutes % 60)
-  else getString(Res.string.jobs_wait_minutes, minutes)
 }
 
 /** The job feed drawn from [state]; [JobsListScreen] feeds it from its ViewModel. */
@@ -369,6 +340,118 @@ fun JobsListContent(
         onEvent(JobsListEvent.ChangeStatus(job.id, JobStatus.DELETED))
       },
       onDismiss = { pendingDelete = null },
+    )
+  }
+}
+
+@Preview(name = "Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobsListLightPreview() {
+  PreviewHost(darkTheme = false) {
+    JobsListContent(
+      state = JobsPreviewData.list(),
+      selectedJobId = null,
+      now = JobsPreviewData.NOW,
+    )
+  }
+}
+
+@Preview(
+  name = "Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun JobsListDarkPreview() {
+  PreviewHost(darkTheme = true) {
+    JobsListContent(
+      state = JobsPreviewData.list(),
+      selectedJobId = null,
+      now = JobsPreviewData.NOW,
+    )
+  }
+}
+
+@Preview(name = "Two-Pane Wide", widthDp = 1120, heightDp = 760, showBackground = true)
+@Composable
+private fun JobsListWideLightPreview() {
+  PreviewHost(darkTheme = false) {
+    Row(Modifier.fillMaxSize()) {
+      Box(Modifier.weight(0.45f).fillMaxHeight()) {
+        JobsListContent(
+          state = JobsPreviewData.list(),
+          selectedJobId = 1L,
+          now = JobsPreviewData.NOW,
+          canPull = false,
+        )
+      }
+      VerticalDivider()
+      Box(Modifier.weight(0.55f).fillMaxHeight()) {
+        JobDetailContent(state = JobsPreviewData.detail(1L), now = JobsPreviewData.NOW)
+      }
+    }
+  }
+}
+
+@Preview(name = "Scanning", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobsListScanningPreview() {
+  val scan = ScanState(scanning = true, startedAt = SampleData.NOW, linksTotal = 3, linksDone = 1)
+  PreviewHost(darkTheme = false) {
+    JobsListContent(
+      state = JobsPreviewData.list(scan = scan),
+      selectedJobId = null,
+      now = JobsPreviewData.NOW,
+    )
+  }
+}
+
+@Preview(name = "Empty", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobsListEmptyPreview() {
+  PreviewHost(darkTheme = false) {
+    JobsListContent(
+      state = JobsPreviewData.empty(),
+      selectedJobId = null,
+      now = JobsPreviewData.NOW,
+    )
+  }
+}
+
+@Preview(name = "Empty Filtered", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobsListEmptyFilteredPreview() {
+  PreviewHost(darkTheme = false) {
+    JobsListContent(
+      state = JobsPreviewData.empty().copy(filter = JobFilter(workModes = listOf(WorkMode.REMOTE))),
+      selectedJobId = null,
+      now = JobsPreviewData.NOW,
+    )
+  }
+}
+
+@Preview(name = "Loading", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobsListLoadingPreview() {
+  PreviewHost(darkTheme = false) {
+    JobsListContent(
+      state = JobsPreviewData.loading(),
+      selectedJobId = null,
+      now = JobsPreviewData.NOW,
+    )
+  }
+}
+
+@Preview(name = "Error", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobsListErrorPreview() {
+  PreviewHost(darkTheme = false) {
+    JobsListContent(
+      state = JobsPreviewData.error(),
+      selectedJobId = null,
+      now = JobsPreviewData.NOW,
     )
   }
 }

@@ -19,7 +19,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -27,10 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
 import io.github.raghavsatyadev.jobfinder.resources.common_delete
@@ -60,141 +59,11 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_edit_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_refresh_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_search_filled
 import io.github.raghavsatyadev.jobfinder.shared.model.FormAnswer
-import io.github.raghavsatyadev.jobfinder.shared.repository.FormAnswersRepository
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
-
-@Immutable
-data class FormAnswersUiState(
-  /** `null` until loaded. */
-  val answers: List<FormAnswer>? = null,
-  val query: String = "",
-  /** How many matching answers are listed; "Show more" adds a page. */
-  val shown: Int = FORM_ANSWERS_PAGE,
-  val loadFailed: Boolean = false,
-  val changeFailed: Boolean = false,
-  /** The answer in the edit dialog and its text there. */
-  val editing: FormAnswer? = null,
-  val draft: String = "",
-  val confirmDelete: FormAnswer? = null,
-  val confirmDeleteAll: Boolean = false,
-)
-
-sealed interface FormAnswersEvent {
-  data object Load : FormAnswersEvent
-
-  data class Query(val text: String) : FormAnswersEvent
-
-  data object ShowMore : FormAnswersEvent
-
-  data class Edit(val answer: FormAnswer) : FormAnswersEvent
-
-  data class Draft(val text: String) : FormAnswersEvent
-
-  data object SaveEdit : FormAnswersEvent
-
-  data object CancelEdit : FormAnswersEvent
-
-  data class AskDelete(val answer: FormAnswer) : FormAnswersEvent
-
-  data object ConfirmDelete : FormAnswersEvent
-
-  data object CancelDelete : FormAnswersEvent
-
-  data object AskDeleteAll : FormAnswersEvent
-
-  data object ConfirmDeleteAll : FormAnswersEvent
-}
-
-/** Settings → Form answers: the answers the browser extension saved, to read, edit and delete. */
-class FormAnswersViewModel(private val repository: FormAnswersRepository) : ViewModel() {
-  private val _state = MutableStateFlow(FormAnswersUiState())
-  val state: StateFlow<FormAnswersUiState> = _state.asStateFlow()
-
-  fun onEvent(event: FormAnswersEvent) {
-    when (event) {
-      FormAnswersEvent.Load -> load()
-      is FormAnswersEvent.Query ->
-        _state.update { it.copy(query = event.text, shown = FORM_ANSWERS_PAGE) }
-      FormAnswersEvent.ShowMore -> _state.update { it.copy(shown = it.shown + FORM_ANSWERS_PAGE) }
-      is FormAnswersEvent.Edit ->
-        _state.update { it.copy(editing = event.answer, draft = event.answer.value) }
-      is FormAnswersEvent.Draft -> _state.update { it.copy(draft = event.text) }
-      FormAnswersEvent.CancelEdit -> _state.update { it.copy(editing = null, draft = "") }
-      FormAnswersEvent.SaveEdit -> saveEdit()
-      is FormAnswersEvent.AskDelete -> _state.update { it.copy(confirmDelete = event.answer) }
-      FormAnswersEvent.CancelDelete ->
-        _state.update { it.copy(confirmDelete = null, confirmDeleteAll = false) }
-      FormAnswersEvent.AskDeleteAll -> _state.update { it.copy(confirmDeleteAll = true) }
-      FormAnswersEvent.ConfirmDeleteAll -> deleteAll()
-      FormAnswersEvent.ConfirmDelete -> delete()
-    }
-  }
-
-  private fun load() {
-    _state.update { it.copy(loadFailed = false) }
-    change(onFail = { it.copy(loadFailed = true) }) {
-      val answers = repository.listAnswers()
-      _state.update { it.copy(answers = answers) }
-    }
-  }
-
-  private fun saveEdit() {
-    val editing = _state.value.editing ?: return
-    val text = _state.value.draft.trim()
-    _state.update { it.copy(editing = null, draft = "") }
-    if (text.isEmpty() || text == editing.value) return
-    change {
-      val saved = repository.updateAnswer(editing.id, text)
-      _state.update { s ->
-        s.copy(answers = s.answers?.map { if (it.id == saved.id) saved else it })
-      }
-    }
-  }
-
-  private fun delete() {
-    val answer = _state.value.confirmDelete ?: return
-    _state.update { it.copy(confirmDelete = null) }
-    change {
-      repository.deleteAnswer(answer.id)
-      _state.update { s ->
-        s.copy(answers = s.answers?.filterNot { it.id == answer.id })
-      }
-    }
-  }
-
-  private fun deleteAll() {
-    _state.update { it.copy(confirmDeleteAll = false) }
-    change {
-      repository.deleteAllAnswers()
-      _state.update { it.copy(answers = emptyList(), query = "") }
-    }
-  }
-
-  private fun change(
-    onFail: (FormAnswersUiState) -> FormAnswersUiState = { it.copy(changeFailed = true) },
-    work: suspend () -> Unit,
-  ) {
-    _state.update { it.copy(changeFailed = false) }
-    viewModelScope.launch {
-      try {
-        work()
-      } catch (e: CancellationException) {
-        throw e
-      } catch (_: Exception) {
-        _state.update(onFail)
-      }
-    }
-  }
-}
 
 @Composable
 fun FormAnswersSettings() {
@@ -257,6 +126,51 @@ fun FormAnswersContent(state: FormAnswersUiState, onEvent: (FormAnswersEvent) ->
       confirmLabel = stringResource(Res.string.form_answers_delete_all),
       onConfirm = { onEvent(FormAnswersEvent.ConfirmDeleteAll) },
       onDismiss = { onEvent(FormAnswersEvent.CancelDelete) },
+    )
+  }
+}
+
+@Preview(name = "Form Answers Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun FormAnswersLightPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.FORM_ANSWERS, darkTheme = false) {
+    FormAnswersContent(FormAnswersUiState(answers = SettingsPreviewData.answers), onEvent = {})
+  }
+}
+
+@Preview(
+  name = "Form Answers Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun FormAnswersDarkPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.FORM_ANSWERS, darkTheme = true) {
+    FormAnswersContent(FormAnswersUiState(answers = SettingsPreviewData.answers), onEvent = {})
+  }
+}
+
+@Preview(name = "Form Answers Empty", widthDp = 412, heightDp = 640, showBackground = true)
+@Composable
+private fun FormAnswersEmptyPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.FORM_ANSWERS, darkTheme = false) {
+    FormAnswersContent(FormAnswersUiState(answers = emptyList()), onEvent = {})
+  }
+}
+
+@Preview(name = "Form Answers Edit", widthDp = 412, heightDp = 640, showBackground = true)
+@Composable
+private fun FormAnswersEditDialogPreview() {
+  PreviewHost(darkTheme = false) {
+    FormAnswersContent(
+      FormAnswersUiState(
+        answers = SettingsPreviewData.answers,
+        editing = SettingsPreviewData.answers[1],
+        draft = "60 days, can be bought out",
+      ),
+      onEvent = {},
     )
   }
 }

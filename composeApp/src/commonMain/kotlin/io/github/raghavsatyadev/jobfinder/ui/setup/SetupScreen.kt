@@ -5,7 +5,6 @@ package io.github.raghavsatyadev.jobfinder.ui.setup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -25,8 +23,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,29 +35,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
-import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_check_circle_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_phone_android_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_travel_explore_filled
-import io.github.raghavsatyadev.jobfinder.resources.setup_ai_full
-import io.github.raghavsatyadev.jobfinder.resources.setup_ai_keys
-import io.github.raghavsatyadev.jobfinder.resources.setup_ai_online
-import io.github.raghavsatyadev.jobfinder.resources.setup_ai_pc
-import io.github.raghavsatyadev.jobfinder.resources.setup_ai_small
-import io.github.raghavsatyadev.jobfinder.resources.setup_ai_split
-import io.github.raghavsatyadev.jobfinder.resources.setup_ai_title
 import io.github.raghavsatyadev.jobfinder.resources.setup_all_done
 import io.github.raghavsatyadev.jobfinder.resources.setup_back
 import io.github.raghavsatyadev.jobfinder.resources.setup_check_again
@@ -75,28 +60,17 @@ import io.github.raghavsatyadev.jobfinder.resources.setup_confirm_permission
 import io.github.raghavsatyadev.jobfinder.resources.setup_confirm_start
 import io.github.raghavsatyadev.jobfinder.resources.setup_confirm_title
 import io.github.raghavsatyadev.jobfinder.resources.setup_finish
-import io.github.raghavsatyadev.jobfinder.resources.setup_fix_ai
-import io.github.raghavsatyadev.jobfinder.resources.setup_fix_phone
 import io.github.raghavsatyadev.jobfinder.resources.setup_intro
 import io.github.raghavsatyadev.jobfinder.resources.setup_next
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_ai
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_ai_intro
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_ai_title
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_done
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_of
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_phone
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_phone_intro
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_phone_title
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_searches
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_searches_intro
-import io.github.raghavsatyadev.jobfinder.resources.setup_page_searches_title
 import io.github.raghavsatyadev.jobfinder.resources.setup_title
-import io.github.raghavsatyadev.jobfinder.shared.model.FreeAiCatalog
 import io.github.raghavsatyadev.jobfinder.ui.platform.ModelTier
-import io.github.raghavsatyadev.jobfinder.ui.platform.PcProfile
+import io.github.raghavsatyadev.jobfinder.ui.platform.PairingInfo
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupPage
-import io.github.raghavsatyadev.jobfinder.ui.settings.TierRow
-import org.jetbrains.compose.resources.StringResource
+import io.github.raghavsatyadev.jobfinder.ui.platform.SetupProblem
+import io.github.raghavsatyadev.jobfinder.ui.platform.SetupStep
+import io.github.raghavsatyadev.jobfinder.ui.platform.SetupStepKind
+import io.github.raghavsatyadev.jobfinder.ui.platform.SetupStepState
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -238,96 +212,131 @@ fun SetupContent(
   }
 }
 
-/** One chip per page, with a check mark once its steps are done. */
+@Preview(name = "AI Page Light", widthDp = 720, heightDp = 960, showBackground = true)
 @Composable
-private fun PageTabs(state: SetupUiState, onEvent: (SetupUiEvent) -> Unit) {
-  FlowRow(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    SetupPage.entries.forEach { page ->
-      val done = state.pageDone(page)
-      val name = stringResource(page.label)
-      val described = stringResource(Res.string.setup_page_done, name)
-      FilterChip(
-        selected = page == state.page,
-        onClick = { onEvent(SetupUiEvent.GoTo(page)) },
-        label = { Text(name) },
-        leadingIcon = {
-          Icon(
-            if (done) vectorResource(Res.drawable.ic_check_circle_filled) else page.icon,
-            contentDescription = null,
-            modifier = Modifier.size(FilterChipDefaults.IconSize),
-          )
-        },
-        modifier = if (done) Modifier.semantics { contentDescription = described } else Modifier,
-      )
-    }
-  }
-}
-
-@Composable
-private fun PageHeader(page: SetupPage, index: Int, count: Int) {
-  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    Text(
-      stringResource(Res.string.setup_page_of, index + 1, count),
-      style = MaterialTheme.typography.labelLarge,
-      color = MaterialTheme.colorScheme.primary,
-    )
-    Text(
-      stringResource(page.title),
-      style = MaterialTheme.typography.titleLarge,
-      modifier = Modifier.semantics { heading() },
-    )
-    Text(
-      stringResource(page.intro),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
+private fun SetupAiPageLightPreview() {
+  PreviewHost(darkTheme = false) {
+    SetupContent(
+      state = SetupPreviewData.aiState,
+      onEvent = {},
+      helpers = { page ->
+        page.assistantTasks.forEach {
+          AssistantHelpCard(it, SetupPreviewData.helpers, { _, _ -> }, {})
+        }
+      },
     )
   }
 }
 
-private val SetupPage.label: StringResource
-  get() =
-    when (this) {
-      SetupPage.AI -> Res.string.setup_page_ai
-      SetupPage.SEARCHES -> Res.string.setup_page_searches
-      SetupPage.PHONE -> Res.string.setup_page_phone
-    }
+@Preview(
+  name = "AI Page Dark",
+  widthDp = 720,
+  heightDp = 960,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun SetupAiPageDarkPreview() {
+  PreviewHost(darkTheme = true) {
+    SetupContent(
+      state = SetupPreviewData.aiState,
+      onEvent = {},
+      helpers = { page ->
+        page.assistantTasks.forEach {
+          AssistantHelpCard(it, SetupPreviewData.helpers, { _, _ -> }, {})
+        }
+      },
+    )
+  }
+}
 
-private val SetupPage.title: StringResource
-  get() =
-    when (this) {
-      SetupPage.AI -> Res.string.setup_page_ai_title
-      SetupPage.SEARCHES -> Res.string.setup_page_searches_title
-      SetupPage.PHONE -> Res.string.setup_page_phone_title
-    }
+@Preview(name = "Searches Page", widthDp = 720, heightDp = 960, showBackground = true)
+@Composable
+private fun SetupSearchesPagePreview() {
+  PreviewHost(darkTheme = false) {
+    SetupContent(
+      state =
+        SetupUiState(
+          steps =
+            SetupStepKind.entries.map {
+              if (it == SetupStepKind.SIGN_IN) SetupStep(it, SetupStepState.TODO)
+              else SetupStep(it, SetupStepState.DONE)
+            },
+          computerName = "DESK-PC",
+          page = SetupPage.SEARCHES,
+          canCopySignIns = true,
+        ),
+      onEvent = {},
+    )
+  }
+}
 
-private val SetupPage.intro: StringResource
-  get() =
-    when (this) {
-      SetupPage.AI -> Res.string.setup_page_ai_intro
-      SetupPage.SEARCHES -> Res.string.setup_page_searches_intro
-      SetupPage.PHONE -> Res.string.setup_page_phone_intro
-    }
+@Preview(name = "Phone Page", widthDp = 720, heightDp = 960, showBackground = true)
+@Composable
+private fun SetupPhonePagePreview() {
+  PreviewHost(darkTheme = false) {
+    SetupContent(
+      state =
+        SetupUiState(
+          steps =
+            SetupStepKind.entries.map {
+              when (it) {
+                SetupStepKind.FIREWALL ->
+                  SetupStep(it, SetupStepState.TODO, SetupProblem.NO_FIREWALL_RULE)
+                SetupStepKind.PHONE -> SetupStep(it, SetupStepState.TODO)
+                else -> SetupStep(it, SetupStepState.DONE)
+              }
+            },
+          computerName = "DESK-PC",
+          page = SetupPage.PHONE,
+          pairing =
+            PairingInfo("http://192.168.1.20:47821", "{\"url\":\"http://192.168.1.20:47821\"}"),
+        ),
+      onEvent = {},
+    )
+  }
+}
 
-private val SetupPage.icon: ImageVector
-  @Composable
-  get() =
-    when (this) {
-      SetupPage.AI -> vectorResource(Res.drawable.ic_auto_awesome_filled)
-      SetupPage.SEARCHES -> vectorResource(Res.drawable.ic_travel_explore_filled)
-      SetupPage.PHONE -> vectorResource(Res.drawable.ic_phone_android_filled)
-    }
+@Preview(name = "Working", widthDp = 720, heightDp = 960, showBackground = true)
+@Composable
+private fun SetupWorkingPreview() {
+  PreviewHost(darkTheme = false) {
+    SetupContent(
+      state =
+        SetupUiState(
+          steps =
+            SetupStepKind.entries.map {
+              when (it) {
+                SetupStepKind.FIREWALL ->
+                  SetupStep(it, SetupStepState.FAILED, SetupProblem.PERMISSION_DECLINED)
+                SetupStepKind.MODEL ->
+                  SetupStep(it, SetupStepState.WORKING, null, 9_400_000_000L, 22_000_000_000L)
+                else -> SetupStep(it, SetupStepState.DONE)
+              }
+            },
+          computerName = "DESK-PC",
+          modelBytes = 22_000_000_000L,
+        ),
+      onEvent = {},
+    )
+  }
+}
 
-/** The page's button for its automatic steps; `null` when it has none. */
-private val SetupPage.fixLabel: StringResource?
-  get() =
-    when (this) {
-      SetupPage.AI -> Res.string.setup_fix_ai
-      SetupPage.PHONE -> Res.string.setup_fix_phone
-      SetupPage.SEARCHES -> null
-    }
+@Preview(name = "All Done", widthDp = 720, heightDp = 960, showBackground = true)
+@Composable
+private fun SetupAllDonePreview() {
+  PreviewHost(darkTheme = false) {
+    SetupContent(
+      state =
+        SetupUiState(
+          steps = SetupStepKind.entries.map { SetupStep(it, SetupStepState.DONE) },
+          computerName = "DESK-PC",
+          page = SetupPage.PHONE,
+        ),
+      onEvent = {},
+    )
+  }
+}
 
 @Composable
 internal fun SetupConfirmDialog(state: SetupUiState, onEvent: (SetupUiEvent) -> Unit) {
@@ -363,54 +372,10 @@ internal fun SetupConfirmDialog(state: SetupUiState, onEvent: (SetupUiEvent) -> 
   )
 }
 
-/** Offline or online first, from this computer's memory and graphics card. */
+@Preview(name = "Confirm Dialog", widthDp = 412, heightDp = 480, showBackground = true)
 @Composable
-private fun AiPathCard(profile: PcProfile) {
-  val tier = profile.tier
-  Card(
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    shape = MaterialTheme.shapes.large,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(
-        stringResource(Res.string.setup_ai_title),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.semantics { heading() },
-      )
-      Text(
-        stringResource(
-          Res.string.setup_ai_pc,
-          wholeGb(profile.ramGb),
-          wholeGb(profile.vramGb),
-        ),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      Text(
-        stringResource(
-          when (tier) {
-            ModelTier.FULL -> Res.string.setup_ai_full
-            ModelTier.SPLIT -> Res.string.setup_ai_split
-            ModelTier.MEDIUM,
-            ModelTier.SMALL -> Res.string.setup_ai_small
-            ModelTier.ONLINE,
-            ModelTier.UNKNOWN -> Res.string.setup_ai_online
-          }
-        ),
-        style = MaterialTheme.typography.bodyLarge,
-      )
-      if (tier != ModelTier.FULL) {
-        Text(
-          stringResource(Res.string.setup_ai_keys),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        FreeAiCatalog.TIERS.forEach { TierRow(it) }
-      }
-    }
+private fun SetupConfirmDialogPreview() {
+  PreviewHost(darkTheme = false) {
+    SetupConfirmDialog(state = SetupPreviewData.aiState, onEvent = {})
   }
 }
-
-private fun wholeGb(gb: Double?): String =
-  gb?.let { kotlin.math.round(it).toLong().toString() } ?: "?"

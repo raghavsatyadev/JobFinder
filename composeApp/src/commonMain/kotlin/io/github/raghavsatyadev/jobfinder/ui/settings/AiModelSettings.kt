@@ -23,17 +23,16 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ai_address
 import io.github.raghavsatyadev.jobfinder.resources.ai_address_hint
@@ -69,194 +68,13 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_error_outline_filled
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProvider
 import io.github.raghavsatyadev.jobfinder.shared.model.AiSettings
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
-import io.github.raghavsatyadev.jobfinder.ui.platform.AiChoice
-import io.github.raghavsatyadev.jobfinder.ui.platform.AiChoiceState
-import io.github.raghavsatyadev.jobfinder.ui.platform.AiTestResult
 import io.github.raghavsatyadev.jobfinder.ui.platform.LocalModels
-import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
-
-/** What the AI section last did, shown under its buttons. */
-sealed interface AiNotice {
-  data object Saved : AiNotice
-
-  data object Works : AiNotice
-
-  data object KeyMissing : AiNotice
-
-  data object ModelBlank : AiNotice
-
-  data object SaveFailed : AiNotice
-
-  data class Failed(val reason: String) : AiNotice
-}
-
-@Immutable
-data class AiUiState(
-  val loading: Boolean = true,
-  val saved: AiSettings = AiSettings(),
-  val provider: AiProvider = AiProvider.OLLAMA,
-  val model: String = AiProvider.OLLAMA.suggestedModel,
-  val baseUrl: String = "",
-  /** A key typed now; never the saved one, which the UI can't read. */
-  val key: String = "",
-  val keysSaved: Set<AiProvider> = emptySet(),
-  val keysAvailable: Boolean = true,
-  val testing: Boolean = false,
-  val saving: Boolean = false,
-  val notice: AiNotice? = null,
-) {
-  val keySaved: Boolean
-    get() = provider in keysSaved
-
-  val changed: Boolean
-    get() = draft() != saved || key.isNotBlank()
-
-  fun draft() =
-    AiSettings(
-      provider,
-      model.trim(),
-      baseUrl.trim().takeIf { provider == AiProvider.CUSTOM && it.isNotEmpty() },
-    )
-}
-
-sealed interface AiUiEvent {
-  data class SetProvider(val provider: AiProvider) : AiUiEvent
-
-  data class SetModel(val model: String) : AiUiEvent
-
-  data class SetBaseUrl(val url: String) : AiUiEvent
-
-  data class SetKey(val key: String) : AiUiEvent
-
-  data object RemoveKey : AiUiEvent
-
-  data object Test : AiUiEvent
-
-  data object Save : AiUiEvent
-}
-
-/** Settings → AI model: local Ollama or an online provider with the user's own key. */
-class AiModelViewModel(private val choice: AiChoice) : ViewModel() {
-  private val _state = MutableStateFlow(AiUiState())
-  val state: StateFlow<AiUiState> = _state.asStateFlow()
-
-  init {
-    viewModelScope.launch {
-      try {
-        show(choice.load())
-      } catch (e: CancellationException) {
-        throw e
-      } catch (_: Exception) {
-        _state.update { it.copy(loading = false) }
-      }
-    }
-  }
-
-  fun onEvent(event: AiUiEvent) {
-    when (event) {
-      is AiUiEvent.SetProvider -> pick(event.provider)
-      is AiUiEvent.SetModel -> _state.update { it.copy(model = event.model, notice = null) }
-      is AiUiEvent.SetBaseUrl -> _state.update { it.copy(baseUrl = event.url, notice = null) }
-      is AiUiEvent.SetKey -> _state.update { it.copy(key = event.key, notice = null) }
-      AiUiEvent.RemoveKey -> save(key = "")
-      AiUiEvent.Test -> test()
-      AiUiEvent.Save -> save(key = _state.value.key.takeIf { it.isNotBlank() })
-    }
-  }
-
-  private fun show(loaded: AiChoiceState) {
-    val saved = loaded.settings
-    _state.update {
-      it.copy(
-        loading = false,
-        saved = saved,
-        provider = saved.provider,
-        model = saved.model,
-        baseUrl = saved.baseUrl.orEmpty(),
-        key = "",
-        keysSaved = loaded.keysSaved,
-        keysAvailable = loaded.keysAvailable,
-      )
-    }
-  }
-
-  /** Another provider starts from its saved model, or the one it suggests. */
-  private fun pick(provider: AiProvider) {
-    _state.update {
-      val saved = it.saved
-      it.copy(
-        provider = provider,
-        model = if (saved.provider == provider) saved.model else provider.suggestedModel,
-        baseUrl = if (saved.provider == provider) saved.baseUrl.orEmpty() else "",
-        key = "",
-        notice = null,
-      )
-    }
-  }
-
-  /** Why [state] can't be used yet, or `null`. */
-  private fun problem(state: AiUiState): AiNotice? =
-    when {
-      state.model.isBlank() -> AiNotice.ModelBlank
-      state.provider.needsKey && !state.keySaved && state.key.isBlank() -> AiNotice.KeyMissing
-      else -> null
-    }
-
-  private fun test() {
-    val now = _state.value
-    if (now.testing) return
-    problem(now)?.let { notice ->
-      return _state.update { it.copy(notice = notice) }
-    }
-    _state.update { it.copy(testing = true, notice = null) }
-    viewModelScope.launch {
-      val notice =
-        try {
-          when (val result = choice.test(now.draft(), now.key.takeIf { it.isNotBlank() })) {
-            AiTestResult.Ok -> AiNotice.Works
-            AiTestResult.KeyMissing -> AiNotice.KeyMissing
-            is AiTestResult.Failed -> AiNotice.Failed(result.reason)
-          }
-        } catch (e: CancellationException) {
-          throw e
-        } catch (e: Exception) {
-          AiNotice.Failed(e.message.orEmpty())
-        }
-      _state.update { it.copy(testing = false, notice = notice) }
-    }
-  }
-
-  private fun save(key: String?) {
-    val now = _state.value
-    if (now.saving) return
-    if (key == null) {
-      problem(now)?.let { notice ->
-        return _state.update { it.copy(notice = notice) }
-      }
-    }
-    _state.update { it.copy(saving = true, notice = null) }
-    viewModelScope.launch {
-      try {
-        show(choice.save(now.draft(), key))
-        _state.update { it.copy(saving = false, notice = AiNotice.Saved) }
-      } catch (e: CancellationException) {
-        throw e
-      } catch (_: Exception) {
-        _state.update { it.copy(saving = false, notice = AiNotice.SaveFailed) }
-      }
-    }
-  }
-}
 
 /** The AI model section of Settings, from its ViewModel. */
 @Composable
@@ -431,6 +249,79 @@ fun AiModelContent(
       }
     }
     if (state.provider == AiProvider.OLLAMA) local?.invoke()
+  }
+}
+
+@Preview(name = "AI Settings Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AiModelLocalLightPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.AI, darkTheme = false) {
+    AiModelContent(
+      state = AiUiState(loading = false),
+      onEvent = {},
+      local = {
+        LocalModelsSection(
+          LocalModelsUiState(
+            loading = false,
+            profile = SettingsPreviewData.profile,
+            models = SettingsPreviewData.models,
+            result = SettingsPreviewData.check,
+          ),
+          active = "jobfinder-qwen:latest",
+          onEvent = {},
+          onUse = {},
+        )
+      },
+    )
+  }
+}
+
+@Preview(
+  name = "AI Settings Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun AiModelLocalDarkPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.AI, darkTheme = true) {
+    AiModelContent(AiUiState(loading = false), onEvent = {})
+  }
+}
+
+@Preview(name = "AI Online", widthDp = 480, showBackground = true)
+@Composable
+private fun AiModelOnlinePreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    AiModelContent(
+      AiUiState(
+        loading = false,
+        saved = AiSettings(AiProvider.ANTHROPIC, "claude-haiku-5-5"),
+        provider = AiProvider.ANTHROPIC,
+        model = "claude-haiku-5-5",
+        keysSaved = setOf(AiProvider.ANTHROPIC),
+        notice = AiNotice.Works,
+      ),
+      onEvent = {},
+    )
+  }
+}
+
+@Preview(name = "AI Failed", widthDp = 480, showBackground = true)
+@Composable
+private fun AiModelFailedPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    AiModelContent(
+      AiUiState(
+        loading = false,
+        provider = AiProvider.CUSTOM,
+        model = "qwen3-8b",
+        baseUrl = "http://localhost:1234/v1",
+        notice = AiNotice.Failed("Connection refused"),
+      ),
+      onEvent = {},
+    )
   }
 }
 

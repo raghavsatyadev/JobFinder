@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -224,6 +226,28 @@ fun DetailLayoutContent(state: DetailLayoutUiState, onEvent: (DetailLayoutEvent)
         }
       }
     }
+  }
+}
+
+@Preview(name = "Detail Layout Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun DetailLayoutLightPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.LAYOUT, darkTheme = false) {
+    DetailLayoutContent(DetailLayoutUiState(layout = SettingsPreviewData.layout), onEvent = {})
+  }
+}
+
+@Preview(
+  name = "Detail Layout Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun DetailLayoutDarkPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.LAYOUT, darkTheme = true) {
+    DetailLayoutContent(DetailLayoutUiState(layout = SettingsPreviewData.layout), onEvent = {})
   }
 }
 

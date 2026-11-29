@@ -16,39 +16,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,47 +45,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
-import io.github.raghavsatyadev.jobfinder.resources.filters_companies_empty
 import io.github.raghavsatyadev.jobfinder.resources.filters_companies_intro
 import io.github.raghavsatyadev.jobfinder.resources.filters_companies_title
-import io.github.raghavsatyadev.jobfinder.resources.filters_company_add
-import io.github.raghavsatyadev.jobfinder.resources.filters_company_error_blank
-import io.github.raghavsatyadev.jobfinder.resources.filters_company_error_duplicate
-import io.github.raghavsatyadev.jobfinder.resources.filters_company_label
-import io.github.raghavsatyadev.jobfinder.resources.filters_company_remove
-import io.github.raghavsatyadev.jobfinder.resources.filters_discard
 import io.github.raghavsatyadev.jobfinder.resources.filters_intro
-import io.github.raghavsatyadev.jobfinder.resources.filters_prompt_counter
-import io.github.raghavsatyadev.jobfinder.resources.filters_prompt_hint
-import io.github.raghavsatyadev.jobfinder.resources.filters_prompt_label
 import io.github.raghavsatyadev.jobfinder.resources.filters_prompt_row_hint
-import io.github.raghavsatyadev.jobfinder.resources.filters_prompt_tips
 import io.github.raghavsatyadev.jobfinder.resources.filters_prompt_title
-import io.github.raghavsatyadev.jobfinder.resources.filters_prompt_too_long
-import io.github.raghavsatyadev.jobfinder.resources.filters_save
 import io.github.raghavsatyadev.jobfinder.resources.filters_saved
 import io.github.raghavsatyadev.jobfinder.resources.filters_title
-import io.github.raghavsatyadev.jobfinder.resources.filters_unsaved
-import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_block_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_expand_more_filled
 import io.github.raghavsatyadev.jobfinder.resources.offline_saved_later
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_prompts
-import io.github.raghavsatyadev.jobfinder.shared.model.AdvancedMatchingConfig
 import io.github.raghavsatyadev.jobfinder.shared.repository.AiPromptsRepository
 import io.github.raghavsatyadev.jobfinder.ui.components.ErrorState
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
@@ -109,14 +73,13 @@ import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
-import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -191,6 +154,76 @@ fun AiFiltersContent(
         else -> Form(state, onEvent, prompts)
       }
     }
+  }
+}
+
+@Preview(name = "Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AiFiltersLightPreview() {
+  PreviewHost(darkTheme = false) {
+    AiFiltersContent(
+      state = AiFiltersPreviewData.loaded(),
+      onEvent = {},
+      prompts = { AiPromptsContent(AiFiltersPreviewData.promptsState(), onEvent = {}) },
+    )
+  }
+}
+
+@Preview(
+  name = "Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun AiFiltersDarkPreview() {
+  PreviewHost(darkTheme = true) {
+    AiFiltersContent(
+      state = AiFiltersPreviewData.loaded(),
+      onEvent = {},
+      prompts = { AiPromptsContent(AiFiltersPreviewData.promptsState(), onEvent = {}) },
+    )
+  }
+}
+
+@Preview(name = "Edited", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AiFiltersEditedPreview() {
+  PreviewHost(darkTheme = false) {
+    AiFiltersContent(state = AiFiltersPreviewData.edited(), onEvent = {})
+  }
+}
+
+@Preview(name = "Empty", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AiFiltersEmptyPreview() {
+  PreviewHost(darkTheme = false) {
+    AiFiltersContent(state = AiFiltersPreviewData.empty(), onEvent = {})
+  }
+}
+
+@Preview(name = "Loading", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AiFiltersLoadingPreview() {
+  PreviewHost(darkTheme = false) {
+    AiFiltersContent(state = AiFiltersPreviewData.loading(), onEvent = {})
+  }
+}
+
+@Preview(name = "Error", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AiFiltersErrorPreview() {
+  PreviewHost(darkTheme = false) {
+    AiFiltersContent(state = AiFiltersPreviewData.error(), onEvent = {})
+  }
+}
+
+@Preview(name = "Offline", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AiFiltersOfflinePreview() {
+  PreviewHost(darkTheme = false, offline = true) {
+    AiFiltersContent(state = AiFiltersPreviewData.loaded(), onEvent = {})
   }
 }
 
@@ -298,183 +331,3 @@ private fun FilterPromptItem(state: AiFiltersUiState, onEvent: (AiFiltersEvent) 
     }
   }
 }
-
-@Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-  Card(
-    shape = MaterialTheme.shapes.large,
-    colors =
-      CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-      Text(
-        title,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.semantics { heading() },
-      )
-      content()
-    }
-  }
-}
-
-@Composable
-private fun PromptField(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit) {
-  val max = AdvancedMatchingConfig.MAX_PROMPT_LENGTH
-  val counter = stringResource(Res.string.filters_prompt_counter, state.prompt.length, max)
-  OutlinedTextField(
-    value = state.prompt,
-    onValueChange = { onEvent(AiFiltersEvent.PromptChanged(it)) },
-    label = { Text(stringResource(Res.string.filters_prompt_label)) },
-    placeholder = { Text(stringResource(Res.string.filters_prompt_hint)) },
-    isError = state.promptTooLong,
-    enabled = editable(state),
-    minLines = 5,
-    maxLines = 14,
-    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-    supportingText = {
-      Row(verticalAlignment = Alignment.Top) {
-        Text(
-          if (state.promptTooLong) stringResource(Res.string.filters_prompt_too_long, max)
-          else stringResource(Res.string.filters_prompt_tips),
-          modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(counter)
-      }
-    },
-    modifier = Modifier.fillMaxWidth(),
-  )
-}
-
-@Composable
-private fun CompanyInput(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit) {
-  val add = { onEvent(AiFiltersEvent.AddCompany) }
-  Row(verticalAlignment = Alignment.Top) {
-    OutlinedTextField(
-      value = state.companyInput,
-      onValueChange = { onEvent(AiFiltersEvent.CompanyInputChanged(it)) },
-      label = { Text(stringResource(Res.string.filters_company_label)) },
-      isError = state.companyError != null,
-      supportingText =
-        state.companyError?.let { error ->
-          {
-            Text(
-              when (error) {
-                CompanyError.Blank -> stringResource(Res.string.filters_company_error_blank)
-                is CompanyError.Duplicate ->
-                  stringResource(Res.string.filters_company_error_duplicate, error.existing)
-              }
-            )
-          }
-        },
-      singleLine = true,
-      enabled = editable(state),
-      keyboardOptions =
-        KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-      keyboardActions = KeyboardActions(onDone = { add() }),
-      modifier = Modifier.weight(1f),
-    )
-    Spacer(Modifier.width(8.dp))
-    FilledTonalIconButton(
-      onClick = add,
-      enabled = editable(state),
-      modifier = Modifier.padding(top = 8.dp).size(48.dp),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_add_filled),
-        contentDescription = stringResource(Res.string.filters_company_add),
-      )
-    }
-  }
-}
-
-@Composable
-private fun CompanyChips(
-  companies: ImmutableList<String>,
-  enabled: Boolean,
-  onEvent: (AiFiltersEvent) -> Unit,
-) {
-  if (companies.isEmpty()) {
-    Text(
-      stringResource(Res.string.filters_companies_empty),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    return
-  }
-  FlowRow(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    companies.forEach { company ->
-      val remove = stringResource(Res.string.filters_company_remove, company)
-      InputChip(
-        selected = false,
-        enabled = enabled,
-        onClick = { onEvent(AiFiltersEvent.RemoveCompany(company)) },
-        label = { Text(company) },
-        leadingIcon = {
-          Icon(
-            vectorResource(Res.drawable.ic_block_filled),
-            contentDescription = null,
-            modifier = Modifier.size(InputChipDefaults.IconSize),
-          )
-        },
-        trailingIcon = {
-          Icon(
-            vectorResource(Res.drawable.ic_close_filled),
-            contentDescription = null,
-            modifier = Modifier.size(InputChipDefaults.IconSize),
-          )
-        },
-        modifier = Modifier.semantics { contentDescription = remove },
-      )
-    }
-  }
-}
-
-/** The form takes changes but while saving; offline they are sent once the computer is back. */
-private fun editable(state: AiFiltersUiState): Boolean = !state.saving
-
-/** Pinned under the form while it has unsaved changes: the note, discard and save. */
-@Composable
-private fun SaveBar(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    shape = MaterialTheme.shapes.extraLarge,
-    shadowElevation = 6.dp,
-    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-  ) {
-    Row(
-      Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Text(
-        stringResource(Res.string.filters_unsaved),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-      )
-      TextButton(onClick = { onEvent(AiFiltersEvent.Discard) }, enabled = !state.saving) {
-        Text(stringResource(Res.string.filters_discard))
-      }
-      Button(
-        onClick = { onEvent(AiFiltersEvent.Save) },
-        enabled = state.canSave,
-        shapes = ButtonDefaults.shapes(),
-      ) {
-        if (state.saving) {
-          LoadingIndicator(Modifier.size(ButtonDefaults.IconSize))
-          Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-        }
-        Text(stringResource(Res.string.filters_save))
-      }
-    }
-  }
-}
-
-/** The room the floating save bar takes over the end of the form. */
-private val SaveBarSpace = 80.dp

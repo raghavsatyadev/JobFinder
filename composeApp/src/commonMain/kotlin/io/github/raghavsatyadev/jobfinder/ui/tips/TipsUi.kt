@@ -17,6 +17,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
@@ -39,6 +41,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -75,6 +78,48 @@ fun TipsSection(status: TipsStatus?, loadFailed: Boolean, onWrite: () -> Unit) {
           TipsState.UNAVAILABLE -> Muted(stringResource(Res.string.tips_unavailable))
         }
       }
+    }
+  }
+}
+
+private val PREVIEW_TIPS =
+  TipsStatus(
+    TipsState.READY,
+    NegotiationTips(
+      Leverage.MEDIUM,
+      "A strong Kotlin and Compose match, but the role is in London and you are not.",
+      listOf(
+        "Research London pay for senior Android roles before the first call.",
+        "Settle the location question first: remote from India or a relocation package.",
+        "Stress your Kotlin and Jetpack Compose depth: they are the role's core skills.",
+      ),
+      createdAt = 0,
+    ),
+  )
+
+@Preview(name = "Light", widthDp = 480, showBackground = true)
+@Composable
+private fun TipsSectionLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+      TipsSection(status = PREVIEW_TIPS, loadFailed = false, onWrite = {})
+      TipsSection(status = TipsStatus(TipsState.NONE), loadFailed = false, onWrite = {})
+    }
+  }
+}
+
+@Preview(
+  name = "Dark",
+  widthDp = 480,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun TipsSectionDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+      TipsSection(status = PREVIEW_TIPS, loadFailed = false, onWrite = {})
+      TipsSection(status = TipsStatus(TipsState.NONE), loadFailed = false, onWrite = {})
     }
   }
 }

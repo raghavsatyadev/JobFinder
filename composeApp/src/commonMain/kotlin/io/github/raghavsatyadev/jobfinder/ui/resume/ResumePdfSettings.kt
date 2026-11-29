@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -61,13 +63,17 @@ import io.github.raghavsatyadev.jobfinder.resources.pdf_section_up
 import io.github.raghavsatyadev.jobfinder.resources.pdf_sections
 import io.github.raghavsatyadev.jobfinder.resources.pdf_title
 import io.github.raghavsatyadev.jobfinder.resources.pdf_use_linkedin
+import io.github.raghavsatyadev.jobfinder.shared.model.LinkedInSummary
 import io.github.raghavsatyadev.jobfinder.shared.model.PdfPageSize
 import io.github.raghavsatyadev.jobfinder.shared.model.PdfSection
+import io.github.raghavsatyadev.jobfinder.shared.model.ResumePdfStatus
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumePdfRepository
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.jobs.relativeTime
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.getKoin
@@ -155,6 +161,73 @@ fun ResumePdfContent(state: ResumePdfUiState, now: Long, onEvent: (ResumePdfEven
       WavyProgress()
     }
     state.outcome?.let { PdfOutcomeText(it) }
+  }
+}
+
+private val PREVIEW_PDF_STATUS =
+  ResumePdfStatus(
+    linkedIn =
+      LinkedInSummary(
+        importedAt = SampleData.NOW - 7_200_000L,
+        name = "Sam Sample",
+        positions = 4,
+        skills = 18,
+        projects = 3,
+        education = 1,
+      ),
+    hasResume = true,
+  )
+
+@Preview(name = "PDF Light", widthDp = 480, showBackground = true)
+@Composable
+private fun ResumePdfLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    ResumePdfContent(
+      state = ResumePdfUiState(status = PREVIEW_PDF_STATUS, busy = null),
+      now = SampleData.NOW,
+      onEvent = {},
+    )
+  }
+}
+
+@Preview(
+  name = "PDF Dark",
+  widthDp = 480,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun ResumePdfDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    ResumePdfContent(
+      state = ResumePdfUiState(status = PREVIEW_PDF_STATUS, busy = null),
+      now = SampleData.NOW,
+      onEvent = {},
+    )
+  }
+}
+
+@Preview(name = "PDF Empty", widthDp = 480, showBackground = true)
+@Composable
+private fun ResumePdfEmptyPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    ResumePdfContent(
+      state = ResumePdfUiState(status = ResumePdfStatus(), busy = null, showSteps = true),
+      now = SampleData.NOW,
+      onEvent = {},
+    )
+  }
+}
+
+@Preview(name = "Making PDF", widthDp = 480, showBackground = true)
+@Composable
+private fun ResumePdfMakingPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    ResumePdfContent(
+      state = ResumePdfUiState(status = PREVIEW_PDF_STATUS, busy = PdfBusy.MAKING),
+      now = SampleData.NOW,
+      onEvent = {},
+    )
   }
 }
 

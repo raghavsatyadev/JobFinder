@@ -37,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
@@ -52,6 +54,8 @@ import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.Link
 import io.github.raghavsatyadev.jobfinder.shared.model.Site
 import io.github.raghavsatyadev.jobfinder.shared.model.WorkMode
+import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
@@ -95,6 +99,39 @@ fun JobFilterSheetContent(
   val siteList = remember(sites) { sites.toImmutableList() }
   val linkList = remember(links) { links.toImmutableList() }
   JobFilterSheetBody(filter, siteList, linkList, onApply, modifier)
+}
+
+@Preview(name = "Filter Sheet Light", widthDp = 412, showBackground = true)
+@Composable
+private fun JobFilterSheetLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    JobFilterSheetContent(
+      filter = JobFilter(siteIds = listOf(1), workModes = listOf(WorkMode.REMOTE, WorkMode.HYBRID)),
+      sites = SampleData.sites,
+      links = SampleData.links,
+      onApply = {},
+      modifier = Modifier.padding(top = 24.dp),
+    )
+  }
+}
+
+@Preview(
+  name = "Filter Sheet Dark",
+  widthDp = 412,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun JobFilterSheetDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    JobFilterSheetContent(
+      filter = JobFilter(siteIds = listOf(1), workModes = listOf(WorkMode.REMOTE, WorkMode.HYBRID)),
+      sites = SampleData.sites,
+      links = SampleData.links,
+      onApply = {},
+      modifier = Modifier.padding(top = 24.dp),
+    )
+  }
 }
 
 /**

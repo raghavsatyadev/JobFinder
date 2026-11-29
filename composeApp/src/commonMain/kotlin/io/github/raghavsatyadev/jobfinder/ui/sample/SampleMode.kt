@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.sample
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.sample_banner_exit
@@ -30,6 +33,7 @@ import io.github.raghavsatyadev.jobfinder.resources.sample_banner_title
 import io.github.raghavsatyadev.jobfinder.resources.sample_entry_button
 import io.github.raghavsatyadev.jobfinder.resources.sample_entry_text
 import io.github.raghavsatyadev.jobfinder.resources.sample_entry_title
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -77,6 +81,14 @@ fun SampleModeEntry(onStart: () -> Unit, modifier: Modifier = Modifier) {
   }
 }
 
+@Preview(name = "Entry Light", widthDp = 412, showBackground = true)
+@Composable
+private fun SampleModeEntryLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) { SampleModeEntry(onStart = {}) }
+  }
+}
+
 /** Always on top in sample mode, so nobody takes the sample jobs for real ones. */
 @Composable
 fun SampleModeBanner(mode: SampleMode, modifier: Modifier = Modifier) {
@@ -112,4 +124,21 @@ fun SampleModeBanner(onExit: () -> Unit, modifier: Modifier = Modifier) {
       }
     }
   }
+}
+
+@Preview(name = "Banner Light", widthDp = 412, showBackground = true)
+@Composable
+private fun SampleModeBannerLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) { SampleModeBanner(onExit = {}) }
+}
+
+@Preview(
+  name = "Banner Dark",
+  widthDp = 412,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun SampleModeBannerDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) { SampleModeBanner(onExit = {}) }
 }

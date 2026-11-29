@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_retry
@@ -64,6 +68,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_sound_title
 import io.github.raghavsatyadev.jobfinder.shared.model.ScannerSettings
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.translate.TranslateToPicker
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -129,6 +134,41 @@ internal fun ScanningSection(scanner: ScannerSettings?, onEvent: (SettingsUiEven
     KeepDaysStepper(keepDays, enabled) { onEvent(SettingsUiEvent.SetExcludedKeepDays(it)) }
   }
   if (!enabled) OfflineNote()
+}
+
+@Preview(name = "Scanning Light", widthDp = 412, showBackground = true)
+@Composable
+private fun ScanningSettingsLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+      ScanningSection(scanner = ScannerSettings(cronRule = "0 */4 * * *"), onEvent = {})
+    }
+  }
+}
+
+@Preview(
+  name = "Scanning Dark",
+  widthDp = 412,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun ScanningSettingsDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+      ScanningSection(scanner = ScannerSettings(), onEvent = {})
+    }
+  }
+}
+
+@Preview(name = "Scanning Offline", widthDp = 412, showBackground = true)
+@Composable
+private fun ScanningSettingsOfflinePreview() {
+  PreviewHost(darkTheme = false, offline = true, fillMaxSize = false) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+      ScanningSection(scanner = ScannerSettings(), onEvent = {})
+    }
+  }
 }
 
 /** Steps [days] through [KEEP_DAY_STEPS]; a value between steps moves to the next one. */

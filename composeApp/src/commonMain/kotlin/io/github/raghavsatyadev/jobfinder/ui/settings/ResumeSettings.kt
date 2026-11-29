@@ -19,6 +19,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +49,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.jobs.JobsClock
 import io.github.raghavsatyadev.jobfinder.ui.jobs.relativeTime
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
@@ -258,6 +261,60 @@ fun ResumeContent(state: ResumeUiState, now: Long, onEvent: (ResumeUiEvent) -> U
       confirmLabel = stringResource(Res.string.settings_resume_remove),
       onConfirm = { onEvent(ResumeUiEvent.ConfirmRemove) },
       onDismiss = { onEvent(ResumeUiEvent.DismissRemove) },
+    )
+  }
+}
+
+@Preview(name = "Resume Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun ResumeLightPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.RESUME, darkTheme = false) {
+    ResumeContent(
+      state = ResumeUiState(resume = SampleData.resume, loading = false),
+      now = SampleData.NOW,
+      onEvent = {},
+    )
+  }
+}
+
+@Preview(
+  name = "Resume Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun ResumeDarkPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.RESUME, darkTheme = true) {
+    ResumeContent(
+      state = ResumeUiState(resume = SampleData.resume, loading = false),
+      now = SampleData.NOW,
+      onEvent = {},
+    )
+  }
+}
+
+@Preview(name = "Resume Empty", widthDp = 412, heightDp = 640, showBackground = true)
+@Composable
+private fun ResumeEmptyLightPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.RESUME, darkTheme = false) {
+    ResumeContent(
+      state = ResumeUiState(loading = false, error = "Upload a PDF, DOCX or text file."),
+      now = SampleData.NOW,
+      onEvent = {},
+    )
+  }
+}
+
+@Preview(name = "Resume Offline", widthDp = 412, heightDp = 640, showBackground = true)
+@Composable
+private fun ResumeOfflinePreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.RESUME, darkTheme = false, offline = true) {
+    ResumeContent(
+      state = ResumeUiState(resume = SampleData.resume, loading = false),
+      now = SampleData.NOW,
+      onEvent = {},
     )
   }
 }

@@ -27,6 +27,8 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
@@ -77,11 +79,14 @@ import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.platform.HfQuant
+import io.github.raghavsatyadev.jobfinder.ui.platform.HfRepo
 import io.github.raghavsatyadev.jobfinder.ui.platform.LocalModel
 import io.github.raghavsatyadev.jobfinder.ui.platform.ModelProgress
 import io.github.raghavsatyadev.jobfinder.ui.platform.ModelSource
 import io.github.raghavsatyadev.jobfinder.ui.platform.ModelTier
 import io.github.raghavsatyadev.jobfinder.ui.platform.PcProfile
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -140,6 +145,71 @@ fun LocalModelsSection(
       confirmLabel = stringResource(Res.string.models_remove),
       onConfirm = { onEvent(LocalModelsEvent.ConfirmRemove) },
       onDismiss = { onEvent(LocalModelsEvent.DismissRemove) },
+    )
+  }
+}
+
+@Preview(name = "Local Models Light", widthDp = 480, showBackground = true)
+@Composable
+private fun LocalModelsLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) {
+      LocalModelsSection(
+        LocalModelsUiState(
+          loading = false,
+          profile = SettingsPreviewData.profile,
+          models = SettingsPreviewData.models,
+          result = SettingsPreviewData.check,
+        ),
+        active = "jobfinder-qwen:latest",
+        onEvent = {},
+        onUse = {},
+      )
+    }
+  }
+}
+
+@Preview(
+  name = "Local Models Dark",
+  widthDp = 480,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun LocalModelsDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) {
+      LocalModelsSection(
+        LocalModelsUiState(loading = false, ollamaRunning = false),
+        active = "jobfinder-qwen:latest",
+        onEvent = {},
+        onUse = {},
+      )
+    }
+  }
+}
+
+@Preview(name = "Local Models Add", widthDp = 480, heightDp = 720, showBackground = true)
+@Composable
+private fun LocalModelsAddDialogPreview() {
+  PreviewHost(darkTheme = false) {
+    LocalModelsSection(
+      LocalModelsUiState(
+        loading = false,
+        models = SettingsPreviewData.models.take(1),
+        add =
+          AddModelState(
+            tab = AddTab.HUGGING_FACE,
+            hfQuery = "qwen3 8b",
+            hfResults = listOf(HfRepo("unsloth/Qwen3-8B-GGUF", 412_000, 90)),
+            hfRepo = "unsloth/Qwen3-8B-GGUF",
+            quants = listOf(HfQuant("Q4_K_M", 5_030_000_000)),
+            quant = "Q4_K_M",
+          ),
+      ),
+      active = "jobfinder-qwen:latest",
+      onEvent = {},
+      onUse = {},
     )
   }
 }

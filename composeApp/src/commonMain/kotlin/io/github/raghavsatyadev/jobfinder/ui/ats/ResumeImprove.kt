@@ -19,7 +19,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,10 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_close
 import io.github.raghavsatyadev.jobfinder.resources.improve_blanks
@@ -60,129 +59,27 @@ import io.github.raghavsatyadev.jobfinder.resources.improve_section_summary
 import io.github.raghavsatyadev.jobfinder.resources.improve_title
 import io.github.raghavsatyadev.jobfinder.resources.improve_write_again
 import io.github.raghavsatyadev.jobfinder.resources.pdf_save_job
-import io.github.raghavsatyadev.jobfinder.shared.api.ServerEvent
 import io.github.raghavsatyadev.jobfinder.shared.model.ImprovementState
 import io.github.raghavsatyadev.jobfinder.shared.model.ImprovementStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.MakeResumePdf
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumeEdit
+import io.github.raghavsatyadev.jobfinder.shared.model.ResumeImprovement
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumeSection
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumeImproveRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumePdfRepository
-import io.github.raghavsatyadev.jobfinder.shared.repository.ScanRepository
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
 import io.github.raghavsatyadev.jobfinder.ui.resume.PdfOutcome
 import io.github.raghavsatyadev.jobfinder.ui.resume.PdfOutcomeText
 import io.github.raghavsatyadev.jobfinder.ui.resume.makeAndSavePdf
-import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-/** The fix plan for one job and the edits the user keeps ticked. */
-@Immutable
-data class ResumeImproveUiState(
-  val status: ImprovementStatus? = null,
-  val loadFailed: Boolean = false,
-  /** Ticked edits; those that need checking start unticked. */
-  val taken: Set<Int> = emptySet(),
-  /** The changed text is being fetched. */
-  val working: Boolean = false,
-  val done: ImproveDone? = null,
-)
-
-enum class ImproveDone {
-  COPIED,
-  SAVED,
-  FAILED,
-}
-
-sealed interface ResumeImproveEvent {
-  data object Write : ResumeImproveEvent
-
-  data class Toggle(val id: Int) : ResumeImproveEvent
-}
-
-/**
- * The resume fix plan for [jobId]: asks the computer for one when there is none yet, waits for its
- * `ImprovementReady` event, and fetches the resume's text with the ticked edits applied.
- */
-class ResumeImproveViewModel(
-  private val jobId: Long,
-  private val repository: ResumeImproveRepository,
-  scan: ScanRepository,
-) : ViewModel() {
-  private val _state = MutableStateFlow(ResumeImproveUiState())
-  val state: StateFlow<ResumeImproveUiState> = _state.asStateFlow()
-
-  init {
-    viewModelScope.launch { load(write = false, firstTime = true) }
-    viewModelScope.launch {
-      scan.events.collect { event ->
-        if (event is ServerEvent.ImprovementReady && event.jobId == jobId) load(write = false)
-      }
-    }
-  }
-
-  fun onEvent(event: ResumeImproveEvent) {
-    when (event) {
-      ResumeImproveEvent.Write -> viewModelScope.launch { load(write = true) }
-      is ResumeImproveEvent.Toggle ->
-        _state.update { s ->
-          s.copy(taken = if (event.id in s.taken) s.taken - event.id else s.taken + event.id)
-        }
-    }
-  }
-
-  /** The changed resume text, or `null` when it could not be fetched. */
-  suspend fun improvedText(): String? {
-    _state.update { it.copy(working = true, done = null) }
-    return try {
-      repository.improvedResume(jobId, _state.value.taken.sorted()).text
-    } catch (e: CancellationException) {
-      throw e
-    } catch (_: Exception) {
-      null
-    } finally {
-      _state.update { it.copy(working = false) }
-    }
-  }
-
-  fun finished(done: ImproveDone?) = _state.update { it.copy(done = done) }
-
-  private suspend fun load(write: Boolean, firstTime: Boolean = false) {
-    _state.update { it.copy(loadFailed = false) }
-    try {
-      var status = repository.requestImprovement(jobId, write)
-      // Opening the dialog is the ask: write one when there is none yet.
-      if (firstTime && status.state == ImprovementState.NONE) {
-        status = repository.requestImprovement(jobId, write = true)
-      }
-      val fresh = status.improvement?.createdAt != _state.value.status?.improvement?.createdAt
-      _state.update { s ->
-        s.copy(
-          status = status,
-          taken =
-            if (fresh) {
-              status.improvement?.edits?.filterNot { it.needsCheck }?.map { it.id }?.toSet()
-                ?: emptySet()
-            } else s.taken,
-        )
-      }
-    } catch (e: CancellationException) {
-      throw e
-    } catch (_: Exception) {
-      _state.update { it.copy(loadFailed = true) }
-    }
-  }
-}
 
 /** Opens the fix plan of [jobId]; nothing where no computer writes plans. */
 @Composable
@@ -356,6 +253,114 @@ fun ResumeImproveContent(
       TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_close)) }
     },
   )
+}
+
+private val PREVIEW_IMPROVEMENT =
+  ResumeImprovement(
+    jobId = 1L,
+    keywords = SampleData.review.keywords,
+    edits =
+      listOf(
+        ResumeEdit(
+          id = 1,
+          section = ResumeSection.SUMMARY,
+          before = "Android engineer with 7 years in Kotlin, KMP and Jetpack Compose.",
+          after =
+            "Senior Android engineer with 7 years in Kotlin, Kotlin Multiplatform (KMP) and " +
+              "Jetpack Compose.",
+          reason = "Writes the job's term out in full and leads with its title.",
+          gains = listOf("Kotlin Multiplatform"),
+        ),
+        ResumeEdit(
+          id = 2,
+          section = ResumeSection.SKILLS,
+          before = "REST, Retrofit, Ktor, Room",
+          after = "REST, GraphQL (Apollo), Retrofit, Ktor, Room",
+          reason = "GraphQL is in the job; add it only if you used it.",
+          gains = listOf("GraphQL"),
+          newSkills = listOf("GraphQL"),
+        ),
+      ),
+    createdAt = SampleData.NOW,
+  )
+
+@Preview(name = "Improve Light", widthDp = 480, heightDp = 760, showBackground = true)
+@Composable
+private fun ResumeImproveLightPreview() {
+  PreviewHost(darkTheme = false) {
+    ResumeImproveContent(
+      state =
+        ResumeImproveUiState(
+          status = ImprovementStatus(ImprovementState.READY, PREVIEW_IMPROVEMENT),
+          taken = setOf(1),
+        ),
+      onEvent = {},
+      onCopy = {},
+      onSave = {},
+      onDismiss = {},
+      onSavePdf = {},
+    )
+  }
+}
+
+@Preview(
+  name = "Improve Dark",
+  widthDp = 480,
+  heightDp = 760,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun ResumeImproveDarkPreview() {
+  PreviewHost(darkTheme = true) {
+    ResumeImproveContent(
+      state =
+        ResumeImproveUiState(
+          status = ImprovementStatus(ImprovementState.READY, PREVIEW_IMPROVEMENT),
+          taken = setOf(1),
+        ),
+      onEvent = {},
+      onCopy = {},
+      onSave = {},
+      onDismiss = {},
+      onSavePdf = {},
+    )
+  }
+}
+
+@Preview(name = "Improve Queued", widthDp = 412, heightDp = 480, showBackground = true)
+@Composable
+private fun ResumeImproveQueuedPreview() {
+  PreviewHost(darkTheme = false) {
+    ResumeImproveContent(
+      state = ResumeImproveUiState(status = ImprovementStatus(ImprovementState.QUEUED)),
+      onEvent = {},
+      onCopy = {},
+      onSave = {},
+      onDismiss = {},
+    )
+  }
+}
+
+@Preview(name = "Improve Empty", widthDp = 412, heightDp = 480, showBackground = true)
+@Composable
+private fun ResumeImproveEmptyPreview() {
+  PreviewHost(darkTheme = false) {
+    ResumeImproveContent(
+      state =
+        ResumeImproveUiState(
+          status =
+            ImprovementStatus(
+              ImprovementState.READY,
+              PREVIEW_IMPROVEMENT.copy(edits = emptyList()),
+            )
+        ),
+      onEvent = {},
+      onCopy = {},
+      onSave = {},
+      onDismiss = {},
+    )
+  }
 }
 
 /** One edit: tick to keep it, what it replaces and what it says now, and what to check. */

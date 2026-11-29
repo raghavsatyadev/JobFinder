@@ -6,14 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,9 +31,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -57,7 +50,6 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_text
 import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_title
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_close
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description
-import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_found_via
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_labels
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_not_found
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_refresh_description
@@ -67,7 +59,6 @@ import io.github.raghavsatyadev.jobfinder.shared.model.DetailSection
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
-import io.github.raghavsatyadev.jobfinder.ui.ats.AtsPill
 import io.github.raghavsatyadev.jobfinder.ui.ats.AtsSection
 import io.github.raghavsatyadev.jobfinder.ui.ats.ResumeImproveDialog
 import io.github.raghavsatyadev.jobfinder.ui.ats.resumeImproveAvailable
@@ -75,26 +66,17 @@ import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
 import io.github.raghavsatyadev.jobfinder.ui.components.EmptyState
 import io.github.raghavsatyadev.jobfinder.ui.components.ErrorState
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
-import io.github.raghavsatyadev.jobfinder.ui.components.jobAtsKey
-import io.github.raghavsatyadev.jobfinder.ui.components.jobCompanyKey
 import io.github.raghavsatyadev.jobfinder.ui.components.jobContainerKey
-import io.github.raghavsatyadev.jobfinder.ui.components.jobLogoKey
-import io.github.raghavsatyadev.jobfinder.ui.components.jobMetaKey
-import io.github.raghavsatyadev.jobfinder.ui.components.jobTitleKey
-import io.github.raghavsatyadev.jobfinder.ui.components.label
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
-import io.github.raghavsatyadev.jobfinder.ui.components.sharedContent
 import io.github.raghavsatyadev.jobfinder.ui.components.stale
-import io.github.raghavsatyadev.jobfinder.ui.components.tone
 import io.github.raghavsatyadev.jobfinder.ui.ghost.GhostSection
 import io.github.raghavsatyadev.jobfinder.ui.insights.InsightsSection
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.tips.TipsSection
 import io.github.raghavsatyadev.jobfinder.ui.translate.TranslationBar
-import io.github.raghavsatyadev.jobfinder.ui.translate.shownTranslation
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.koinInject
@@ -208,6 +190,74 @@ fun JobDetailContent(
         onEvent(JobDetailEvent.ChangeStatus(JobStatus.DELETED))
       },
       onDismiss = { confirmDelete = false },
+    )
+  }
+}
+
+@Preview(name = "Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobDetailLightPreview() {
+  PreviewHost(darkTheme = false) {
+    JobDetailContent(
+      state = JobsPreviewData.detail(1L).copy(canReport = true),
+      now = JobsPreviewData.NOW,
+      canImproveResume = true,
+    )
+  }
+}
+
+@Preview(
+  name = "Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun JobDetailDarkPreview() {
+  PreviewHost(darkTheme = true) {
+    JobDetailContent(
+      state = JobsPreviewData.detail(1L).copy(canReport = true),
+      now = JobsPreviewData.NOW,
+      canImproveResume = true,
+    )
+  }
+}
+
+@Preview(name = "Excluded", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobDetailExcludedPreview() {
+  PreviewHost(darkTheme = false) {
+    JobDetailContent(state = JobsPreviewData.detail(6L), now = JobsPreviewData.NOW)
+  }
+}
+
+@Preview(name = "Loading", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobDetailLoadingPreview() {
+  PreviewHost(darkTheme = false) {
+    JobDetailContent(state = JobDetailUiState(jobId = 1L), now = JobsPreviewData.NOW)
+  }
+}
+
+@Preview(name = "Error", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobDetailErrorPreview() {
+  PreviewHost(darkTheme = false) {
+    JobDetailContent(
+      state = JobDetailUiState(jobId = 1L, loading = false, failed = true),
+      now = JobsPreviewData.NOW,
+    )
+  }
+}
+
+@Preview(name = "Not Found", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun JobDetailNotFoundPreview() {
+  PreviewHost(darkTheme = false) {
+    JobDetailContent(
+      state = JobDetailUiState(jobId = 1L, loading = false, notFound = true),
+      now = JobsPreviewData.NOW,
     )
   }
 }
@@ -345,63 +395,5 @@ private fun MovableSection(
           onDelete = { onEvent(JobDetailEvent.DeleteNote(it)) },
         )
       }
-  }
-}
-
-/** The card's pieces again (logo, title, company, meta) so each flies to its twin. */
-@Composable
-private fun Header(state: JobDetailUiState, job: Job, now: Long) {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      CompanyLogo(
-        job,
-        size = DetailLogo,
-        modifier = Modifier.sharedContent(jobLogoKey(job.id), CardLogo / DetailLogo),
-      )
-      Spacer(Modifier.width(16.dp))
-      Column(Modifier.weight(1f)) {
-        Text(
-          state.shownTranslation()?.title ?: job.title,
-          style = MaterialTheme.typography.headlineSmall,
-          fontWeight = FontWeight.SemiBold,
-          modifier =
-            Modifier.sharedContent(jobTitleKey(job.id), titleRatio(detail = false)).semantics {
-              heading()
-            },
-        )
-        Text(
-          job.companyName,
-          style = MaterialTheme.typography.titleMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.sharedContent(jobCompanyKey(job.id), companyRatio(detail = false)),
-        )
-      }
-    }
-    JobMeta(job, Modifier.sharedContent(jobMetaKey(job.id)))
-    FlowRow(
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-      itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-      StatusPill(stringResource(job.status.label), job.status.tone)
-      // The card's ATS pill flies here.
-      job.ats?.let { AtsPill(it, Modifier.sharedContent(jobAtsKey(job.id))) }
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        SiteLogo(state.siteLogoKey)
-        Spacer(Modifier.width(6.dp))
-        val source =
-          listOfNotNull(
-              state.siteName,
-              state.linkTitle?.let { stringResource(Res.string.jobs_detail_found_via, it) },
-              relativeTime(job.updatedAt, now),
-            )
-            .joinToString(" · ")
-        Text(
-          source,
-          style = MaterialTheme.typography.labelLarge,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-    }
   }
 }

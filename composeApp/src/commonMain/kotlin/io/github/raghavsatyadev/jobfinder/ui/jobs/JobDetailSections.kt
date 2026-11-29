@@ -55,12 +55,22 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description_empt
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description_failed
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description_loading
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_excluded_reason
+import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_found_via
 import io.github.raghavsatyadev.jobfinder.resources.jobs_label_none
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
+import io.github.raghavsatyadev.jobfinder.ui.ats.AtsPill
+import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
+import io.github.raghavsatyadev.jobfinder.ui.components.jobAtsKey
+import io.github.raghavsatyadev.jobfinder.ui.components.jobCompanyKey
+import io.github.raghavsatyadev.jobfinder.ui.components.jobLogoKey
+import io.github.raghavsatyadev.jobfinder.ui.components.jobMetaKey
+import io.github.raghavsatyadev.jobfinder.ui.components.jobTitleKey
 import io.github.raghavsatyadev.jobfinder.ui.components.label
+import io.github.raghavsatyadev.jobfinder.ui.components.sharedContent
 import io.github.raghavsatyadev.jobfinder.ui.components.stale
+import io.github.raghavsatyadev.jobfinder.ui.components.tone
 import io.github.raghavsatyadev.jobfinder.ui.translate.shownTranslation
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -300,6 +310,64 @@ internal fun Actions(
       )
       Spacer(Modifier.size(ButtonDefaults.IconSpacing))
       Text(stringResource(Res.string.jobs_action_delete))
+    }
+  }
+}
+
+/** The card's pieces again (logo, title, company, meta) so each flies to its twin. */
+@Composable
+internal fun Header(state: JobDetailUiState, job: Job, now: Long) {
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      CompanyLogo(
+        job,
+        size = DetailLogo,
+        modifier = Modifier.sharedContent(jobLogoKey(job.id), CardLogo / DetailLogo),
+      )
+      Spacer(Modifier.width(16.dp))
+      Column(Modifier.weight(1f)) {
+        Text(
+          state.shownTranslation()?.title ?: job.title,
+          style = MaterialTheme.typography.headlineSmall,
+          fontWeight = FontWeight.SemiBold,
+          modifier =
+            Modifier.sharedContent(jobTitleKey(job.id), titleRatio(detail = false)).semantics {
+              heading()
+            },
+        )
+        Text(
+          job.companyName,
+          style = MaterialTheme.typography.titleMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.sharedContent(jobCompanyKey(job.id), companyRatio(detail = false)),
+        )
+      }
+    }
+    JobMeta(job, Modifier.sharedContent(jobMetaKey(job.id)))
+    FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+      itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+      StatusPill(stringResource(job.status.label), job.status.tone)
+      // The card's ATS pill flies here.
+      job.ats?.let { AtsPill(it, Modifier.sharedContent(jobAtsKey(job.id))) }
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        SiteLogo(state.siteLogoKey)
+        Spacer(Modifier.width(6.dp))
+        val source =
+          listOfNotNull(
+              state.siteName,
+              state.linkTitle?.let { stringResource(Res.string.jobs_detail_found_via, it) },
+              relativeTime(job.updatedAt, now),
+            )
+            .joinToString(" · ")
+        Text(
+          source,
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
     }
   }
 }

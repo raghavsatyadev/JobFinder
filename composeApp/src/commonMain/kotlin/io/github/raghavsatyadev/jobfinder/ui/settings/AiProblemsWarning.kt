@@ -13,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -27,7 +29,9 @@ import io.github.raghavsatyadev.jobfinder.resources.ai_problems_open_settings
 import io.github.raghavsatyadev.jobfinder.resources.ai_problems_title
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProblem
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProblemKind
+import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiProblems
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -139,6 +143,58 @@ fun AiProblemsWarningDialog(
       }
     },
   )
+}
+
+@Preview(name = "AI Problems Light", widthDp = 412, heightDp = 480, showBackground = true)
+@Composable
+private fun AiProblemsWarningLightPreview() {
+  PreviewHost(darkTheme = false) {
+    AiProblemsWarningDialog(
+      problems =
+        listOf(
+          AiProblem(
+            routeId = "g",
+            name = "Groq",
+            kind = AiProblemKind.KEY_EXPIRED,
+            pausedUntil = SampleData.NOW + 4 * 3_600_000L,
+          )
+        ),
+      now = SampleData.NOW,
+      onOpenSettings = {},
+      onMute = {},
+      onDismiss = {},
+    )
+  }
+}
+
+@Preview(
+  name = "AI Problems Dark",
+  widthDp = 412,
+  heightDp = 480,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun AiProblemsWarningDarkPreview() {
+  PreviewHost(darkTheme = true) {
+    AiProblemsWarningDialog(
+      problems =
+        listOf(
+          AiProblem(
+            routeId = "g",
+            name = "Groq",
+            kind = AiProblemKind.FAILING,
+            detail = "429 Too Many Requests",
+            failures = 3,
+            pausedUntil = SampleData.NOW + 2 * 3_600_000L,
+          )
+        ),
+      now = SampleData.NOW,
+      onOpenSettings = {},
+      onMute = {},
+      onDismiss = {},
+    )
+  }
 }
 
 private fun id(problem: AiProblem) = "${problem.routeId}/${problem.kind}/${problem.pausedUntil}"

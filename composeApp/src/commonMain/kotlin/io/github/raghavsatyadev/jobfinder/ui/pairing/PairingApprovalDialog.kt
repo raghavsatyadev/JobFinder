@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_phone_android_filled
@@ -21,6 +22,7 @@ import io.github.raghavsatyadev.jobfinder.resources.pairing_request_code_label
 import io.github.raghavsatyadev.jobfinder.resources.pairing_request_deny
 import io.github.raghavsatyadev.jobfinder.resources.pairing_request_text
 import io.github.raghavsatyadev.jobfinder.resources.pairing_request_title
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -64,4 +66,12 @@ fun PairingApprovalDialog(
       TextButton(onClick = onDeny) { Text(stringResource(Res.string.pairing_request_deny)) }
     },
   )
+}
+
+@Preview(name = "Desktop Pairing Dialog", widthDp = 412, heightDp = 480, showBackground = true)
+@Composable
+private fun PairingApprovalDialogPreview() {
+  PreviewHost(darkTheme = false) {
+    PairingApprovalDialog(deviceName = "Pixel 9 Pro", code = "042917", onAllow = {}, onDeny = {})
+  }
 }

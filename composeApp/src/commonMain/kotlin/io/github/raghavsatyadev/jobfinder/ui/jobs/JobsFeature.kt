@@ -1,9 +1,12 @@
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.ui.ats.ResumeImproveViewModel
 import io.github.raghavsatyadev.jobfinder.ui.navigation.JobDetailRoute
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlin.time.Clock
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -55,4 +58,22 @@ fun JobDetailPane(route: JobDetailRoute, onClose: () -> Unit) {
 @Composable
 fun JobDetailPlaceholder() {
   JobDetailPlaceholderContent()
+}
+
+@Preview(name = "Placeholder Light", widthDp = 480, heightDp = 640, showBackground = true)
+@Composable
+private fun JobDetailPlaceholderLightPreview() {
+  PreviewHost(darkTheme = false) { JobDetailPlaceholder() }
+}
+
+@Preview(
+  name = "Placeholder Dark",
+  widthDp = 480,
+  heightDp = 640,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun JobDetailPlaceholderDarkPreview() {
+  PreviewHost(darkTheme = true) { JobDetailPlaceholder() }
 }

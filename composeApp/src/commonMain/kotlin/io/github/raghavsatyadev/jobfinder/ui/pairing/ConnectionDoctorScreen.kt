@@ -41,6 +41,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -88,6 +90,7 @@ import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheck
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheckKind
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheckState
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorProblem
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -176,6 +179,43 @@ fun ConnectionDoctorContent(
         }
       }
     }
+  }
+}
+
+@Preview(name = "Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun ConnectionDoctorLightPreview() {
+  PreviewHost(darkTheme = false) {
+    ConnectionDoctorContent(state = PairingPreviewData.firewallState, onEvent = {})
+  }
+}
+
+@Preview(
+  name = "Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun ConnectionDoctorDarkPreview() {
+  PreviewHost(darkTheme = true) {
+    ConnectionDoctorContent(state = PairingPreviewData.firewallState, onEvent = {})
+  }
+}
+
+@Preview(name = "All Good", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun ConnectionDoctorAllGoodPreview() {
+  PreviewHost(darkTheme = false) {
+    ConnectionDoctorContent(
+      state =
+        DoctorUiState(
+          computer = "DESK-PC",
+          checks = DoctorCheckKind.entries.map { DoctorCheck(it, DoctorCheckState.PASSED) },
+        ),
+      onEvent = {},
+    )
   }
 }
 
@@ -351,5 +391,26 @@ fun ConnectionBanner(computer: String, onFix: () -> Unit, modifier: Modifier = M
         Text(stringResource(Res.string.connection_banner_fix))
       }
     }
+  }
+}
+
+@Preview(name = "Banner Light", widthDp = 412, showBackground = true)
+@Composable
+private fun ConnectionBannerLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    ConnectionBanner(computer = "DESK-PC", onFix = {})
+  }
+}
+
+@Preview(
+  name = "Banner Dark",
+  widthDp = 412,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun ConnectionBannerDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    ConnectionBanner(computer = "DESK-PC", onFix = {})
   }
 }

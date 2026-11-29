@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -24,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -54,6 +57,7 @@ import io.github.raghavsatyadev.jobfinder.ui.platform.AgentAccess
 import io.github.raghavsatyadev.jobfinder.ui.platform.AgentClient
 import io.github.raghavsatyadev.jobfinder.ui.platform.AgentEndpoint
 import io.github.raghavsatyadev.jobfinder.ui.platform.AgentSetups
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -197,6 +201,53 @@ fun AgentAccessContent(
       },
       onDismiss = { confirmRotate = false },
     )
+  }
+}
+
+@Preview(name = "Agent Access Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AgentAccessLightPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.AGENTS, darkTheme = false) {
+    AgentAccessContent(
+      endpoint = AgentEndpoint("http://127.0.0.1:47822/mcp"),
+      notice = AgentNotice.COPIED to AgentClient.CLAUDE_CODE,
+      onCopy = {},
+      onRotate = {},
+    )
+  }
+}
+
+@Preview(
+  name = "Agent Access Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun AgentAccessDarkPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.AGENTS, darkTheme = true) {
+    AgentAccessContent(
+      endpoint = AgentEndpoint("http://127.0.0.1:47822/mcp"),
+      notice = AgentNotice.COPIED to AgentClient.CLAUDE_CODE,
+      onCopy = {},
+      onRotate = {},
+    )
+  }
+}
+
+@Preview(name = "Agent Port In Use", widthDp = 480, showBackground = true)
+@Composable
+private fun AgentAccessPortInUsePreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) {
+      AgentAccessContent(
+        endpoint = AgentEndpoint(null, portInUse = true),
+        notice = null,
+        onCopy = {},
+        onRotate = {},
+      )
+    }
   }
 }
 

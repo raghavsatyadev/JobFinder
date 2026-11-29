@@ -21,6 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
@@ -35,8 +36,10 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_report_note
 import io.github.raghavsatyadev.jobfinder.resources.jobs_report_right
 import io.github.raghavsatyadev.jobfinder.resources.jobs_report_send
 import io.github.raghavsatyadev.jobfinder.resources.jobs_report_wrong
+import io.github.raghavsatyadev.jobfinder.shared.model.JobReportResult
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -144,4 +147,31 @@ fun ReportDialog(report: ReportUi, onEvent: (JobDetailEvent) -> Unit) {
       }
     },
   )
+}
+
+@Preview(name = "Report Note", widthDp = 412, heightDp = 640, showBackground = true)
+@Composable
+private fun JobReportDialogNotePreview() {
+  PreviewHost(darkTheme = false) {
+    ReportDialog(report = ReportUi(note = "I don't want fintech companies."), onEvent = {})
+  }
+}
+
+@Preview(name = "Report Answer", widthDp = 412, heightDp = 640, showBackground = true)
+@Composable
+private fun JobReportDialogAnswerPreview() {
+  PreviewHost(darkTheme = false) {
+    ReportDialog(
+      report =
+        ReportUi(
+          result =
+            JobReportResult(
+              userRight = false,
+              reason =
+                "Senior Android role, remote in India, Kotlin: it matches what you asked for.",
+            )
+        ),
+      onEvent = {},
+    )
+  }
 }

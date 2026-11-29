@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.setup
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +32,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -55,6 +58,7 @@ import io.github.raghavsatyadev.jobfinder.resources.setup_helper_resume_title
 import io.github.raghavsatyadev.jobfinder.resources.setup_helper_searches_added
 import io.github.raghavsatyadev.jobfinder.resources.setup_helper_searches_failed
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupPage
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -170,6 +174,31 @@ fun AssistantHelpCard(
         }
       }
       state.results[task]?.let { ResultText(it) }
+    }
+  }
+}
+
+@Preview(name = "Assistant Help Light", widthDp = 480, showBackground = true)
+@Composable
+private fun AssistantHelpCardLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) {
+      AssistantHelpCard(AssistantTask.JOB_BOARDS, SetupPreviewData.helpers, { _, _ -> }, {})
+    }
+  }
+}
+
+@Preview(
+  name = "Assistant Help Dark",
+  widthDp = 480,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun AssistantHelpCardDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) {
+      AssistantHelpCard(AssistantTask.JOB_BOARDS, SetupPreviewData.helpers, { _, _ -> }, {})
     }
   }
 }

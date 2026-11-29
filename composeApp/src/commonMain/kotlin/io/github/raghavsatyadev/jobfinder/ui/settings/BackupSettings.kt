@@ -29,6 +29,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -81,6 +83,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_table_chart
 import io.github.raghavsatyadev.jobfinder.shared.model.ImportMode
 import io.github.raghavsatyadev.jobfinder.shared.model.SettingsPart
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -220,6 +223,48 @@ fun BackupContent(state: BackupUiState, onEvent: (BackupUiEvent) -> Unit) {
   state.fullImport?.let { FullImportDialog(it, state.desktop, onEvent) }
   state.exportLock?.let { ExportPasswordDialog(it, state.desktop, state.deviceLock, onEvent) }
   state.importUnlock?.let { ImportPasswordDialog(it, onEvent) }
+}
+
+@Preview(name = "Backup Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun BackupLightPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.BACKUP, darkTheme = false) {
+    BackupContent(
+      BackupUiState(desktop = true, result = BackupResult.Saved, keysNote = KeysNote.Saved(3)),
+      onEvent = {},
+    )
+  }
+}
+
+@Preview(
+  name = "Backup Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun BackupDarkPreview() {
+  SettingsPreviewData.SectionHost(SettingsSection.BACKUP, darkTheme = true) {
+    BackupContent(
+      BackupUiState(desktop = true, result = BackupResult.Saved, keysNote = KeysNote.Saved(3)),
+      onEvent = {},
+    )
+  }
+}
+
+@Preview(name = "Backup Password", widthDp = 412, heightDp = 640, showBackground = true)
+@Composable
+private fun BackupExportPasswordPreview() {
+  PreviewHost(darkTheme = false) {
+    BackupContent(
+      BackupUiState(
+        desktop = true,
+        exportLock = ExportLock(PendingExport.Everything, "Summer jobs 2026", "Summer jobs"),
+      ),
+      onEvent = {},
+    )
+  }
 }
 
 /** What happens to the API keys of a file being imported; `null` when it has none. */

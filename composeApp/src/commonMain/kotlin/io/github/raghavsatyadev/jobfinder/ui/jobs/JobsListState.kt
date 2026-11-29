@@ -1,6 +1,19 @@
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.runtime.Immutable
+import io.github.raghavsatyadev.jobfinder.resources.Res
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_applied
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_archived
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_archived_all
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_deleted
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_deleted_all
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_failed
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_refresh_running
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_refresh_started
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_refresh_wait
+import io.github.raghavsatyadev.jobfinder.resources.jobs_msg_restored
+import io.github.raghavsatyadev.jobfinder.resources.jobs_wait_hours
+import io.github.raghavsatyadev.jobfinder.resources.jobs_wait_minutes
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobFilter
 import io.github.raghavsatyadev.jobfinder.shared.model.JobSort
@@ -12,6 +25,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import org.jetbrains.compose.resources.getString
 
 /**
  * The job feed: one status tab (or the Starred tab), its jobs page by page, the filters and the tab
@@ -116,3 +130,30 @@ internal const val SEARCH_DEBOUNCE_MILLIS = 300L
 
 /** How long a Refresh shows its spinner at least. */
 internal const val MIN_REFRESH_MILLIS = 600L
+
+/** The snackbar text of a message, or `null` when it needs none. */
+internal suspend fun JobsMessage.text(): String? =
+  when (this) {
+    is JobsMessage.StatusChanged ->
+      when (to) {
+        JobStatus.ARCHIVED -> getString(Res.string.jobs_msg_archived)
+        JobStatus.APPLIED -> getString(Res.string.jobs_msg_applied)
+        JobStatus.DELETED -> getString(Res.string.jobs_msg_deleted)
+        JobStatus.NEW -> getString(Res.string.jobs_msg_restored)
+        else -> null
+      }
+    is JobsMessage.ArchivedAll -> getString(Res.string.jobs_msg_archived_all, count)
+    is JobsMessage.DeletedAll -> getString(Res.string.jobs_msg_deleted_all, count)
+    JobsMessage.Failed -> getString(Res.string.jobs_msg_failed)
+    JobsMessage.RefreshStarted -> getString(Res.string.jobs_msg_refresh_started)
+    JobsMessage.RefreshRunning -> getString(Res.string.jobs_msg_refresh_running)
+    is JobsMessage.RefreshCooldown ->
+      getString(Res.string.jobs_msg_refresh_wait, waitText(waitMillis))
+  }
+
+/** "3 h 20 min" or "20 min", rounded up to the minute. */
+private suspend fun waitText(millis: Long): String {
+  val minutes = ((millis + 59_999) / 60_000).toInt()
+  return if (minutes >= 60) getString(Res.string.jobs_wait_hours, minutes / 60, minutes % 60)
+  else getString(Res.string.jobs_wait_minutes, minutes)
+}

@@ -1,6 +1,9 @@
 package io.github.raghavsatyadev.jobfinder.ui.filters
 
 import io.github.raghavsatyadev.jobfinder.shared.model.AdvancedMatchingConfig
+import io.github.raghavsatyadev.jobfinder.shared.model.AiPrompt
+import io.github.raghavsatyadev.jobfinder.shared.model.PromptId
+import io.github.raghavsatyadev.jobfinder.shared.model.PromptTrial
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import kotlinx.collections.immutable.toImmutableList
 
@@ -48,5 +51,41 @@ object AiFiltersPreviewData {
       prompt = "Skip crypto. ".repeat(AdvancedMatchingConfig.MAX_PROMPT_LENGTH / 12 + 1),
       companyInput = "",
       companyError = null,
+    )
+
+  /** Sample AI prompt instruction list and open trial state for previews. */
+  fun promptsState(): AiPromptsUiState =
+    AiPromptsUiState(
+      prompts =
+        listOf(
+          AiPrompt(
+            PromptId.MATCHING,
+            "Decide if the job should be excluded.",
+            "Decide if the job should be excluded.",
+          ),
+          AiPrompt(
+            PromptId.PARSE_LIST,
+            "Read title and companyName only.",
+            "Read externalUrl, title, companyName.",
+          ),
+          AiPrompt(
+            PromptId.ATS_REVIEW,
+            "Score keywords, then the fixes.",
+            "Score keywords, then the fixes.",
+          ),
+        ),
+      open = PromptId.MATCHING,
+      drafts =
+        mapOf(PromptId.MATCHING to "Keep only remote Android jobs.\nNever exclude for salary."),
+      trials =
+        mapOf(
+          PromptId.MATCHING to
+            PromptTrial(
+              jobId = 1L,
+              title = "Senior Android Engineer",
+              company = "Northwind",
+              excluded = false,
+            )
+        ),
     )
 }

@@ -9,33 +9,25 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -45,32 +37,21 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
 import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_check_circle_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_travel_explore_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_warning_amber_filled
-import io.github.raghavsatyadev.jobfinder.resources.links_add_another
 import io.github.raghavsatyadev.jobfinder.resources.links_add_browse
 import io.github.raghavsatyadev.jobfinder.resources.links_add_browse_again
 import io.github.raghavsatyadev.jobfinder.resources.links_add_browse_intro
 import io.github.raghavsatyadev.jobfinder.resources.links_add_conflict_hint
 import io.github.raghavsatyadev.jobfinder.resources.links_add_conflict_title
-import io.github.raghavsatyadev.jobfinder.resources.links_add_done
-import io.github.raghavsatyadev.jobfinder.resources.links_add_done_jobs
-import io.github.raghavsatyadev.jobfinder.resources.links_add_done_no_jobs
-import io.github.raghavsatyadev.jobfinder.resources.links_add_done_parse_failed
-import io.github.raghavsatyadev.jobfinder.resources.links_add_done_title
 import io.github.raghavsatyadev.jobfinder.resources.links_add_intro
-import io.github.raghavsatyadev.jobfinder.resources.links_add_save
-import io.github.raghavsatyadev.jobfinder.resources.links_add_save_anyway
-import io.github.raghavsatyadev.jobfinder.resources.links_add_saving
 import io.github.raghavsatyadev.jobfinder.resources.links_add_title
 import io.github.raghavsatyadev.jobfinder.resources.links_error_title_required
 import io.github.raghavsatyadev.jobfinder.resources.links_field_site_name
@@ -81,16 +62,14 @@ import io.github.raghavsatyadev.jobfinder.resources.links_field_url
 import io.github.raghavsatyadev.jobfinder.resources.links_field_url_hint
 import io.github.raghavsatyadev.jobfinder.resources.links_supported_sites
 import io.github.raghavsatyadev.jobfinder.resources.nav_back
-import io.github.raghavsatyadev.jobfinder.shared.api.CreateLinkResponse
 import io.github.raghavsatyadev.jobfinder.ui.components.ADD_LINK_KEY
-import io.github.raghavsatyadev.jobfinder.ui.components.DriftingShape
 import io.github.raghavsatyadev.jobfinder.ui.components.FabCorner
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
-import org.jetbrains.compose.resources.pluralStringResource
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -149,6 +128,117 @@ fun AddLinkContent(
         }
       }
     }
+  }
+}
+
+@Preview(name = "Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AddLinkLightPreview() {
+  PreviewHost(darkTheme = false) {
+    AddLinkContent(
+      state = LinksPreviewData.addLink(title = "", url = ""),
+      onEvent = {},
+      onDone = {},
+    )
+  }
+}
+
+@Preview(
+  name = "Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun AddLinkDarkPreview() {
+  PreviewHost(darkTheme = true) {
+    AddLinkContent(
+      state = LinksPreviewData.addLink(title = "", url = ""),
+      onEvent = {},
+      onDone = {},
+    )
+  }
+}
+
+@Preview(name = "Desktop Browse", widthDp = 760, heightDp = 760, showBackground = true)
+@Composable
+private fun AddLinkDesktopPreview() {
+  PreviewHost(darkTheme = false) {
+    AddLinkContent(
+      state = LinksPreviewData.addLink(),
+      onEvent = {},
+      onDone = {},
+      canBrowse = true,
+    )
+  }
+}
+
+@Preview(name = "Custom Board", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AddLinkCustomBoardPreview() {
+  PreviewHost(darkTheme = false) {
+    AddLinkContent(
+      state =
+        LinksPreviewData.addLink(
+          title = "Android, open to India",
+          url = "https://jobgether.com/remote-jobs/android?location=india",
+        ),
+      onEvent = {},
+      onDone = {},
+    )
+  }
+}
+
+@Preview(name = "Invalid", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AddLinkInvalidPreview() {
+  PreviewHost(darkTheme = false) {
+    AddLinkContent(
+      state =
+        LinksPreviewData.addLink(
+          title = "",
+          url = "linkedin.com/jobs",
+          titleMissing = true,
+          urlError = UrlError.Invalid,
+        ),
+      onEvent = {},
+      onDone = {},
+    )
+  }
+}
+
+@Preview(name = "Saving", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AddLinkSavingPreview() {
+  PreviewHost(darkTheme = false) {
+    AddLinkContent(state = LinksPreviewData.addLink(saving = true), onEvent = {}, onDone = {})
+  }
+}
+
+@Preview(name = "Conflict", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AddLinkConflictPreview() {
+  PreviewHost(darkTheme = false) {
+    AddLinkContent(
+      state =
+        LinksPreviewData.addLink(
+          url = "https://www.linkedin.com/jobs/view/4012345678",
+          conflictMessage =
+            "No jobs were found on this LinkedIn page. This usually means it shows a single " +
+              "job instead of a list of jobs.",
+        ),
+      onEvent = {},
+      onDone = {},
+    )
+  }
+}
+
+@Preview(name = "Created", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun AddLinkCreatedPreview() {
+  PreviewHost(darkTheme = false) {
+    AddLinkContent(state = LinksPreviewData.created(newJobs = 12), onEvent = {}, onDone = {})
   }
 }
 
@@ -268,105 +358,4 @@ private fun AddLinkForm(
     anyway = state.conflictMessage != null,
     onClick = { onEvent(AddLinkEvent.Save) },
   )
-}
-
-/** A warning block: the page showed no job list. */
-@Composable
-private fun Notice(title: String, text: String) {
-  Surface(
-    color = MaterialTheme.colorScheme.errorContainer,
-    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    shape = MaterialTheme.shapes.large,
-    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-  ) {
-    Row(Modifier.padding(16.dp)) {
-      Icon(vectorResource(Res.drawable.ic_warning_amber_filled), contentDescription = null)
-      Spacer(Modifier.width(12.dp))
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Text(text, style = MaterialTheme.typography.bodyMedium)
-      }
-    }
-  }
-}
-
-/** The screen's one action: full width and medium height. */
-@Composable
-private fun SaveButton(saving: Boolean, anyway: Boolean, onClick: () -> Unit) {
-  val height = ButtonDefaults.MediumContainerHeight
-  Button(
-    onClick = onClick,
-    enabled = !saving,
-    shapes = ButtonDefaults.shapesFor(height),
-    contentPadding = ButtonDefaults.contentPaddingFor(height),
-    modifier = Modifier.fillMaxWidth().heightIn(min = height),
-  ) {
-    if (saving) {
-      LoadingIndicator(Modifier.size(24.dp))
-      Spacer(Modifier.width(12.dp))
-    }
-    Text(
-      stringResource(
-        when {
-          saving -> Res.string.links_add_saving
-          anyway -> Res.string.links_add_save_anyway
-          else -> Res.string.links_add_save
-        }
-      ),
-      style = ButtonDefaults.textStyleFor(height),
-    )
-  }
-}
-
-/** The hero moment of the screen: the search is saved, with the jobs found on its page. */
-@Composable
-private fun Created(created: CreateLinkResponse, onDone: () -> Unit, onAddAnother: () -> Unit) {
-  Column(
-    Modifier.fillMaxWidth().padding(top = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(16.dp),
-  ) {
-    Box(contentAlignment = Alignment.Center) {
-      DriftingShape(
-        color = MaterialTheme.colorScheme.primaryContainer,
-        shape = MaterialShapes.Sunny,
-        size = 160.dp,
-      )
-      Icon(
-        vectorResource(Res.drawable.ic_check_circle_filled),
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.size(56.dp),
-      )
-    }
-    Text(
-      stringResource(Res.string.links_add_done_title),
-      style = MaterialTheme.typography.headlineSmall,
-      textAlign = TextAlign.Center,
-    )
-    Text(
-      created.link.title,
-      style = MaterialTheme.typography.titleMedium,
-      textAlign = TextAlign.Center,
-    )
-    val count = created.newJobIds.size
-    Text(
-      when {
-        created.parseFailed -> stringResource(Res.string.links_add_done_parse_failed)
-        count == 0 -> stringResource(Res.string.links_add_done_no_jobs)
-        else -> pluralStringResource(Res.plurals.links_add_done_jobs, count, count)
-      },
-      style = MaterialTheme.typography.bodyLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-      OutlinedButton(onClick = onAddAnother, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.links_add_another))
-      }
-      Button(onClick = onDone, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.links_add_done))
-      }
-    }
-  }
 }

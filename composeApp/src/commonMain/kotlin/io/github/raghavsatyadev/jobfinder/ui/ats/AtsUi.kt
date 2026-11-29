@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.ats
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_category_experience
@@ -94,6 +97,8 @@ import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -176,6 +181,41 @@ fun AtsSection(
             }
           } ?: Progress()
       }
+  }
+}
+
+@Preview(name = "ATS Light", widthDp = 480, showBackground = true)
+@Composable
+private fun AtsSectionLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) {
+      AtsSection(
+        status = AtsStatus(AtsState.READY, SampleData.review),
+        loadFailed = false,
+        onRetry = {},
+        onImprove = {},
+      )
+    }
+  }
+}
+
+@Preview(
+  name = "ATS Dark",
+  widthDp = 480,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun AtsSectionDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) {
+      AtsSection(
+        status = AtsStatus(AtsState.READY, SampleData.review),
+        loadFailed = false,
+        onRetry = {},
+        onImprove = {},
+      )
+    }
   }
 }
 

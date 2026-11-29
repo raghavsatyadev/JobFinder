@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -29,8 +30,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -105,6 +110,33 @@ fun FloatingTabBar(
           }
         }
       }
+    }
+  }
+}
+
+private val PREVIEW_TABS = TopLevel.entries.toImmutableList()
+
+@Preview(name = "Tab Bar Light", widthDp = 412, showBackground = true)
+@Composable
+private fun FloatingTabBarLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Box(Modifier.padding(12.dp)) {
+      FloatingTabBar(tabs = PREVIEW_TABS, selected = TopLevel.Jobs, onSelect = {})
+    }
+  }
+}
+
+@Preview(
+  name = "Tab Bar Dark",
+  widthDp = 412,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun FloatingTabBarDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    Box(Modifier.padding(12.dp)) {
+      FloatingTabBar(tabs = PREVIEW_TABS, selected = TopLevel.Settings, onSelect = {})
     }
   }
 }

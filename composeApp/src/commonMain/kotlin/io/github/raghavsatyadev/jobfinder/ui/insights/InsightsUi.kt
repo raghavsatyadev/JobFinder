@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.insights
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new
@@ -63,6 +66,8 @@ import io.github.raghavsatyadev.jobfinder.shared.model.SalaryRange
 import io.github.raghavsatyadev.jobfinder.ui.ats.oneDecimal
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -87,6 +92,39 @@ fun InsightsSection(status: InsightsStatus?, loadFailed: Boolean, onRetry: () ->
     }
     // Whatever is cached shows, even while a fresher read is queued.
     if (!loadFailed && insights != null) Insights(insights)
+  }
+}
+
+@Preview(name = "Light", widthDp = 480, showBackground = true)
+@Composable
+private fun InsightsSectionLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) {
+      InsightsSection(
+        status = InsightsStatus(InsightsState.READY, SampleData.insights),
+        loadFailed = false,
+        onRetry = {},
+      )
+    }
+  }
+}
+
+@Preview(
+  name = "Dark",
+  widthDp = 480,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun InsightsSectionDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    Box(Modifier.padding(16.dp)) {
+      InsightsSection(
+        status = InsightsStatus(InsightsState.READY, SampleData.insights),
+        loadFailed = false,
+        onRetry = {},
+      )
+    }
   }
 }
 

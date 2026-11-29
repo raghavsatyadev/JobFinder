@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.help_title
@@ -67,6 +69,7 @@ import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeys
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.resume.ResumePdfViewModel
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.StringResource
@@ -263,6 +266,75 @@ fun SettingsContent(
     }
   }
   SettingsDialogs(state, onEvent)
+}
+
+@Preview(name = "Menu Light", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun SettingsMenuLightPreview() {
+  PreviewHost(darkTheme = false) {
+    SettingsContent(
+      state = SettingsPreviewData.settingsState,
+      onEvent = {},
+      snackbar = remember { SnackbarHostState() },
+      onOpenHelp = {},
+    )
+  }
+}
+
+@Preview(
+  name = "Menu Dark",
+  widthDp = 412,
+  heightDp = 915,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun SettingsMenuDarkPreview() {
+  PreviewHost(darkTheme = true) {
+    SettingsContent(
+      state = SettingsPreviewData.settingsState,
+      onEvent = {},
+      snackbar = remember { SnackbarHostState() },
+      onOpenHelp = {},
+    )
+  }
+}
+
+@Preview(name = "Menu Wide", widthDp = 840, heightDp = 900, showBackground = true)
+@Composable
+private fun SettingsMenuWideLightPreview() {
+  PreviewHost(darkTheme = false) {
+    SettingsContent(
+      state = SettingsPreviewData.settingsState,
+      onEvent = {},
+      snackbar = remember { SnackbarHostState() },
+      onOpenHelp = {},
+    )
+  }
+}
+
+@Preview(name = "Loading", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun SettingsLoadingPreview() {
+  PreviewHost(darkTheme = false) {
+    SettingsContent(
+      state = SettingsUiState(loading = true),
+      onEvent = {},
+      snackbar = remember { SnackbarHostState() },
+    )
+  }
+}
+
+@Preview(name = "Error", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+private fun SettingsErrorPreview() {
+  PreviewHost(darkTheme = false) {
+    SettingsContent(
+      state = SettingsUiState(loading = false, loadFailed = true),
+      onEvent = {},
+      snackbar = remember { SnackbarHostState() },
+    )
+  }
 }
 
 @Composable

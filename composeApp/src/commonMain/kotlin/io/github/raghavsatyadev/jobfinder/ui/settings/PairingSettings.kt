@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -63,6 +65,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_port_save
 import io.github.raghavsatyadev.jobfinder.resources.settings_rotate_button
 import io.github.raghavsatyadev.jobfinder.resources.settings_unpair_description
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingInfo
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -139,6 +142,25 @@ internal fun ComputersSection(state: SettingsUiState, onEvent: (SettingsUiEvent)
   }
 }
 
+@Preview(name = "Computers", widthDp = 412, showBackground = true)
+@Composable
+private fun ComputersSettingsLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Column {
+      ComputersSection(
+        state =
+          SettingsPreviewData.settingsState.copy(
+            desktop = false,
+            phone = true,
+            computers = SettingsPreviewData.computers,
+            phoneConnected = true,
+          ),
+        onEvent = {},
+      )
+    }
+  }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PairingSection(state: SettingsUiState, onEvent: (SettingsUiEvent) -> Unit) {
@@ -203,6 +225,27 @@ internal fun PairingSection(state: SettingsUiState, onEvent: (SettingsUiEvent) -
         }
       }
     }
+  }
+}
+
+@Preview(name = "Pairing Light", widthDp = 412, showBackground = true)
+@Composable
+private fun PairingSettingsLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    PairingSection(state = SettingsPreviewData.settingsState, onEvent = {})
+  }
+}
+
+@Preview(
+  name = "Pairing Dark",
+  widthDp = 412,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun PairingSettingsDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    PairingSection(state = SettingsPreviewData.settingsState, onEvent = {})
   }
 }
 

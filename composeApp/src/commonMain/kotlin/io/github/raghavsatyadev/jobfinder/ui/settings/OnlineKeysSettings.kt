@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -27,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -65,9 +68,15 @@ import io.github.raghavsatyadev.jobfinder.resources.task_tips
 import io.github.raghavsatyadev.jobfinder.resources.task_translate
 import io.github.raghavsatyadev.jobfinder.shared.model.AiKey
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProblemKind
+import io.github.raghavsatyadev.jobfinder.shared.model.AiRouting
 import io.github.raghavsatyadev.jobfinder.shared.model.AiTask
 import io.github.raghavsatyadev.jobfinder.shared.model.FreeAiCatalog
+import io.github.raghavsatyadev.jobfinder.shared.model.OpenCodeChoice
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
+import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeysState
+import io.github.raghavsatyadev.jobfinder.ui.platform.OpenCodeStatus
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -161,6 +170,47 @@ fun OnlineKeysContent(state: OnlineKeysUiState, onEvent: (OnlineKeysUiEvent) -> 
     if (pool.keys.isNotEmpty() || pool.routing.openCode.enabled) {
       HorizontalDivider()
       Routing(pool, onEvent)
+    }
+  }
+}
+
+@Preview(name = "Online Keys Light", widthDp = 480, showBackground = true)
+@Composable
+private fun OnlineKeysLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+      OnlineKeysContent(SettingsPreviewData.keysState, onEvent = {})
+    }
+  }
+}
+
+@Preview(name = "Online Keys Empty", widthDp = 480, showBackground = true)
+@Composable
+private fun OnlineKeysEmptyLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+      OnlineKeysContent(OnlineKeysUiState(loading = false, draft = "gsk_example"), onEvent = {})
+    }
+  }
+}
+
+@Preview(name = "Online Keys OpenCode", widthDp = 480, showBackground = true)
+@Composable
+private fun OnlineKeysOpenCodePreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+      OnlineKeysContent(
+        OnlineKeysUiState(
+          loading = false,
+          pool =
+            AiKeysState(
+              routing = AiRouting(openCode = OpenCodeChoice(enabled = true)),
+              now = SampleData.NOW,
+              openCode = OpenCodeStatus(installed = true, version = "opencode v2.0.31"),
+            ),
+        ),
+        onEvent = {},
+      )
     }
   }
 }

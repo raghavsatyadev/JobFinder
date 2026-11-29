@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.help_setup_open
@@ -39,6 +40,8 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_login_opened
 import io.github.raghavsatyadev.jobfinder.resources.settings_login_sharing_off
 import io.github.raghavsatyadev.jobfinder.ui.platform.SignInCheck
 import io.github.raghavsatyadev.jobfinder.ui.platform.SignInCopy
+import io.github.raghavsatyadev.jobfinder.ui.platform.SignInPage
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -126,6 +129,26 @@ internal fun LoginSection(
         }
       }
     }
+  }
+}
+
+@Preview(name = "Login", widthDp = 412, showBackground = true)
+@Composable
+private fun LoginSettingsLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    LoginSection(
+      state =
+        SettingsPreviewData.settingsState.copy(
+          signInCheck =
+            SignInCheck.Checked(
+              ready = listOf(SignInPage("linkedin.com", "https://www.linkedin.com/jobs")),
+              needed = emptyList(),
+            ),
+          signInCopy = SignInCopy.NoExtension,
+        ),
+      onEvent = {},
+      onOpenSetup = {},
+    )
   }
 }
 
