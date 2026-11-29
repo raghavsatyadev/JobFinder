@@ -50,6 +50,12 @@ interface SampleMode {
 /** The way into sample mode, at the bottom of the pairing screen. */
 @Composable
 fun SampleModeEntry(mode: SampleMode, modifier: Modifier = Modifier) {
+  SampleModeEntry(onStart = mode::start, modifier = modifier)
+}
+
+/** Stateless sample mode entry card, for [SampleModeEntry] and previews. */
+@Composable
+fun SampleModeEntry(onStart: () -> Unit, modifier: Modifier = Modifier) {
   Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Text(
       stringResource(Res.string.sample_entry_title),
@@ -62,7 +68,7 @@ fun SampleModeEntry(mode: SampleMode, modifier: Modifier = Modifier) {
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     FilledTonalButton(
-      onClick = mode::start,
+      onClick = onStart,
       shapes = ButtonDefaults.shapes(),
       modifier = Modifier.fillMaxWidth(),
     ) {
@@ -74,6 +80,12 @@ fun SampleModeEntry(mode: SampleMode, modifier: Modifier = Modifier) {
 /** Always on top in sample mode, so nobody takes the sample jobs for real ones. */
 @Composable
 fun SampleModeBanner(mode: SampleMode, modifier: Modifier = Modifier) {
+  SampleModeBanner(onExit = mode::exit, modifier = modifier)
+}
+
+/** Stateless sample mode banner, for [SampleModeBanner] and previews. */
+@Composable
+fun SampleModeBanner(onExit: () -> Unit, modifier: Modifier = Modifier) {
   Surface(color = MaterialTheme.colorScheme.tertiaryContainer, modifier = modifier.fillMaxWidth()) {
     Row(
       Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 4.dp),
@@ -89,7 +101,7 @@ fun SampleModeBanner(mode: SampleMode, modifier: Modifier = Modifier) {
         modifier = Modifier.weight(1f),
       )
       TextButton(
-        onClick = mode::exit,
+        onClick = onExit,
         shapes = ButtonDefaults.shapes(),
         colors =
           ButtonDefaults.textButtonColors(

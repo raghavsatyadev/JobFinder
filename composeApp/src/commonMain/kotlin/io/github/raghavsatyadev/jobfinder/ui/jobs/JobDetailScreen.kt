@@ -17,15 +17,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -41,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -52,20 +47,12 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_section_title
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
 import io.github.raghavsatyadev.jobfinder.resources.common_stale
 import io.github.raghavsatyadev.jobfinder.resources.ghost_section_title
-import io.github.raghavsatyadev.jobfinder.resources.ic_archive
 import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_delete_outline
-import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_refresh
 import io.github.raghavsatyadev.jobfinder.resources.ic_search_off_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_send_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_unarchive
 import io.github.raghavsatyadev.jobfinder.resources.insights_section_title
-import io.github.raghavsatyadev.jobfinder.resources.jobs_action_applied
-import io.github.raghavsatyadev.jobfinder.resources.jobs_action_archive
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_delete
-import io.github.raghavsatyadev.jobfinder.resources.jobs_action_restore
-import io.github.raghavsatyadev.jobfinder.resources.jobs_action_view
 import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_text
 import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_title
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_close
@@ -142,7 +129,16 @@ fun JobDetailView(jobId: Long, preview: Job?, onClose: () -> Unit) {
     }
   }
   val clock = koinInject<JobsClock>()
-  JobDetailContent(state, clock.now(), snackbar, viewModel::onEvent, onClose)
+  val canImproveResume = resumeImproveAvailable()
+  JobDetailContent(
+    state = state,
+    now = clock.now(),
+    snackbar = snackbar,
+    onEvent = viewModel::onEvent,
+    onClose = onClose,
+    canImproveResume = canImproveResume,
+    improveDialog = { id, dismiss -> ResumeImproveDialog(id, dismiss) },
+  )
 }
 
 /** One job drawn from [state]; [JobDetailView] feeds it from its ViewModel. */
@@ -153,6 +149,8 @@ fun JobDetailContent(
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
   onEvent: (JobDetailEvent) -> Unit = {},
   onClose: () -> Unit = {},
+  canImproveResume: Boolean = false,
+  improveDialog: @Composable (Long, () -> Unit) -> Unit = { _, _ -> },
 ) {
   var confirmDelete by remember { mutableStateOf(false) }
   Scaffold(
@@ -183,6 +181,8 @@ fun JobDetailContent(
             now = now,
             onEvent = onEvent,
             onDelete = { confirmDelete = true },
+            canImproveResume = canImproveResume,
+            improveDialog = improveDialog,
           )
       }
       IconButton(
@@ -219,6 +219,8 @@ private fun DetailBody(
   now: Long,
   onEvent: (JobDetailEvent) -> Unit,
   onDelete: () -> Unit,
+  canImproveResume: Boolean,
+  improveDialog: @Composable (Long, () -> Unit) -> Unit,
 ) {
   val staleReason = stringResource(Res.string.common_stale)
   Column(
@@ -243,7 +245,9 @@ private fun DetailBody(
       }
       state.report?.let { ReportDialog(it, onEvent) }
       for (section in state.layout.shown) {
-        key(section) { MovableSection(section, state, job, now, onEvent) }
+        key(section) {
+          MovableSection(section, state, job, now, onEvent, canImproveResume, improveDialog)
+        }
       }
     }
   }
@@ -257,6 +261,8 @@ private fun MovableSection(
   job: Job,
   now: Long,
   onEvent: (JobDetailEvent) -> Unit,
+  canImproveResume: Boolean,
+  improveDialog: @Composable (Long, () -> Unit) -> Unit,
 ) {
   when (section) {
     DetailSection.LABELS ->
@@ -272,12 +278,12 @@ private fun MovableSection(
           state.ats,
           state.atsFailed,
           onRetry = { onEvent(JobDetailEvent.RetryAts) },
-          onImprove = if (resumeImproveAvailable()) ({ improving = true }) else null,
+          onImprove = if (canImproveResume) ({ improving = true }) else null,
           onScoreAnyway = { onEvent(JobDetailEvent.ScoreAtsAnyway) },
         )
       }
       // Outside the selectable section: a dialog over selectable text crashes on a press.
-      if (improving) ResumeImproveDialog(job.id) { improving = false }
+      if (improving) improveDialog(job.id) { improving = false }
     }
     DetailSection.COMPANY ->
       if (state.insights != null || state.insightsFailed) {
@@ -396,92 +402,6 @@ private fun Header(state: JobDetailUiState, job: Job, now: Long) {
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
-    }
-  }
-}
-
-/**
- * View is the main action; status moves sit beside it and delete sits last, in the error colour.
- */
-@Composable
-private fun Actions(
-  job: Job,
-  busy: Boolean,
-  onEvent: (JobDetailEvent) -> Unit,
-  onDelete: () -> Unit,
-) {
-  val uriHandler = LocalUriHandler.current
-  FlowRow(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    Button(
-      onClick = { runCatching { uriHandler.openUri(job.externalUrl) } },
-      shapes = ButtonDefaults.shapes(),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_open_in_new_filled),
-        null,
-        Modifier.size(ButtonDefaults.IconSize),
-      )
-      Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-      Text(stringResource(Res.string.jobs_action_view))
-    }
-    StarButton(job.starred, onClick = { onEvent(JobDetailEvent.ToggleStar) })
-    if (job.status != JobStatus.APPLIED) {
-      FilledTonalButton(
-        onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.APPLIED)) },
-        enabled = !busy,
-        shapes = ButtonDefaults.shapes(),
-      ) {
-        Icon(
-          vectorResource(Res.drawable.ic_send_filled),
-          null,
-          Modifier.size(ButtonDefaults.IconSize),
-        )
-        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-        Text(stringResource(Res.string.jobs_action_applied))
-      }
-    }
-    if (job.status != JobStatus.ARCHIVED) {
-      FilledTonalButton(
-        onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.ARCHIVED)) },
-        enabled = !busy,
-        shapes = ButtonDefaults.shapes(),
-      ) {
-        Icon(vectorResource(Res.drawable.ic_archive), null, Modifier.size(ButtonDefaults.IconSize))
-        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-        Text(stringResource(Res.string.jobs_action_archive))
-      }
-    }
-    if (job.status != JobStatus.NEW) {
-      FilledTonalButton(
-        onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.NEW)) },
-        enabled = !busy,
-        shapes = ButtonDefaults.shapes(),
-      ) {
-        Icon(
-          vectorResource(Res.drawable.ic_unarchive),
-          null,
-          Modifier.size(ButtonDefaults.IconSize),
-        )
-        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-        Text(stringResource(Res.string.jobs_action_restore))
-      }
-    }
-    OutlinedButton(
-      onClick = onDelete,
-      enabled = !busy,
-      shapes = ButtonDefaults.shapes(),
-      colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_delete_outline),
-        null,
-        Modifier.size(ButtonDefaults.IconSize),
-      )
-      Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-      Text(stringResource(Res.string.jobs_action_delete))
     }
   }
 }

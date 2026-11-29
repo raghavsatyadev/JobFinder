@@ -37,15 +37,17 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_login_no_searches
 import io.github.raghavsatyadev.jobfinder.resources.settings_login_open_anyway
 import io.github.raghavsatyadev.jobfinder.resources.settings_login_opened
 import io.github.raghavsatyadev.jobfinder.resources.settings_login_sharing_off
-import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.platform.SignInCheck
 import io.github.raghavsatyadev.jobfinder.ui.platform.SignInCopy
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.koin.compose.getKoin
 
 @Composable
-internal fun LoginSection(state: SettingsUiState, onEvent: (SettingsUiEvent) -> Unit) {
+internal fun LoginSection(
+  state: SettingsUiState,
+  onEvent: (SettingsUiEvent) -> Unit,
+  onOpenSetup: (() -> Unit)? = null,
+) {
   Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Text(
       stringResource(Res.string.settings_login_hint),
@@ -118,12 +120,9 @@ internal fun LoginSection(state: SettingsUiState, onEvent: (SettingsUiEvent) -> 
         color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
       )
-      if (result == SignInCopy.NoExtension) {
-        val setup = getKoin().getOrNull<SetupAssistant>()
-        if (setup != null) {
-          TextButton(onClick = { setup.show(true) }, shapes = ButtonDefaults.shapes()) {
-            Text(stringResource(Res.string.help_setup_open))
-          }
+      if (result == SignInCopy.NoExtension && onOpenSetup != null) {
+        TextButton(onClick = onOpenSetup, shapes = ButtonDefaults.shapes()) {
+          Text(stringResource(Res.string.help_setup_open))
         }
       }
     }

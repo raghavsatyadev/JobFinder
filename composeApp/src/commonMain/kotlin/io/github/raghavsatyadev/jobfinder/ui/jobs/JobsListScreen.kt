@@ -107,10 +107,13 @@ internal fun JobsListScreen(
     viewModel.messages.collect { message -> message.text()?.let { snackbar.showSnackbar(it) } }
   }
   val clock = koinInject<JobsClock>()
+  val koin = getKoin()
+  val canPull = remember(koin) { koin.getOrNull<DesktopFeatures>() == null }
   JobsListContent(
     state = state,
     selectedJobId = selectedJobId,
     now = clock.now(),
+    canPull = canPull,
     snackbar = snackbar,
     onEvent = viewModel::onEvent,
     onOpenJob = onOpenJob,
@@ -153,6 +156,7 @@ fun JobsListContent(
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
   onEvent: (JobsListEvent) -> Unit = {},
   onOpenJob: (Job) -> Unit = {},
+  canPull: Boolean = true,
 ) {
   var showFilters by rememberSaveable { mutableStateOf(false) }
   var confirmBulk by remember { mutableStateOf<JobStatus?>(null) }
@@ -249,8 +253,6 @@ fun JobsListContent(
       val pull = rememberPullToRefreshState()
       // A mouse wheel past the top starts a pull it never lets go of: the computer has no pull to
       // refresh (it lists new jobs itself).
-      val koin = getKoin()
-      val canPull = remember { koin.getOrNull<DesktopFeatures>() == null }
       PullToRefreshBox(
         isRefreshing = state.refreshing,
         onRefresh = { onEvent(JobsListEvent.Refresh) },

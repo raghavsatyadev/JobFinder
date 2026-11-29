@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** What is wrong with a model, and how long no work tries it. */
 @Composable
-internal fun aiProblemText(problem: AiProblem): String {
+internal fun aiProblemText(problem: AiProblem, currentTimeMillis: Long = now()): String {
   val what =
     when (problem.kind) {
       AiProblemKind.KEY_REFUSED -> stringResource(Res.string.ai_problem_refused, problem.name)
@@ -47,7 +47,7 @@ internal fun aiProblemText(problem: AiProblem): String {
           problem.failures,
         )
     }
-  val left = problem.pausedUntil - now()
+  val left = problem.pausedUntil - currentTimeMillis
   if (left <= 0) return what
   val hours = ((left + HOUR_MS - 1) / HOUR_MS).toInt()
   return what + " " + stringResource(Res.string.ai_problem_paused, hours)
@@ -74,7 +74,7 @@ fun AiProblemsWarning(source: AiProblems, onOpenSettings: () -> Unit) {
   val mutedUntil by source.mutedUntil.collectAsStateWithLifecycle()
   var seen by remember { mutableStateOf(emptySet<String>()) }
   // Read the time again each minute, so the warning comes back when a mute ends.
-  val now by
+  val current by
     produceState(now()) {
       while (true) {
         delay(MINUTE_MS)
@@ -82,16 +82,42 @@ fun AiProblemsWarning(source: AiProblems, onOpenSettings: () -> Unit) {
       }
     }
   val fresh = problems.filter { !it.carriedOver && id(it) !in seen }
-  if (fresh.isEmpty() || now < mutedUntil) return
+  if (fresh.isEmpty() || current < mutedUntil) return
   fun close() {
     seen = seen + fresh.map(::id)
   }
+  AiProblemsWarningDialog(
+    problems = fresh,
+    now = current,
+    onOpenSettings = {
+      close()
+      onOpenSettings()
+    },
+    onMute = {
+      close()
+      source.muteForDay()
+    },
+    onDismiss = ::close,
+  )
+}
+
+/** Stateless AI problems warning dialog, for [AiProblemsWarning] and previews. */
+@Composable
+fun AiProblemsWarningDialog(
+  problems: List<AiProblem>,
+  now: Long,
+  onOpenSettings: () -> Unit,
+  onMute: () -> Unit,
+  onDismiss: () -> Unit,
+) {
   AlertDialog(
-    onDismissRequest = ::close,
+    onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.ai_problems_title)) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        fresh.forEach { Text(aiProblemText(it), style = MaterialTheme.typography.bodyMedium) }
+        problems.forEach {
+          Text(aiProblemText(it, now), style = MaterialTheme.typography.bodyMedium)
+        }
         Text(
           stringResource(Res.string.ai_problems_hint),
           style = MaterialTheme.typography.bodySmall,
@@ -100,27 +126,15 @@ fun AiProblemsWarning(source: AiProblems, onOpenSettings: () -> Unit) {
       }
     },
     confirmButton = {
-      TextButton(
-        onClick = {
-          close()
-          onOpenSettings()
-        },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      TextButton(onClick = onOpenSettings, shapes = ButtonDefaults.shapes()) {
         Text(stringResource(Res.string.ai_problems_open_settings))
       }
     },
     dismissButton = {
-      TextButton(
-        onClick = {
-          close()
-          source.muteForDay()
-        },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      TextButton(onClick = onMute, shapes = ButtonDefaults.shapes()) {
         Text(stringResource(Res.string.ai_problems_mute))
       }
-      TextButton(onClick = ::close, shapes = ButtonDefaults.shapes()) {
+      TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
         Text(stringResource(Res.string.ai_problems_dismiss))
       }
     },

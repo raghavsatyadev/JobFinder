@@ -65,6 +65,7 @@ import io.github.raghavsatyadev.jobfinder.ui.platform.AgentAccess
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiChoice
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeys
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
+import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.resume.ResumePdfViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -150,6 +151,8 @@ fun SettingsScreen(
       snackbar.showSnackbar(getString(message))
     }
   }
+  val koin = getKoin()
+  val setup = remember(koin) { koin.getOrNull<SetupAssistant>() }
   SettingsContent(
     state,
     viewModel::onEvent,
@@ -157,12 +160,12 @@ fun SettingsScreen(
     resume = { ResumeSettings() },
     backup = { BackupSettings() },
     layout = { DetailLayoutSettings() },
-    ai = if (getKoin().getOrNull<AiChoice>() != null) ({ AiModelSettings() }) else null,
-    keys = if (getKoin().getOrNull<AiKeys>() != null) ({ OnlineKeysSettings() }) else null,
+    ai = if (koin.getOrNull<AiChoice>() != null) ({ AiModelSettings() }) else null,
+    keys = if (koin.getOrNull<AiKeys>() != null) ({ OnlineKeysSettings() }) else null,
     answers =
-      if (getKoin().getOrNull<FormAnswersRepository>() != null) ({ FormAnswersSettings() })
-      else null,
-    agents = if (getKoin().getOrNull<AgentAccess>() != null) ({ AgentAccessSettings() }) else null,
+      if (koin.getOrNull<FormAnswersRepository>() != null) ({ FormAnswersSettings() }) else null,
+    agents = if (koin.getOrNull<AgentAccess>() != null) ({ AgentAccessSettings() }) else null,
+    onOpenSetup = setup?.let { { it.show(true) } },
     section = section,
     onOpenSection = onOpenSection,
     onBack = onBack,
@@ -193,6 +196,8 @@ fun SettingsContent(
   answers: (@Composable () -> Unit)? = null,
   /** The MCP server for AI agents, desktop only; `null` leaves it out. */
   agents: (@Composable () -> Unit)? = null,
+  /** Opens the setup assistant from the Login section when the browser extension is missing. */
+  onOpenSetup: (() -> Unit)? = null,
   /** The section whose page shows; `null` shows the menu. */
   section: SettingsSection? = null,
   /** The menu's search at first; empty in the app. */
@@ -207,7 +212,8 @@ fun SettingsContent(
   /** `false` hides the back arrow, when the menu sits beside the page. */
   backArrow: Boolean = true,
 ) {
-  val entries = settingsEntries(state, onEvent, resume, backup, layout, ai, keys, answers, agents)
+  val entries =
+    settingsEntries(state, onEvent, resume, backup, layout, ai, keys, answers, agents, onOpenSetup)
   val page = section?.let { wanted -> entries.firstOrNull { it.section == wanted } }
   // A paired computer forgotten, say, takes its section away: leave that page.
   val missing = section != null && page == null && !state.loading

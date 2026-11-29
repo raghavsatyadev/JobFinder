@@ -119,7 +119,7 @@ fun SetupDialog(viewModel: SetupViewModel = koinViewModel()) {
   ) {
     SetupContent(state, viewModel::onEvent, helpers = { AssistantHelpFor(it) })
   }
-  if (state.confirming) ConfirmDialog(state, viewModel::onEvent)
+  if (state.confirming) SetupConfirmDialog(state, viewModel::onEvent)
 }
 
 /** The stateless setup screen, for [SetupDialog] and previews: one page of steps at a time. */
@@ -330,7 +330,7 @@ private val SetupPage.fixLabel: StringResource?
     }
 
 @Composable
-private fun ConfirmDialog(state: SetupUiState, onEvent: (SetupUiEvent) -> Unit) {
+internal fun SetupConfirmDialog(state: SetupUiState, onEvent: (SetupUiEvent) -> Unit) {
   AlertDialog(
     onDismissRequest = { onEvent(SetupUiEvent.Cancel) },
     title = { Text(stringResource(Res.string.setup_confirm_title)) },

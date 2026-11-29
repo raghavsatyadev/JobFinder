@@ -104,6 +104,7 @@ fun AddLinkContent(
   onEvent: (AddLinkEvent) -> Unit,
   onDone: () -> Unit,
   desktop: DesktopFeatures? = null,
+  canBrowse: Boolean = desktop != null,
 ) {
   if (state.browsing && desktop != null) {
     desktop.AddLinkBrowser(
@@ -144,7 +145,7 @@ fun AddLinkContent(
         if (created != null) {
           Created(created, onDone = onDone, onAddAnother = { onEvent(AddLinkEvent.AddAnother) })
         } else {
-          AddLinkForm(state, onEvent, canBrowse = desktop != null)
+          AddLinkForm(state, onEvent, canBrowse = canBrowse)
         }
       }
     }

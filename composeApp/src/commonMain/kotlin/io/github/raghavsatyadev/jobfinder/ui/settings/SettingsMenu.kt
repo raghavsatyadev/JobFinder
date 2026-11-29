@@ -177,6 +177,7 @@ internal fun settingsEntries(
   keys: (@Composable () -> Unit)?,
   answers: (@Composable () -> Unit)?,
   agents: (@Composable () -> Unit)?,
+  onOpenSetup: (() -> Unit)? = null,
 ): List<SectionEntry> = buildList {
   val scanner: ScannerSettings? = state.scanner
   add(SectionEntry(SettingsSection.SCANNING) { ScanningSection(scanner, onEvent) })
@@ -191,7 +192,7 @@ internal fun settingsEntries(
   }
   if (state.desktop) {
     add(SectionEntry(SettingsSection.PAIRING) { PairingSection(state, onEvent) })
-    add(SectionEntry(SettingsSection.LOGIN) { LoginSection(state, onEvent) })
+    add(SectionEntry(SettingsSection.LOGIN) { LoginSection(state, onEvent, onOpenSetup) })
   }
 }
 

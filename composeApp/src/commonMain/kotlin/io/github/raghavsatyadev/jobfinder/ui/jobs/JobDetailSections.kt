@@ -13,12 +13,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +40,17 @@ import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownPadding
 import io.github.raghavsatyadev.jobfinder.resources.Res
+import io.github.raghavsatyadev.jobfinder.resources.ic_archive
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_delete_outline
+import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_send_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_unarchive
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_applied
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_archive
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_delete
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_restore
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_view
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description_empty
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description_failed
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description_loading
@@ -43,6 +58,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_excluded_reason
 import io.github.raghavsatyadev.jobfinder.resources.jobs_label_none
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
+import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.components.label
 import io.github.raghavsatyadev.jobfinder.ui.components.stale
 import io.github.raghavsatyadev.jobfinder.ui.translate.shownTranslation
@@ -201,3 +217,89 @@ private fun descriptionTypography() =
       paragraph = type.bodyLarge,
     )
   }
+
+/**
+ * View is the main action; status moves sit beside it and delete sits last, in the error colour.
+ */
+@Composable
+internal fun Actions(
+  job: Job,
+  busy: Boolean,
+  onEvent: (JobDetailEvent) -> Unit,
+  onDelete: () -> Unit,
+) {
+  val uriHandler = LocalUriHandler.current
+  FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Button(
+      onClick = { runCatching { uriHandler.openUri(job.externalUrl) } },
+      shapes = ButtonDefaults.shapes(),
+    ) {
+      Icon(
+        vectorResource(Res.drawable.ic_open_in_new_filled),
+        null,
+        Modifier.size(ButtonDefaults.IconSize),
+      )
+      Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+      Text(stringResource(Res.string.jobs_action_view))
+    }
+    StarButton(job.starred, onClick = { onEvent(JobDetailEvent.ToggleStar) })
+    if (job.status != JobStatus.APPLIED) {
+      FilledTonalButton(
+        onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.APPLIED)) },
+        enabled = !busy,
+        shapes = ButtonDefaults.shapes(),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_send_filled),
+          null,
+          Modifier.size(ButtonDefaults.IconSize),
+        )
+        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+        Text(stringResource(Res.string.jobs_action_applied))
+      }
+    }
+    if (job.status != JobStatus.ARCHIVED) {
+      FilledTonalButton(
+        onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.ARCHIVED)) },
+        enabled = !busy,
+        shapes = ButtonDefaults.shapes(),
+      ) {
+        Icon(vectorResource(Res.drawable.ic_archive), null, Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+        Text(stringResource(Res.string.jobs_action_archive))
+      }
+    }
+    if (job.status != JobStatus.NEW) {
+      FilledTonalButton(
+        onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.NEW)) },
+        enabled = !busy,
+        shapes = ButtonDefaults.shapes(),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_unarchive),
+          null,
+          Modifier.size(ButtonDefaults.IconSize),
+        )
+        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+        Text(stringResource(Res.string.jobs_action_restore))
+      }
+    }
+    OutlinedButton(
+      onClick = onDelete,
+      enabled = !busy,
+      shapes = ButtonDefaults.shapes(),
+      colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+    ) {
+      Icon(
+        vectorResource(Res.drawable.ic_delete_outline),
+        null,
+        Modifier.size(ButtonDefaults.IconSize),
+      )
+      Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+      Text(stringResource(Res.string.jobs_action_delete))
+    }
+  }
+}

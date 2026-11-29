@@ -47,8 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
@@ -126,6 +126,23 @@ private val TABS = TopLevel.entries.toImmutableList()
  */
 @Composable
 fun AppShell(initial: TopLevel = TopLevel.Jobs, navigation: Flow<TopLevel> = emptyFlow()) {
+  val koin = getKoin()
+  val desktop = remember(koin) { koin.getOrNull<DesktopFeatures>() != null }
+  val entries = koinEntryProvider<NavKey>()
+  AppShellContent(initial = initial, navigation = navigation, desktop = desktop, entries = entries)
+}
+
+/**
+ * Stateless app shell receiving platform flags and navigation [entries], for [AppShell] and
+ * previews.
+ */
+@Composable
+fun AppShellContent(
+  desktop: Boolean,
+  entries: (NavKey) -> NavEntry<NavKey>,
+  initial: TopLevel = TopLevel.Jobs,
+  navigation: Flow<TopLevel> = emptyFlow(),
+) {
   var current by rememberSaveable { mutableStateOf(initial) }
   LaunchedEffect(navigation) { navigation.collect { current = it } }
   val bars = remember { ScrollBars() }
@@ -178,9 +195,9 @@ fun AppShell(initial: TopLevel = TopLevel.Jobs, navigation: Flow<TopLevel> = emp
       },
     ) {
       if (floating) {
-        FloatingFrame(current, select) { Destinations(stacks.getValue(current)) }
+        FloatingFrame(current, select) { Destinations(stacks.getValue(current), desktop, entries) }
       } else {
-        Destinations(stacks.getValue(current))
+        Destinations(stacks.getValue(current), desktop, entries)
       }
     }
   }
@@ -220,7 +237,11 @@ private fun FloatingFrame(
 private val FLOATING_BAR_GAP = 12.dp
 
 @Composable
-private fun Destinations(backStack: NavBackStack<NavKey>) {
+private fun Destinations(
+  backStack: NavBackStack<NavKey>,
+  desktop: Boolean,
+  entries: (NavKey) -> NavEntry<NavKey>,
+) {
   val windowInfo = currentWindowAdaptiveInfo()
   val directive =
     remember(windowInfo) {
@@ -229,10 +250,7 @@ private fun Destinations(backStack: NavBackStack<NavKey>) {
   val listDetail = rememberListDetailSceneStrategy<NavKey>(directive = directive)
   // On the computer, and whenever list and detail sit side by side, a job opens at once: the
   // card-to-detail transform there moved every piece across the window.
-  val koin = getKoin()
-  val desktop = remember { koin.getOrNull<DesktopFeatures>() != null }
   val instant = desktop || directive.maxHorizontalPartitions > 1
-  val entries = koinEntryProvider<NavKey>()
 
   SharedTransitionLayout {
     CompositionLocalProvider(

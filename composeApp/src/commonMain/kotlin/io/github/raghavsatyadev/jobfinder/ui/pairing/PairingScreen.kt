@@ -132,6 +132,7 @@ fun PairingContent(
   onEvent: (PairingUiEvent) -> Unit,
   modifier: Modifier = Modifier,
   sample: SampleMode? = null,
+  onStartSample: (() -> Unit)? = sample?.let { it::start },
 ) {
   Surface(modifier.fillMaxSize()) {
     Box(
@@ -184,7 +185,7 @@ fun PairingContent(
           if (state.saved.isNotEmpty()) SavedSection(state, onEvent)
           ManualSection(state, onEvent)
           ScanButton(state, onEvent)
-          if (sample != null && !state.canClose) SampleModeEntry(sample)
+          if (onStartSample != null && !state.canClose) SampleModeEntry(onStart = onStartSample)
         }
       }
     }
