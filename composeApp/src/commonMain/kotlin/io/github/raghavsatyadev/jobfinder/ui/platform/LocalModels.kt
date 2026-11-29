@@ -12,9 +12,9 @@ data class PcProfile(
   val freeDiskGb: Double?,
 ) {
   /**
-   * The tier from the accuracy tests (`docs/model-accuracy.md`). A model "fits" only when it fits
-   * on the graphics card: the part that spills into main memory runs on the processor, many times
-   * slower, so main memory never counts as room for the model.
+   * The tier from local accuracy benchmarks. A model "fits" only when it fits on the graphics card:
+   * the part that spills into main memory runs on the processor, many times slower, so main memory
+   * never counts as room for the model.
    */
   val tier: ModelTier
     get() {
