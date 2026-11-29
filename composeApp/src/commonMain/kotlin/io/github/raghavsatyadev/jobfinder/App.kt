@@ -31,6 +31,9 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_loading
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
@@ -96,6 +99,12 @@ fun App(navigation: Flow<TopLevel> = emptyFlow()) {
     } else {
       val address by pairing.address.collectAsStateWithLifecycle()
       val adding by pairing.adding.collectAsStateWithLifecycle()
+      // Back on the pairing screen opened to add a computer returns to the app.
+      NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = adding,
+        onBackCompleted = { pairing.showPairingScreen(false) },
+      )
       AnimatedContent(address != null && !adding, label = "pairing") { paired ->
         if (paired) PairedApp(pairing, doctor, copy, navigation) else PairingScreen()
       }

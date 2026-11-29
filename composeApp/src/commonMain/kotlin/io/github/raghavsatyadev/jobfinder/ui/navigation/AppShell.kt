@@ -12,10 +12,15 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
@@ -45,8 +50,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -54,11 +61,17 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.NavigationBackHandler
 import androidx.navigation3.scene.Scene
+import androidx.navigation3.scene.rememberNavigationEventState
+import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
+import androidx.navigationevent.NavigationEventTransitionState
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
@@ -74,6 +87,7 @@ import io.github.raghavsatyadev.jobfinder.resources.nav_links
 import io.github.raghavsatyadev.jobfinder.resources.nav_settings
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalEntryVisibilityScope
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalFloatingBarSpace
+import io.github.raghavsatyadev.jobfinder.ui.components.LocalPredictiveBackInProgress
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalScrollBars
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalSharedTransitionScope
 import io.github.raghavsatyadev.jobfinder.ui.components.ScrollBars
@@ -344,28 +358,47 @@ private fun Destinations(
   // On the computer, and whenever list and detail sit side by side, a job opens at once: the
   // card-to-detail transform there moved every piece across the window.
   val instant = desktop || directive.maxHorizontalPartitions > 1
+  val animate = animationsEnabled()
+  val onBack: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() }
 
   SharedTransitionLayout {
-    CompositionLocalProvider(
-      LocalSharedTransitionScope provides this.takeUnless { instant },
-      LocalBackStack provides backStack,
-      LocalSideBySide provides (directive.maxHorizontalPartitions > 1),
-    ) {
-      NavDisplay(
+    val sharedScope = this@SharedTransitionLayout.takeUnless { instant }
+    val decoratedEntries =
+      rememberDecoratedNavEntries(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
-        sceneStrategies = listOf(listDetail),
-        sharedTransitionScope = this@SharedTransitionLayout.takeUnless { instant },
         entryDecorators =
           listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
           ),
+        entryProvider = entries,
+      )
+    val sceneState =
+      rememberSceneState(
+        entries = decoratedEntries,
+        sceneStrategies = listOf(listDetail),
+        sharedTransitionScope = sharedScope,
+        onBack = onBack,
+      )
+    val navigationEventState = rememberNavigationEventState(sceneState)
+    NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = onBack)
+    val inPredictiveBack =
+      navigationEventState.transitionState is NavigationEventTransitionState.InProgress
+
+    CompositionLocalProvider(
+      LocalSharedTransitionScope provides sharedScope,
+      LocalPredictiveBackInProgress provides inPredictiveBack,
+      LocalBackStack provides backStack,
+      LocalSideBySide provides (directive.maxHorizontalPartitions > 1),
+    ) {
+      NavDisplay(
+        sceneState = sceneState,
+        navigationEventState = navigationEventState,
         transitionSpec = { sceneTransition(instant, initialState, targetState) },
         popTransitionSpec = { sceneTransition(instant, initialState, targetState) },
-        // The system back button and gesture too, not the library's default slide and scale.
-        predictivePopTransitionSpec = { sceneTransition(instant, initialState, targetState) },
-        entryProvider = entries,
+        predictivePopTransitionSpec = { swipeEdge ->
+          predictivePopTransition(instant = instant, animate = animate, swipeEdge = swipeEdge)
+        },
       )
     }
   }
@@ -392,3 +425,47 @@ private fun sceneTransition(
       fadeIn(tween(500), initialAlpha = 0.99f) togetherWith fadeOut(tween(120, delayMillis = 380))
     else -> fadeIn(tween(150)) togetherWith fadeOut(tween(90))
   }
+
+/**
+ * Edge-aware linear predictive back: NavDisplay seeks this with the swipe progress (`0f..1f`), so
+ * every part uses [LinearEasing] of equal length and the outgoing screen stays solid until the
+ * final third. Handles left edge, right edge, and centered `EDGE_NONE` (3-button back).
+ */
+private fun predictivePopTransition(
+  instant: Boolean,
+  animate: Boolean,
+  swipeEdge: Int,
+): ContentTransform {
+  if (instant || !animate) return EnterTransition.None togetherWith ExitTransition.None
+  val slideDir =
+    when (swipeEdge) {
+      NavigationEvent.EDGE_LEFT -> 1
+      NavigationEvent.EDGE_RIGHT -> -1
+      else -> 0
+    }
+  val pivotX =
+    when (swipeEdge) {
+      NavigationEvent.EDGE_LEFT -> 0.75f
+      NavigationEvent.EDGE_RIGHT -> 0.25f
+      else -> 0.5f
+    }
+  val linearFloat = tween<Float>(PREDICTIVE_BACK_MS, easing = LinearEasing)
+  val linearOffset = tween<IntOffset>(PREDICTIVE_BACK_MS, easing = LinearEasing)
+  val enter =
+    scaleIn(linearFloat, initialScale = 0.94f) +
+      slideInHorizontally(linearOffset) { -slideDir * (it / 12) } +
+      fadeIn(linearFloat, initialAlpha = 0.85f)
+  val exit =
+    scaleOut(linearFloat, targetScale = 0.88f, transformOrigin = TransformOrigin(pivotX, 0.5f)) +
+      slideOutHorizontally(linearOffset) { slideDir * (it / 8) } +
+      fadeOut(
+        tween(
+          durationMillis = PREDICTIVE_BACK_MS / 3,
+          delayMillis = PREDICTIVE_BACK_MS * 2 / 3,
+          easing = LinearEasing,
+        )
+      )
+  return enter togetherWith exit
+}
+
+private const val PREDICTIVE_BACK_MS = 300

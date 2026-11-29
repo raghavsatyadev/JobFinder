@@ -13,7 +13,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -36,6 +40,10 @@ val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?
 /** The visibility scope of the nav entry this content is in, or null outside the nav host. */
 @Suppress("CompositionLocalAllowlist")
 val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
+
+/** True while a NavDisplay predictive back gesture is actively tracking the finger. */
+@Suppress("CompositionLocalAllowlist")
+val LocalPredictiveBackInProgress = staticCompositionLocalOf { false }
 
 /** The corner radius of a card, which a container transform starts from and ends on. */
 val CardCorner: Dp = 24.dp
@@ -91,6 +99,7 @@ fun Modifier.sharedContainer(
   val transition = LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!animationsEnabled()) return this
+  if (rememberSuppressSharedForPredictiveBack(visibility)) return this
   val spec = AppMotion.screenTransformSpec<Rect>()
   val cornerSpec = AppMotion.screenTransformSpec<Dp>()
   // Closing mirrors opening: the screen stays opaque while it shrinks and fades only at the end,
@@ -137,6 +146,7 @@ fun Modifier.sharedContent(key: String, scaleFrom: Float = 1f): Modifier {
   val transition = LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!animationsEnabled()) return this
+  if (rememberSuppressSharedForPredictiveBack(visibility)) return this
   val spec = AppMotion.screenTransformSpec<Rect>()
   val progressSpec = AppMotion.screenTransformSpec<Float>()
   val progress by
@@ -165,6 +175,22 @@ fun Modifier.sharedContent(key: String, scaleFrom: Float = 1f): Modifier {
         transformOrigin = TransformOrigin(0f, 0f)
       }
   }
+}
+
+/**
+ * Suppresses full-screen shared-element overlays during an active predictive back gesture and
+ * through its commit/cancel finish animation so `NavDisplay.predictivePopTransitionSpec` scales and
+ * slides the scene cleanly under the finger.
+ */
+@Composable
+private fun rememberSuppressSharedForPredictiveBack(visibility: AnimatedVisibilityScope): Boolean {
+  val predictiveBack = LocalPredictiveBackInProgress.current
+  var suppressed by remember { mutableStateOf(false) }
+  if (predictiveBack) suppressed = true
+  LaunchedEffect(predictiveBack, visibility.transition.isRunning) {
+    if (!predictiveBack && !visibility.transition.isRunning) suppressed = false
+  }
+  return suppressed
 }
 
 /** How long the closing screen holds before it fades, and how long the fade takes. */

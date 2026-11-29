@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -54,13 +53,6 @@ class MainActivity : ComponentActivity() {
   }
 
   private fun watchPairing(pairing: PhonePairing) {
-    // Back on the pairing screen opened to add a computer returns to the app.
-    val closeAdding =
-      object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = pairing.showPairingScreen(false)
-      }
-    onBackPressedDispatcher.addCallback(this, closeAdding)
-    lifecycleScope.launch { pairing.adding.collect { closeAdding.isEnabled = it } }
     // On the pairing screen, ask for the local network before looking for computers.
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
