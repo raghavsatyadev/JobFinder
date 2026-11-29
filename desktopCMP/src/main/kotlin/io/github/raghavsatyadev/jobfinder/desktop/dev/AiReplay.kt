@@ -2,7 +2,6 @@ package io.github.raghavsatyadev.jobfinder.desktop.dev
 
 import io.github.raghavsatyadev.jobfinder.desktop.secrets.DpapiSecretStore
 import io.github.raghavsatyadev.jobfinder.server.ai.AccuracyCheck
-import io.github.raghavsatyadev.jobfinder.server.ai.AgyClient
 import io.github.raghavsatyadev.jobfinder.server.ai.AiKeyPool
 import io.github.raghavsatyadev.jobfinder.server.ai.AiLanes
 import io.github.raghavsatyadev.jobfinder.server.ai.AiUsageRecorder
@@ -39,8 +38,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * is left alone) and the keys from the app's protected store.
  *
  * `./gradlew :desktopCMP:aiReplay --args="<report.md> [jobs] [only]"`; [only] keeps the models
- * whose name has that text (case ignored), and then the OpenCode and agy CLIs come in even when
- * they are off in the app.
+ * whose name has that text (case ignored), and then the OpenCode CLI comes in even when it is off
+ * in the app.
  */
 fun main(args: Array<String>) {
   val report = File(args.getOrNull(0) ?: "ai-replay.md")
@@ -75,10 +74,9 @@ private suspend fun replay(
     )
   val openCodeServer = OpenCodeServer(copy.resolve("opencode").toPath(), http)
   val openCode = OpenCodeClient(openCodeServer, http)
-  val agy = AgyClient()
   val requests = AtomicInteger()
   val counter = AiUsageRecorder { _, _ -> requests.incrementAndGet() }
-  val client = LlmClient(http, LocalModelGate(), pool, openCode, agy, AiLanes()) { LlmConfig() }
+  val client = LlmClient(http, LocalModelGate(), pool, openCode, AiLanes()) { LlmConfig() }
 
   val samples = AccuracyCheck(db, http).samples()
   val resume = samples.resume
@@ -90,12 +88,7 @@ private suspend fun replay(
   val stored = routingOf(pool)
   // A filter brings the CLIs in, so they can be tried before the user turns them on.
   val saved =
-    if (only == null) stored
-    else
-      stored.copy(
-        openCode = stored.openCode.copy(enabled = true),
-        agy = stored.agy.copy(enabled = true),
-      )
+    if (only == null) stored else stored.copy(openCode = stored.openCode.copy(enabled = true))
   val routes =
     pool.list().map { key ->
       val model =
@@ -107,8 +100,7 @@ private suspend fun replay(
       listOfNotNull(
         ("OpenCode CLI / ${saved.openCode.model}" to AiRoute.OPEN_CODE).takeIf {
           saved.openCode.enabled
-        },
-        ("agy / ${saved.agy.model}" to AiRoute.AGY).takeIf { saved.agy.enabled },
+        }
       )
   val chosen = routes.filter { (name, _) -> only == null || name.contains(only, ignoreCase = true) }
 

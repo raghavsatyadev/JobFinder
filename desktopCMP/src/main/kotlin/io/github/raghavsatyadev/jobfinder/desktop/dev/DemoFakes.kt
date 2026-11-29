@@ -33,7 +33,6 @@ import io.github.raghavsatyadev.jobfinder.ui.links.NoLinksViewStore
 import io.github.raghavsatyadev.jobfinder.ui.platform.AddKeyOutcome
 import io.github.raghavsatyadev.jobfinder.ui.platform.AgentAccess
 import io.github.raghavsatyadev.jobfinder.ui.platform.AgentEndpoint
-import io.github.raghavsatyadev.jobfinder.ui.platform.AgyStatus
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeys
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeysState
 import io.github.raghavsatyadev.jobfinder.ui.platform.AppBrowserOpened
@@ -129,7 +128,6 @@ private object DemoAiKeys : AiKeys {
       usage = listOf(AiKeyUsage("groq", 214, 61_800), AiKeyUsage("nvidia", 87, 40_200)),
       now = SampleData.NOW,
       openCode = OpenCodeStatus(true, "v2.0.31"),
-      agy = AgyStatus(false),
     )
 
   override suspend fun add(secret: String, expiresAt: Long?) = AddKeyOutcome.Unknown

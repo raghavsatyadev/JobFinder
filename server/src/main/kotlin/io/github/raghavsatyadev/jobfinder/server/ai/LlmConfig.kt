@@ -68,8 +68,8 @@ open class LlmException(message: String, cause: Throwable? = null) : Exception(m
 class RequestTooLargeException(message: String) : LlmException(message)
 
 /**
- * A CLI source (OpenCode, agy) is out of quota or resting after a limit: like a rate limit, it is
- * not a fault of the source and does not count against its health.
+ * A CLI source (OpenCode) is out of quota or resting after a limit: like a rate limit, it is not a
+ * fault of the source and does not count against its health.
  */
 class ModelRestingException(message: String, cause: Throwable? = null) :
   LlmException(message, cause)

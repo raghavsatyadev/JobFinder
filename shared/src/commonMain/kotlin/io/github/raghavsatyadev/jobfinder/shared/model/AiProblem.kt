@@ -14,9 +14,9 @@ enum class AiProblemKind {
 }
 
 /**
- * A model source that keeps failing: an added key ([routeId] is its id), a CLI
- * ([AiRoute.OPEN_CODE_ID], [AiRoute.AGY_ID]) or this computer ([LOCAL_ID]). A failing one is paused
- * for all work until [pausedUntil]; it clears at the next answer or when the pause ends.
+ * A model source that keeps failing: an added key ([routeId] is its id), the OpenCode CLI
+ * ([AiRoute.OPEN_CODE_ID]) or this computer ([LOCAL_ID]). A failing one is paused for all work
+ * until [pausedUntil]; it clears at the next answer or when the pause ends.
  */
 @Serializable
 data class AiProblem(

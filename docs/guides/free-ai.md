@@ -20,10 +20,9 @@ with Windows data protection; keys never go into logs, the database or the phone
 Set each key to expire in about 90 days on the provider's site, so a leaked key stops working by
 itself.
 
-## Free tools on your computer, no key
+## Free tool on your computer, no key
 
 - **OpenCode CLI** with its free models. Install it, then turn it on in Settings → Free online AI.
-- **Antigravity CLI (`agy`)**: Gemini Flash on your Google sign-in. Run `agy` once to sign in.
 
 ## Which AI does which work
 

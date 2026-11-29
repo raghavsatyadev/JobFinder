@@ -2,7 +2,6 @@ package io.github.raghavsatyadev.jobfinder.server.mcp
 
 import io.github.raghavsatyadev.jobfinder.server.ai.AddKeyResult
 import io.github.raghavsatyadev.jobfinder.server.ai.AiService
-import io.github.raghavsatyadev.jobfinder.shared.model.AgyModels
 import io.github.raghavsatyadev.jobfinder.shared.model.AiKey
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProvider
 import io.github.raghavsatyadev.jobfinder.shared.model.AiRoute
@@ -151,7 +150,7 @@ internal object McpAiTools {
     add(
       McpTool(
         "get_ai_routing",
-        "Which models do which work, tried in order, with the main AI model and the OpenCode and Antigravity CLI choices. A task missing from 'routes' uses the default order. Read help topic ai-routing first.",
+        "Which models do which work, tried in order, with the main AI model and the OpenCode CLI choice. A task missing from 'routes' uses the default order. Read help topic ai-routing first.",
         readOnly = true,
       ) {
         routingJson(d)
@@ -160,7 +159,7 @@ internal object McpAiTools {
     add(
       McpTool(
         "set_ai_routing",
-        "Saves which models do which work: the same shape as get_ai_routing's 'routing' (routes by task, openCode, agy). Routes name a key id (from list_ai_keys), \"opencode-cli\", \"agy-cli\", or no keyId for the main model. Work with the resume (ats, tips, answers) should stay on the main model unless the user chooses otherwise.",
+        "Saves which models do which work: the same shape as get_ai_routing's 'routing' (routes by task, openCode). Routes name a key id (from list_ai_keys), \"opencode-cli\", or no keyId for the main model. Work with the resume (ats, tips, answers) should stay on the main model unless the user chooses otherwise.",
         McpSchema.obj(
           "routing" to McpSchema.any("The routing object."),
           required = listOf("routing"),
@@ -173,32 +172,21 @@ internal object McpAiTools {
     add(
       McpTool(
         "set_ai_clis",
-        "Turns the OpenCode CLI (free models, no key) and the Antigravity CLI (agy, the user's Google sign-in) on or off as model sources, and picks their models. The CLI must be installed and signed in on this computer.",
+        "Turns the OpenCode CLI (free models, no key) on or off as a model source, and picks its model. The CLI must be installed on this computer.",
         McpSchema.obj(
           "opencode_enabled" to McpSchema.boolean("Use the OpenCode CLI. Leave out to keep."),
           "opencode_model" to
             McpSchema.string("OpenCode model to try first; empty for every free model in order."),
-          "agy_enabled" to McpSchema.boolean("Use the Antigravity CLI. Leave out to keep."),
-          "agy_model" to McpSchema.string("Antigravity model.", AgyModels.LEVELS),
         ),
       ) {
         val current = d.keys.routing()
-        val agyModel = it.optStr("agy_model")?.trim()
-        if (agyModel != null && agyModel !in AgyModels.LEVELS) {
-          throw McpToolError("Use one of ${AgyModels.LEVELS}.")
-        }
         val updated =
           current.copy(
             openCode =
               current.openCode.copy(
                 enabled = it.optBool("opencode_enabled") ?: current.openCode.enabled,
                 model = it.optStr("opencode_model")?.trim() ?: current.openCode.model,
-              ),
-            agy =
-              current.agy.copy(
-                enabled = it.optBool("agy_enabled") ?: current.agy.enabled,
-                model = agyModel ?: current.agy.model,
-              ),
+              )
           )
         d.keys.setRouting(updated)
         routingJson(d)
@@ -212,12 +200,9 @@ internal object McpAiTools {
       routing.routes.values
         .flatten()
         .mapNotNull { r -> r.keyId }
-        .filter { k -> k !in ids && k != AiRoute.OPEN_CODE_ID && k != AiRoute.AGY_ID }
+        .filter { k -> k !in ids && k != AiRoute.OPEN_CODE_ID }
     if (unknown.isNotEmpty()) throw McpToolError("Unknown key ids: ${unknown.distinct()}")
-    // An older or unknown Antigravity model moves to the offered one, as the app's own picker does.
-    d.keys.setRouting(
-      routing.copy(agy = routing.agy.copy(model = AgyModels.current(routing.agy.model)))
-    )
+    d.keys.setRouting(routing)
     return routingJson(d)
   }
 

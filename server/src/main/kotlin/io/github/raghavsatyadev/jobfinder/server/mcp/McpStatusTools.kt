@@ -159,7 +159,6 @@ internal object McpStatusTools {
         put("mainModel", mcpJson(d.settings.getAiSettings()))
         put("onlineKeys", keys.size)
         put("openCodeCli", routing.openCode.enabled)
-        put("antigravityCli", routing.agy.enabled)
         put("backgroundAiPaused", scanner.aiPaused)
       }
       putJsonObject("scans") {
@@ -171,7 +170,7 @@ internal object McpStatusTools {
         if (links.isEmpty()) add(JsonPrimitive("Add job searches (help: job-searches)."))
         if (filter.prompt.isBlank()) add(JsonPrimitive("Write the AI filter (help: ai-filter)."))
         if (resume == null) add(JsonPrimitive("Upload the resume (upload_resume)."))
-        if (keys.isEmpty() && !routing.openCode.enabled && !routing.agy.enabled) {
+        if (keys.isEmpty() && !routing.openCode.enabled) {
           add(JsonPrimitive("Optional: add free AI keys to spare this computer (help: ai-keys)."))
         }
         if (scanner.cronRule == null) {

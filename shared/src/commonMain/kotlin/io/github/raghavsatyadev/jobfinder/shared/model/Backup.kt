@@ -76,8 +76,8 @@ data class SettingsBackup(
   val server: ServerSettings? = null,
   val ai: AiSettings? = null,
   /**
-   * Which AI does which work, in order, and the OpenCode and Antigravity choices; part of
-   * [SettingsPart.AI]. Its key ids match the keys only when they come back too (Export everything).
+   * Which AI does which work, in order, and the OpenCode choice; part of [SettingsPart.AI]. Its key
+   * ids match the keys only when they come back too (Export everything).
    */
   val aiRouting: AiRouting? = null,
   /** The edited AI instructions; a prompt not listed uses the app's own text. */

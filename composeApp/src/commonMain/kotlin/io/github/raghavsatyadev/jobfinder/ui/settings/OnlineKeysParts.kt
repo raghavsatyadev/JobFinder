@@ -28,7 +28,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.jobfinder.resources.Res
-import io.github.raghavsatyadev.jobfinder.resources.agy_chip
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_keyboard_arrow_down_filled
@@ -270,7 +269,6 @@ internal fun RouteRow(
   val model =
     when {
       route.openCode -> route.model.ifBlank { pool.routing.openCode.model }
-      route.agy -> route.model.ifBlank { pool.routing.agy.model }
       route.local -> null
       else -> route.model.ifBlank { pool.keys.firstOrNull { it.id == route.keyId }?.defaultModel }
     }
@@ -331,7 +329,6 @@ internal fun routeName(route: AiRoute, pool: AiKeysState): String {
   val key = pool.keys.firstOrNull { it.id == route.keyId }
   return when {
     route.openCode -> stringResource(Res.string.opencode_chip)
-    route.agy -> stringResource(Res.string.agy_chip)
     key == null -> stringResource(Res.string.keys_local)
     else -> key.label ?: stringResource(providerName(key.provider))
   }

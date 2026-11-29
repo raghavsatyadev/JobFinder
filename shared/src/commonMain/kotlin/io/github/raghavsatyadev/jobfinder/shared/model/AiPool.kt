@@ -81,7 +81,7 @@ data class AiKey(
 
 /**
  * One choice in a task's list: a model on an added key, [OPEN_CODE] (the OpenCode CLI on this
- * computer), [AGY] (the Antigravity CLI on this computer), or [LOCAL]: the main AI model choice.
+ * computer), or [LOCAL]: the main AI model choice.
  */
 @Serializable
 data class AiRoute(
@@ -96,10 +96,6 @@ data class AiRoute(
   val openCode: Boolean
     get() = keyId == OPEN_CODE_ID
 
-  /** The Gemini models of the Antigravity CLI (`agy`) installed on this computer. */
-  val agy: Boolean
-    get() = keyId == AGY_ID
-
   companion object {
     val LOCAL = AiRoute()
 
@@ -108,12 +104,6 @@ data class AiRoute(
 
     /** Blank model: the one chosen in [OpenCodeChoice]. */
     val OPEN_CODE = AiRoute(OPEN_CODE_ID)
-
-    /** The id [AGY] takes in place of a key's; never a real key's id. */
-    const val AGY_ID = "agy-cli"
-
-    /** Blank model: the one chosen in [AgyChoice]. */
-    val AGY = AiRoute(AGY_ID)
   }
 }
 
@@ -132,81 +122,46 @@ object OpenCodeModels {
   val DEFAULT: String = AUTO
 }
 
-/**
- * The Antigravity CLI (`agy`) as a model source: no key, the user's signed-in `agy` answers with
- * Gemini 4 Hydrogen at the thinking level in [model].
- */
-@Serializable
-data class AgyChoice(val enabled: Boolean = false, val model: String = AgyModels.DEFAULT)
-
-/** The Antigravity CLI models the app offers (November 2026): Gemini 4 Hydrogen by level. */
-object AgyModels {
-  val LEVELS: List<String> =
-    listOf("gemini-4-hydrogen-low", "gemini-4-hydrogen-medium", "gemini-4-hydrogen-high")
-
-  val DEFAULT: String = LEVELS.first()
-
-  /**
-   * The offered model for a saved [model]: an older one (Gemini 3.8 Flash) moves to the same level
-   * of [LEVELS]; blank or unknown gives [DEFAULT].
-   */
-  fun current(model: String): String {
-    val level = model.trim().substringAfterLast('-')
-    return LEVELS.firstOrNull { it == model.trim() }
-      ?: LEVELS.firstOrNull { it.endsWith("-$level") }
-      ?: DEFAULT
-  }
-}
-
 /** Which models do which work, tried in order; a model out of quota hands the work to the next. */
 @Serializable
 data class AiRouting(
   val routes: Map<AiTask, List<AiRoute>> = emptyMap(),
   val openCode: OpenCodeChoice = OpenCodeChoice(),
-  val agy: AgyChoice = AgyChoice(),
 ) {
-  /** [task]'s list; a task never set up uses [defaultFor]. The CLIs only while turned on. */
+  /** [task]'s list; a task never set up uses [defaultFor]. OpenCode only while turned on. */
   fun forTask(task: AiTask, keys: List<AiKey>): List<AiRoute> =
-    (routes[task] ?: defaultFor(task, keys, openCode.enabled, agy.enabled)).filter { r ->
-      r.local ||
-        (r.openCode && openCode.enabled) ||
-        (r.agy && agy.enabled) ||
-        keys.any { it.id == r.keyId }
+    (routes[task] ?: defaultFor(task, keys, openCode.enabled)).filter { r ->
+      r.local || (r.openCode && openCode.enabled) || keys.any { it.id == r.keyId }
     }
 
   /**
-   * [task]'s list, then every other online source that is set up (added keys by free quota, the
-   * CLIs while on): when the chosen ones all fail or rest, the work still gets done. This computer
-   * (the main AI choice) only where the user left it in the list: on a slow computer they take it
-   * out.
+   * [task]'s list, then every other online source that is set up (added keys by free quota,
+   * OpenCode while on): when the chosen ones all fail or rest, the work still gets done. This
+   * computer (the main AI choice) only where the user left it in the list: on a slow computer they
+   * take it out.
    */
   fun withFallbacks(task: AiTask, keys: List<AiKey>): List<AiRoute> {
     val chosen = forTask(task, keys)
     val others =
       keys.sortedBy { FreeAiCatalog.rank(it.provider) }.map { AiRoute(it.id, it.defaultModel) } +
-        listOfNotNull(
-          AiRoute.OPEN_CODE.takeIf { openCode.enabled },
-          AiRoute.AGY.takeIf { agy.enabled },
-        )
+        listOfNotNull(AiRoute.OPEN_CODE.takeIf { openCode.enabled })
     return chosen + others.filter { o -> chosen.none { it.keyId == o.keyId } }
   }
 
   companion object {
     /**
      * Public job text goes to the online keys first (most free quota first), then the OpenCode CLI
-     * when [openCode] is on, then the Antigravity CLI when [agy] is on, then this computer. Work
-     * with the resume stays on this computer.
+     * when [openCode] is on, then this computer. Work with the resume stays on this computer.
      */
     fun defaultFor(
       task: AiTask,
       keys: List<AiKey>,
       openCode: Boolean = false,
-      agy: Boolean = false,
     ): List<AiRoute> =
       if (task.usesResume) listOf(AiRoute.LOCAL)
       else
         keys.sortedBy { FreeAiCatalog.rank(it.provider) }.map { AiRoute(it.id, it.defaultModel) } +
-          listOfNotNull(AiRoute.OPEN_CODE.takeIf { openCode }, AiRoute.AGY.takeIf { agy }) +
+          listOfNotNull(AiRoute.OPEN_CODE.takeIf { openCode }) +
           AiRoute.LOCAL
   }
 }

@@ -17,8 +17,6 @@ data class AiKeysState(
   val now: Long = 0,
   /** Whether the OpenCode CLI is installed on this computer. */
   val openCode: OpenCodeStatus = OpenCodeStatus(),
-  /** Whether the Antigravity CLI (`agy`) is installed on this computer. */
-  val agy: AgyStatus = AgyStatus(),
   /** The models that keep failing now, by route id. */
   val problems: List<AiProblem> = emptyList(),
 )
@@ -32,9 +30,6 @@ data class OpenCodeStatus(
   /** The models paused after failing again and again, and until when (epoch ms). */
   val paused: Map<String, Long> = emptyMap(),
 )
-
-/** The Antigravity CLI (`agy`) on this computer: [version] as it reports it, e.g. "1.4.0". */
-data class AgyStatus(val installed: Boolean = false, val version: String? = null)
 
 /** What adding a key found. */
 sealed interface AddKeyOutcome {

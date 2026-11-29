@@ -120,11 +120,6 @@ sealed interface OnlineKeysUiEvent {
   data class SetOpenCode(val enabled: Boolean) : OnlineKeysUiEvent
 
   data class SetOpenCodeModel(val model: String) : OnlineKeysUiEvent
-
-  /** Turns the Antigravity CLI (`agy`) on or off as a model source. */
-  data class SetAgy(val enabled: Boolean) : OnlineKeysUiEvent
-
-  data class SetAgyModel(val model: String) : OnlineKeysUiEvent
 }
 
 /** Settings → Free online AI: the keys, today's use and which model does which work. */
@@ -187,11 +182,6 @@ class OnlineKeysViewModel(
       is OnlineKeysUiEvent.SetOpenCodeModel -> {
         val routing = _state.value.pool.routing
         saveRouting(routing.copy(openCode = routing.openCode.copy(model = event.model)))
-      }
-      is OnlineKeysUiEvent.SetAgy -> setAgy(event.enabled)
-      is OnlineKeysUiEvent.SetAgyModel -> {
-        val routing = _state.value.pool.routing
-        saveRouting(routing.copy(agy = routing.agy.copy(model = event.model)))
       }
     }
   }
@@ -328,17 +318,6 @@ class OnlineKeysViewModel(
     )
   }
 
-  /** Like [setOpenCode], for the Antigravity CLI. */
-  private fun setAgy(enabled: Boolean) {
-    val routing = _state.value.pool.routing
-    saveRouting(
-      routing.copy(
-        routes = if (enabled) withCli(routing.routes, AiRoute.AGY) else routing.routes,
-        agy = routing.agy.copy(enabled = enabled),
-      )
-    )
-  }
-
   /** [cli] added before this computer to every public-text task that doesn't have it yet. */
   private fun withCli(
     routes: Map<AiTask, List<AiRoute>>,
@@ -371,8 +350,5 @@ class OnlineKeysViewModel(
 /** Every model a task can use, in the suggested order. */
 internal fun candidates(keys: List<AiKey>, routing: AiRouting): List<AiRoute> =
   keys.sortedBy { FreeAiCatalog.rank(it.provider) }.map { AiRoute(it.id, it.defaultModel) } +
-    listOfNotNull(
-      AiRoute.OPEN_CODE.takeIf { routing.openCode.enabled },
-      AiRoute.AGY.takeIf { routing.agy.enabled },
-    ) +
+    listOfNotNull(AiRoute.OPEN_CODE.takeIf { routing.openCode.enabled }) +
     AiRoute.LOCAL

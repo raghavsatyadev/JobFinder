@@ -14,13 +14,12 @@ Tasks: `matching` (AI filter), `parsing` (reading job pages), `insights` (compan
       {"keyId": null, "model": ""}
     ]
   },
-  "openCode": {"enabled": true, "model": "deepseek-v4.1-flash-free"},
-  "agy": {"enabled": false, "model": "gemini-3.8-flash-low"}
+  "openCode": {"enabled": true, "model": "deepseek-v4.1-flash-free"}
 }
 ```
-- `keyId` null: the main AI model. `"opencode-cli"` / `"agy-cli"`: those CLIs, only while `enabled`.
+- `keyId` null: the main AI model. `"opencode-cli"`: the OpenCode CLI, only while `enabled`.
 - A blank `model` uses the key's own model or the CLI's chosen one.
-- A task missing from `routes` uses the default: online keys (most free quota first), then the CLIs that are on, then the main model; resume tasks only the main model.
+- A task missing from `routes` uses the default: online keys (most free quota first), then the OpenCode CLI when on, then the main model; resume tasks only the main model.
 - `effective` in `get_ai_routing` shows what each task really uses now.
 
 ## Tips

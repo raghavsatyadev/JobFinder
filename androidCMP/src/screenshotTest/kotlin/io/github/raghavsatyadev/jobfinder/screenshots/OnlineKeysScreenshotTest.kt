@@ -6,8 +6,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.android.tools.screenshot.PreviewTest
-import io.github.raghavsatyadev.jobfinder.shared.model.AgyChoice
-import io.github.raghavsatyadev.jobfinder.shared.model.AgyModels
 import io.github.raghavsatyadev.jobfinder.shared.model.AiKey
 import io.github.raghavsatyadev.jobfinder.shared.model.AiKeyUsage
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProvider
@@ -15,7 +13,6 @@ import io.github.raghavsatyadev.jobfinder.shared.model.AiRoute
 import io.github.raghavsatyadev.jobfinder.shared.model.AiRouting
 import io.github.raghavsatyadev.jobfinder.shared.model.AiTask
 import io.github.raghavsatyadev.jobfinder.shared.model.OpenCodeChoice
-import io.github.raghavsatyadev.jobfinder.ui.platform.AgyStatus
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeysState
 import io.github.raghavsatyadev.jobfinder.ui.platform.OpenCodeStatus
 import io.github.raghavsatyadev.jobfinder.ui.settings.KeyNotice
@@ -78,24 +75,6 @@ fun OnlineKeysOpenCodeScreenshot() {
           routing = AiRouting(openCode = OpenCodeChoice(enabled = true)),
           now = NOW,
           openCode = OpenCodeStatus(installed = true, version = "opencode v2.0.31"),
-        ),
-    )
-  )
-}
-
-/** No keys, the Antigravity CLI installed and on at the medium level; OpenCode not installed. */
-@PreviewTest
-@StatePreviews
-@Composable
-fun OnlineKeysAgyScreenshot() {
-  Keys(
-    OnlineKeysUiState(
-      loading = false,
-      pool =
-        AiKeysState(
-          routing = AiRouting(agy = AgyChoice(enabled = true, model = AgyModels.LEVELS[1])),
-          now = NOW,
-          agy = AgyStatus(installed = true, version = "1.4.0"),
         ),
     )
   )

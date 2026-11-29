@@ -41,14 +41,13 @@ import org.slf4j.LoggerFactory
  * gets one request at a time and Ollama never swaps models mid-scan. Exactly one retry on timeout,
  * 5xx or connection error. [config] (the main choice) is read on every call, so Settings apply at
  * once. A target of the OpenCode CLI ([AiRoute.OPEN_CODE_ID]) goes to [openCode], which keeps its
- * own quota and fallbacks; one of the Antigravity CLI ([AiRoute.AGY_ID]) goes to [agy].
+ * own quota and fallbacks.
  */
 class LlmClient(
   private val http: HttpClient,
   private val gate: LocalModelGate = LocalModelGate(),
   private val pool: AiKeyPool? = null,
   private val openCode: OpenCodeClient? = null,
-  private val agy: AgyClient? = null,
   /** Paces each task on each online model; `null` sends without pacing (tools). */
   private val lanes: AiLanes? = null,
   /** Hears which models answer and which keep failing. */
@@ -59,7 +58,7 @@ class LlmClient(
     http: HttpClient,
     config: LlmConfig = LlmConfig(),
     gate: LocalModelGate = LocalModelGate(),
-  ) : this(http, gate, null, null, null, null, null, { config })
+  ) : this(http, gate, null, null, null, null, { config })
 
   /** Keys too slow for form help lately, until when; other tasks still use them. */
   private val slowForAnswers = ConcurrentHashMap<String, Long>()
@@ -171,9 +170,7 @@ class LlmClient(
     val pool = pool ?: return false
     val keys =
       targets
-        .filter {
-          it.keyId != null && it.keyId != AiRoute.OPEN_CODE_ID && it.keyId != AiRoute.AGY_ID
-        }
+        .filter { it.keyId != null && it.keyId != AiRoute.OPEN_CODE_ID }
         .filter { health?.paused(it.routeId) != true }
         .mapNotNull { it.keyId }
     val at = pool.nextFree(keys) ?: return false
@@ -251,10 +248,8 @@ class LlmClient(
   ): Sent {
     val keyId = target.keyId
     val openCodeCli = keyId == AiRoute.OPEN_CODE_ID
-    val agyCli = keyId == AiRoute.AGY_ID
-    val cli = openCodeCli || agyCli
+    val cli = openCodeCli
     if (openCodeCli && openCode == null) return Sent.Unavailable
-    if (agyCli && agy == null) return Sent.Unavailable
     // Failed again and again: no work tries it until its pause ends.
     if (health?.paused(target.routeId) == true) return Sent.Unavailable
     // Someone waits on form help: an online model with others behind it gets a short limit, so a
@@ -274,7 +269,6 @@ class LlmClient(
       val answer =
         when {
           openCodeCli -> openCode!!.chat(target.config.model, system, user, schema)
-          agyCli -> agy!!.chat(target.config.model, system, user, schema)
           keyId == null ->
             gate.withTurn(task) {
               chatWith(target.config, system, user, schemaName, schema, maxTokens, last)

@@ -40,8 +40,8 @@ reads cookies of other sites.
 AI help is a feature of the JobFinder app. When you press it, the extension sends the form question
 to the app. The app drafts an answer with the AI service you chose in the app's AI settings: a
 local model on your computer (Ollama), an online provider you added a key for (for example NVIDIA,
-Groq, OpenRouter, Hugging Face or Google Gemini), or a coding agent you set up yourself (OpenCode or
-Antigravity), which may use online models. For an online service, the app sends the question, the
+Groq, OpenRouter, Hugging Face or Google Gemini), or a coding agent you set up yourself (OpenCode),
+which may use online models. For an online service, the app sends the question, the
 job description and your resume to it, under that service's terms. The extension itself never
 contacts an AI service.
 

@@ -220,8 +220,7 @@ class AiKeyPool(
   /**
    * [task]'s models in order, then every other set-up online source as a fallback
    * ([AiRouting.withFallbacks]); [main] is the main AI choice (usually this computer). The OpenCode
-   * CLI comes as [OpenCodeClient.target] and the Antigravity CLI as [AgyClient.target] while they
-   * are turned on.
+   * CLI comes as [OpenCodeClient.target] while it is turned on.
    */
   suspend fun targets(task: AiTask, main: LlmConfig): List<LlmTarget> {
     val now = clock()
@@ -234,13 +233,6 @@ class AiKeyPool(
       if (route.openCode) {
         return@mapNotNull runCatching {
           OpenCodeClient.target(route.model.ifBlank { routing.openCode.model })
-        }
-          .getOrNull()
-      }
-      // No key either: LlmClient hands it to agy, which rests on its own limits.
-      if (route.agy) {
-        return@mapNotNull runCatching {
-          AgyClient.target(route.model.ifBlank { routing.agy.model })
         }
           .getOrNull()
       }

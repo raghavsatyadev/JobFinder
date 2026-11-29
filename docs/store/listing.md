@@ -64,7 +64,7 @@ KNOW MORE ABOUT A JOB
 Company ratings and pay, a ghost-job check (how long the job has been up and other warning signs) and negotiation tips.
 
 FREE AI ONLY
-The AI runs on your computer by default, with Ollama and a small open model that the setup downloads for you. If your computer is slow, add free keys from NVIDIA, Groq, OpenRouter, Hugging Face or Google Gemini, or turn on the free OpenCode or Antigravity tools. None needs a payment card, and work that reads your resume stays on your computer unless you choose otherwise.
+The AI runs on your computer by default, with Ollama and a small open model that the setup downloads for you. If your computer is slow, add free keys from NVIDIA, Groq, OpenRouter, Hugging Face or Google Gemini, or turn on the free OpenCode tool. None needs a payment card, and work that reads your resume stays on your computer unless you choose otherwise.
 
 YOUR PHONE AND YOUR BROWSER
 The free JobFinder Android app shows your jobs on your phone over your home Wi-Fi and notifies you about new ones; nothing goes through the internet. The optional JobFinder Helper extension for Chrome and Edge shows a job's ATS score on the toolbar, keeps your answers to application forms and fills them in again for you to check, and copies your job board sign-ins to the app when you ask.

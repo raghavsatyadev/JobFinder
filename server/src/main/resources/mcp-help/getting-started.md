@@ -9,7 +9,7 @@ JobFinder runs on the user's Windows computer. It opens the user's saved job sea
 - **Processing**: just found; waiting for the description and the AI filter.
 
 ## Setup checklist (check with `app_status`)
-1. **AI model.** The app's setup installs Ollama and a local model, so the AI runs on this computer. Free online keys and the OpenCode or Antigravity CLIs can take work off it (help: `ai-keys`).
+1. **AI model.** The app's setup installs Ollama and a local model, so the AI runs on this computer. Free online keys and the OpenCode CLI can take work off it (help: `ai-keys`).
 2. **Resume.** Upload it (`upload_resume`, or Settings → Resume). ATS scores, tips and resume fixes use it (help: `resume-ats`).
 3. **Job searches.** 10 to 15 search result pages on the boards the user's field uses (help: `job-searches`).
 4. **Sign in to the boards.** The user does this in the app: Setup → Open sign-in. Signed-in searches show every job. An agent can't do this.

@@ -113,8 +113,6 @@ fun OnlineKeysContent(state: OnlineKeysUiState, onEvent: (OnlineKeysUiEvent) -> 
     // No key needed, so it comes first.
     OpenCodeSection(pool.openCode, pool.routing.openCode, onEvent)
     HorizontalDivider()
-    AgySection(pool.agy, pool.routing.agy, onEvent)
-    HorizontalDivider()
     if (pool.keys.isNotEmpty()) {
       Text(stringResource(Res.string.keys_yours), style = MaterialTheme.typography.titleSmall)
       pool.keys
@@ -160,7 +158,7 @@ fun OnlineKeysContent(state: OnlineKeysUiState, onEvent: (OnlineKeysUiEvent) -> 
     HorizontalDivider()
     Text(stringResource(Res.string.keys_guide_title), style = MaterialTheme.typography.titleSmall)
     FreeAiCatalog.TIERS.forEach { TierRow(it) }
-    if (pool.keys.isNotEmpty() || pool.routing.openCode.enabled || pool.routing.agy.enabled) {
+    if (pool.keys.isNotEmpty() || pool.routing.openCode.enabled) {
       HorizontalDivider()
       Routing(pool, onEvent)
     }

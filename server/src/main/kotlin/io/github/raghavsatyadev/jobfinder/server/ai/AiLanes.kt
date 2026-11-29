@@ -60,12 +60,11 @@ class AiLanes(
 
   /**
    * The rest after a request: a key paces itself to its per-minute quota (at least [MIN_GAP_MS]),
-   * then a random extra so the requests don't come like a clock. Antigravity rests longest.
+   * then a random extra so the requests don't come like a clock.
    */
   private fun gapMs(routeId: String, requestsPerMinute: Int?): Long {
     val base =
       when (routeId) {
-        AiRoute.AGY_ID -> AGY_GAP_MS
         AiRoute.OPEN_CODE_ID -> CLI_GAP_MS
         else -> maxOf(MIN_GAP_MS, requestsPerMinute?.let { MINUTE_MS / it } ?: MIN_GAP_MS)
       }
@@ -78,7 +77,6 @@ class AiLanes(
     const val MINUTE_MS = 60_000L
     const val MIN_GAP_MS = 2_000L
     const val CLI_GAP_MS = 3_000L
-    const val AGY_GAP_MS = 30_000L
     const val MIN_WAIT_MS = 200L
   }
 }

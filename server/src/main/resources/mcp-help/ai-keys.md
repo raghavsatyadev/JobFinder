@@ -14,9 +14,8 @@ Advise the user to set the key to expire in 90 days on the site, so a leaked key
 
 The user adds a key in Settings → Free online AI (best: the key doesn't pass through a chat), or you add it with `add_ai_key` when they ask. The app checks the key with the provider and keeps it in the computer's protected store; `list_ai_keys` never shows the key itself.
 
-## No-key sources on this computer
+## No-key source on this computer
 - **OpenCode CLI:** `npm install -g @opencode/cli`; free models (DeepSeek and GLM keep nothing; Beam keeps 30 days). Turn on in Settings → Free online AI.
-- **Antigravity CLI (`agy`):** Gemini Flash on the user's Google sign-in; run `agy` once to sign in. About 15 seconds an answer.
 
 ## Privacy default
 Public job text (filter, page reading, company insights, careers checks) goes online first. Work that sends the resume (ATS, tips, form answers) stays on this computer unless the user routes it online. See `ai-routing`.

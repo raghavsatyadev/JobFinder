@@ -8,7 +8,6 @@ import io.github.raghavsatyadev.jobfinder.desktop.models.ModelCheckStore
 import io.github.raghavsatyadev.jobfinder.desktop.models.PcProfiler
 import io.github.raghavsatyadev.jobfinder.desktop.setup.PowerShell
 import io.github.raghavsatyadev.jobfinder.server.ai.AccuracyCheck
-import io.github.raghavsatyadev.jobfinder.server.ai.AgyClient
 import io.github.raghavsatyadev.jobfinder.server.ai.AiHealth
 import io.github.raghavsatyadev.jobfinder.server.ai.AiKeyPool
 import io.github.raghavsatyadev.jobfinder.server.ai.AiLanes
@@ -72,15 +71,12 @@ internal fun aiServerModule(dataDir: File) = module {
       LocalModelGate(),
       get<AiKeyPool>(),
       get(),
-      get(),
       get<AiLanes>(),
       get<AiHealth>(),
     ) {
       ai.config()
     }
   }
-  // The user's signed-in Antigravity CLI (agy) as a model source: one child per call.
-  single { AgyClient() }
   // The user's OpenCode CLI as a free model source: started at its first call, stopped on exit.
   single {
     OpenCodeServer(dataDir.resolve(OPENCODE_DIR).toPath(), LlmClient.defaultHttpClient())
