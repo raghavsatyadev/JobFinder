@@ -34,7 +34,7 @@
     <string name="keys_route_down">Try %1$s later</string>
     <string name="keys_route_remove">Stop using %1$s for this</string>
     <string name="keys_routing_title">Which model does which work</string>
-    <string name="keys_routing_hint">Tried left to right. A model out of quota hands the work to the next.</string>
+    <string name="keys_routing_hint">Tried left to right. A model out of quota hands the work to the next. This computer answers only the work it is ticked for.</string>
     <string name="keys_local">This computer</string>
     <string name="keys_resume_warning">This sends your resume to the online site.</string>
     <string name="keys_expiry_tip">When you make a key on the site, set it to expire in %1$d days. If it ever leaks, it stops working by itself.</string>

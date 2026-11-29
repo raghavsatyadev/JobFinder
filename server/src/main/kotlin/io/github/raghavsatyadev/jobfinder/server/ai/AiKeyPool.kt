@@ -218,7 +218,7 @@ class AiKeyPool(
     keys.usage(today()).map { AiKeyUsage(it.keyId, it.requests, it.tokens) }
 
   /**
-   * [task]'s models in order, then every other set-up source as a fallback
+   * [task]'s models in order, then every other set-up online source as a fallback
    * ([AiRouting.withFallbacks]); [main] is the main AI choice (usually this computer). The OpenCode
    * CLI comes as [OpenCodeClient.target] and the Antigravity CLI as [AgyClient.target] while they
    * are turned on.

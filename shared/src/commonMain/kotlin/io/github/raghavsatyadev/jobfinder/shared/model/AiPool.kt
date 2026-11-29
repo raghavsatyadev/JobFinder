@@ -175,8 +175,10 @@ data class AiRouting(
     }
 
   /**
-   * [task]'s list, then every other source that is set up (added keys by free quota, the CLIs while
-   * on, this computer): when the chosen ones all fail or rest, the work still gets done.
+   * [task]'s list, then every other online source that is set up (added keys by free quota, the
+   * CLIs while on): when the chosen ones all fail or rest, the work still gets done. This computer
+   * (the main AI choice) only where the user left it in the list: on a slow computer they take it
+   * out.
    */
   fun withFallbacks(task: AiTask, keys: List<AiKey>): List<AiRoute> {
     val chosen = forTask(task, keys)
@@ -185,8 +187,7 @@ data class AiRouting(
         listOfNotNull(
           AiRoute.OPEN_CODE.takeIf { openCode.enabled },
           AiRoute.AGY.takeIf { agy.enabled },
-        ) +
-        AiRoute.LOCAL
+        )
     return chosen + others.filter { o -> chosen.none { it.keyId == o.keyId } }
   }
 
