@@ -127,7 +127,7 @@ export class FieldButtons {
       return;
     }
     const view = field.ownerDocument.defaultView;
-    const rect = field.getBoundingClientRect();
+    const rect = anchorRect(field);
     const below = rect.bottom + 4;
     const height = host.getBoundingClientRect().height || 36;
     const top = below + height > (view?.innerHeight ?? 0) && rect.top > height + 4 ? rect.top - height - 4 : below;
@@ -256,4 +256,23 @@ export class FieldButtons {
     this.place();
     area.focus();
   }
+}
+
+/**
+ * The area the buttons must not cover: a radio's whole group with its labels (so the chip sits under
+ * the last option, not over "Yes"/"No"), otherwise the field itself.
+ */
+function anchorRect(field: Control): DOMRect {
+  if (typeOf(field) !== 'radio' || !(field as HTMLInputElement).name) return field.getBoundingClientRect();
+  const input = field as HTMLInputElement;
+  const scope = input.form ?? input.closest('dialog[open]') ?? input.ownerDocument;
+  const radios = [...scope.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${CSS.escape(input.name)}"]`)];
+  const parts = radios.flatMap((r) => [r, ...(r.labels ? [...r.labels] : [])]);
+  const rects = parts.map((p) => p.getBoundingClientRect()).filter((r) => r.width > 0 || r.height > 0);
+  if (!rects.length) return field.getBoundingClientRect();
+  const left = Math.min(...rects.map((r) => r.left));
+  const top = Math.min(...rects.map((r) => r.top));
+  const right = Math.max(...rects.map((r) => r.right));
+  const bottom = Math.max(...rects.map((r) => r.bottom));
+  return new DOMRect(left, top, right - left, bottom - top);
 }
