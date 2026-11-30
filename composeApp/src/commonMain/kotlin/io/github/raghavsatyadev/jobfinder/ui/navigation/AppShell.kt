@@ -16,11 +16,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
@@ -50,10 +46,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -70,7 +64,6 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventTransitionState
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome
@@ -396,8 +389,8 @@ private fun Destinations(
         navigationEventState = navigationEventState,
         transitionSpec = { sceneTransition(instant, initialState, targetState) },
         popTransitionSpec = { sceneTransition(instant, initialState, targetState) },
-        predictivePopTransitionSpec = { swipeEdge ->
-          predictivePopTransition(instant = instant, animate = animate, swipeEdge = swipeEdge)
+        predictivePopTransitionSpec = {
+          predictivePopTransition(instant = instant, animate = animate)
         },
       )
     }
@@ -427,45 +420,16 @@ private fun sceneTransition(
   }
 
 /**
- * Edge-aware linear predictive back: NavDisplay seeks this with the swipe progress (`0f..1f`), so
- * every part uses [LinearEasing] of equal length and the outgoing screen stays solid until the
- * final third. Handles left edge, right edge, and centered `EDGE_NONE` (3-button back).
+ * Predictive back: exact linear reverse of the fade transition, scrubbed (`0f..1f`) by NavDisplay
+ * with the swipe progress.
  */
 private fun predictivePopTransition(
   instant: Boolean,
   animate: Boolean,
-  swipeEdge: Int,
 ): ContentTransform {
   if (instant || !animate) return EnterTransition.None togetherWith ExitTransition.None
-  val slideDir =
-    when (swipeEdge) {
-      NavigationEvent.EDGE_LEFT -> 1
-      NavigationEvent.EDGE_RIGHT -> -1
-      else -> 0
-    }
-  val pivotX =
-    when (swipeEdge) {
-      NavigationEvent.EDGE_LEFT -> 0.75f
-      NavigationEvent.EDGE_RIGHT -> 0.25f
-      else -> 0.5f
-    }
   val linearFloat = tween<Float>(PREDICTIVE_BACK_MS, easing = LinearEasing)
-  val linearOffset = tween<IntOffset>(PREDICTIVE_BACK_MS, easing = LinearEasing)
-  val enter =
-    scaleIn(linearFloat, initialScale = 0.94f) +
-      slideInHorizontally(linearOffset) { -slideDir * (it / 12) } +
-      fadeIn(linearFloat, initialAlpha = 0.85f)
-  val exit =
-    scaleOut(linearFloat, targetScale = 0.88f, transformOrigin = TransformOrigin(pivotX, 0.5f)) +
-      slideOutHorizontally(linearOffset) { slideDir * (it / 8) } +
-      fadeOut(
-        tween(
-          durationMillis = PREDICTIVE_BACK_MS / 3,
-          delayMillis = PREDICTIVE_BACK_MS * 2 / 3,
-          easing = LinearEasing,
-        )
-      )
-  return enter togetherWith exit
+  return fadeIn(linearFloat) togetherWith fadeOut(linearFloat)
 }
 
 private const val PREDICTIVE_BACK_MS = 300
