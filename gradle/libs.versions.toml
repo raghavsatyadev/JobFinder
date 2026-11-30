@@ -21,8 +21,8 @@ compileSdkMinor = "2"
 buildTools = "36.1.0"
 
 # App version
-versionCode = "62"
-versionName = "0.0.62"
+versionCode = "63"
+versionName = "0.0.63"
 
 # Plugin versions
 agp = "9.6.0-alpha07"
