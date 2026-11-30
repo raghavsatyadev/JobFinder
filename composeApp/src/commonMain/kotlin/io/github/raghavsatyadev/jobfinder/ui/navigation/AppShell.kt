@@ -12,7 +12,6 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -389,9 +388,7 @@ private fun Destinations(
         navigationEventState = navigationEventState,
         transitionSpec = { sceneTransition(instant, initialState, targetState) },
         popTransitionSpec = { sceneTransition(instant, initialState, targetState) },
-        predictivePopTransitionSpec = {
-          predictivePopTransition(instant = instant, animate = animate)
-        },
+        predictivePopTransitionSpec = { sceneTransition(instant, initialState, targetState) },
       )
     }
   }
@@ -418,18 +415,3 @@ private fun sceneTransition(
       fadeIn(tween(500), initialAlpha = 0.99f) togetherWith fadeOut(tween(120, delayMillis = 380))
     else -> fadeIn(tween(150)) togetherWith fadeOut(tween(90))
   }
-
-/**
- * Predictive back: exact linear reverse of the fade transition, scrubbed (`0f..1f`) by NavDisplay
- * with the swipe progress.
- */
-private fun predictivePopTransition(
-  instant: Boolean,
-  animate: Boolean,
-): ContentTransform {
-  if (instant || !animate) return EnterTransition.None togetherWith ExitTransition.None
-  val linearFloat = tween<Float>(PREDICTIVE_BACK_MS, easing = LinearEasing)
-  return fadeIn(linearFloat) togetherWith fadeOut(linearFloat)
-}
-
-private const val PREDICTIVE_BACK_MS = 300
