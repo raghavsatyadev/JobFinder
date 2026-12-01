@@ -57,11 +57,11 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build the .apk
-        run: ./gradlew :androidCMP:assembleRelease --console=plain
+        run: ./gradlew :androidCMP:assembleProdRelease --console=plain
 
       - name: Upload the .apk
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: jobfinder-apk
-          path: androidCMP/build/outputs/apk/release/*.apk
+          path: androidCMP/build/outputs/apk/Prod/release/*.apk
           if-no-files-found: error
