@@ -6,8 +6,6 @@ name: Windows .msix, .msi and .exe
 on:
   workflow_dispatch:
   workflow_call:
-  push:
-    branches: [ci/exe-msix]
 
 jobs:
   msix:
