@@ -43,6 +43,7 @@ jobs:
           cp "$zip" "out/JobFinder-Helper-Edge-v$ext.zip"
           cp "$(ls artifacts/jobfinder-msix/*.msix | head -1)" "out/JobFinder-v$app.msix"
           cp "$(ls artifacts/jobfinder-msi/*.msi | head -1)" "out/JobFinder-v$app.msi"
+          cp "$(ls artifacts/jobfinder-exe/*.exe | head -1)" "out/JobFinder-v$app.exe"
           cp "$(ls artifacts/jobfinder-deb/*.deb | head -1)" "out/JobFinder-v$app-amd64.deb"
           cp "$(ls artifacts/jobfinder-apk/*.apk | head -1)" "out/JobFinder-v$app.apk"
           (cd out && sha256sum * > SHA256SUMS.txt)

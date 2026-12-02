@@ -109,7 +109,7 @@ compose.desktop {
       optimize.set(false)
     }
     nativeDistributions {
-      targetFormats(TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Dmg)
+      targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg)
       // `common/browser-extension`: the built extension, for "Load unpacked" (BundledExtension).
       appResourcesRootDir.set(layout.buildDirectory.dir("appResources"))
       packageName = desktopAppName
