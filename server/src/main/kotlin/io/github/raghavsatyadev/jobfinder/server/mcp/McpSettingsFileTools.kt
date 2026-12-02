@@ -6,10 +6,12 @@ import io.github.raghavsatyadev.jobfinder.shared.model.BackupApiKey
 import io.github.raghavsatyadev.jobfinder.shared.model.SettingsBackup
 import io.github.raghavsatyadev.jobfinder.shared.model.SettingsPart
 import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -74,7 +76,7 @@ internal object McpSettingsFileTools {
     add(
       McpTool(
         "import_settings_json",
-        "Loads a plain settings JSON file (as export_settings_json writes it, or edited by hand). Only the parts present in the file change, the port and network too when the file has \"server\"; a part left out or null stays as it is. Its apiKeys are added to this computer's key store (keys already here are skipped). Ask the user first.",
+        "Loads a plain settings JSON file (as export_settings_json writes it, or edited by hand). Only the parts present in the file change, the port and network too when the file has \"server\"; a part left out or null stays as it is. A part with a bad value is listed in errors and skipped; the rest still apply. Unknown keys are listed in ignored. Its apiKeys are added to this computer's key store (keys already here are skipped). Ask the user first.",
         McpSchema.obj(
           "path" to McpSchema.string("Absolute path of the JSON file."),
           required = listOf("path"),
@@ -84,34 +86,101 @@ internal object McpSettingsFileTools {
         val file = File(it.str("path"))
         if (!file.isFile) throw McpToolError("No file at ${file.path}.")
         val bytes = withContext(Dispatchers.IO) { file.readBytes() }
-        val (backup, keys) =
-          withContext(Dispatchers.Default) {
-            try {
-              val tree = json.parseToJsonElement(bytes.decodeToString()).jsonObject
-              val keys =
-                tree["apiKeys"]?.let { k ->
-                  json.decodeFromJsonElement(ListSerializer(BackupApiKey.serializer()), k)
-                } ?: emptyList()
-              BackupFiles.decodeSettings(bytes) to keys
-            } catch (e: BackupFormatException) {
-              throw McpToolError(e.message ?: "Not a JobFinder settings file.")
-            } catch (e: McpToolError) {
-              throw e
-            } catch (e: Exception) {
-              throw McpToolError("Not a valid settings file: ${e.message}")
+        val read = withContext(Dispatchers.Default) { readFile(bytes) }
+        val errors = read.errors.toMutableList()
+        val applied = mutableListOf<String>()
+        var searchesAdded = 0
+        if (read.backup.parts.isEmpty() && read.keys.isEmpty() && errors.isEmpty()) {
+          throw McpToolError("The file has no settings.")
+        }
+        // Each part on its own, so one bad value doesn't block (or half-apply) the rest.
+        for (part in read.backup.parts) {
+          runCatching { backups(d).importSettings(read.backup, setOf(part)) }
+            .onSuccess { s ->
+              applied += part.name.lowercase()
+              searchesAdded += s.searchesAdded
             }
-          }
-        val parts = backup.parts
-        if (parts.isEmpty() && keys.isEmpty()) throw McpToolError("The file has no settings.")
-        val summary = if (parts.isEmpty()) null else backups(d).importSettings(backup, parts)
-        val restored = if (keys.isEmpty()) 0 else d.keys.restoreKeys(keys)
+            .onFailure { e ->
+              if (e is CancellationException) throw e
+              errors += "${part.name.lowercase()}: ${e.message}"
+            }
+        }
+        val restored = if (read.keys.isEmpty()) 0 else d.keys.restoreKeys(read.keys)
         buildJsonObject {
-          put("parts", mcpJson(parts.map { p -> p.name.lowercase() }))
-          summary?.let { s -> put("imported", mcpJson(s)) }
+          put("ok", errors.isEmpty())
+          put("applied", mcpJson(applied))
+          put("ignored", mcpJson(read.ignored))
+          put("errors", mcpJson(errors))
+          put("searchesAdded", searchesAdded)
           put("apiKeysRestored", restored)
         }
       }
     )
+  }
+
+  private class ReadFile(
+    val backup: SettingsBackup,
+    val keys: List<BackupApiKey>,
+    val ignored: List<String>,
+    val errors: List<String>,
+  )
+
+  private val HEADER_KEYS =
+    setOf("\$schema", "formatVersion", "kind", "appVersion", "exportedAt", "note", "apiKeys")
+
+  /** Decodes [bytes], dropping each part whose value doesn't fit and reporting it in errors. */
+  private fun readFile(bytes: ByteArray): ReadFile {
+    val tree =
+      try {
+        json.parseToJsonElement(bytes.decodeToString()).jsonObject
+      } catch (e: Exception) {
+        throw McpToolError("Not a valid settings file: ${e.message}")
+      }
+    fun decode(map: Map<String, JsonElement>) =
+      BackupFiles.decodeSettings(
+        json.encodeToString(JsonObject.serializer(), JsonObject(map)).encodeToByteArray()
+      )
+    val header = tree.filterKeys { it in HEADER_KEYS && it != "apiKeys" }
+    try {
+      decode(header)
+    } catch (e: BackupFormatException) {
+      throw McpToolError(e.message ?: "Not a JobFinder settings file.")
+    } catch (e: Exception) {
+      throw McpToolError("Not a valid settings file: ${e.message}")
+    }
+    val known =
+      SettingsBackup.serializer().descriptor.let { s ->
+        (0 until s.elementsCount).map(s::getElementName).toSet()
+      }
+    val errors = mutableListOf<String>()
+    val kept =
+      tree
+        .filterKeys { it in known && it !in HEADER_KEYS }
+        .filter { (key, value) ->
+          val trial = header + (key to value)
+          runCatching { decode(trial) }
+            .onFailure { e ->
+              // The backup reader hides the reason; the plain decoder names the bad field.
+              val why =
+                runCatching {
+                  json.decodeFromJsonElement(SettingsBackup.serializer(), JsonObject(trial))
+                }
+                  .exceptionOrNull()
+                  ?.message ?: e.message
+              errors += "$key: ${why?.lineSequence()?.firstOrNull()}"
+            }
+            .isSuccess
+        }
+    val keys =
+      tree["apiKeys"]?.let { k ->
+        runCatching {
+          json.decodeFromJsonElement(ListSerializer(BackupApiKey.serializer()), k)
+        }
+          .onFailure { errors += "apiKeys: ${it.message?.lineSequence()?.firstOrNull()}" }
+          .getOrNull()
+      } ?: emptyList()
+    val ignored = (tree.keys - known - HEADER_KEYS).toList()
+    return ReadFile(decode(header + kept), keys, ignored, errors)
   }
 
   private fun backups(d: McpDependencies) =

@@ -11,7 +11,7 @@ Connect the agent as in [AI agents (MCP)](guides/ai-agents.md), then use:
 | Tool | What it does |
 | --- | --- |
 | `export_settings_json` | Writes every setting to a new `.json` file (`path`). `include_api_keys` (default true) also writes the online API keys. |
-| `import_settings_json` | Loads such a file (`path`). Only the parts in the file change; a part left out or `null` stays as it is. API keys in it are added to the computer's key store. |
+| `import_settings_json` | Loads such a file (`path`). Only the parts in the file change; a part left out or `null` stays as it is. API keys in it are added to the computer's key store. A part with a bad value is skipped and listed in `errors`; the rest still apply. It returns `{"ok", "applied", "ignored", "errors", "searchesAdded", "apiKeysRestored"}`. |
 | `get_all_settings` | Reads every setting in one answer, without keys. |
 
 Only the file's path passes through MCP, never its contents. The file is **not encrypted**: with API
