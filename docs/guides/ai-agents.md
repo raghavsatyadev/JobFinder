@@ -47,3 +47,6 @@ for your target roles, places, salary and skills, and confirms before it deletes
 or replaces your filter. Signing in to the job sites is the one step only you can do.
 
 The tools change your real app. **New token** stops every agent set up with the old one.
+
+To save every setting to one JSON file an agent can edit and load back, see
+[Settings for AI agents](../agent-settings.md).

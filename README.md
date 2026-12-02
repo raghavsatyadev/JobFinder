@@ -107,7 +107,7 @@ No account, no cloud server, no subscription — everything stays on your own de
 | --- | --- |
 | First-time setup | [Get started](docs/guides/getting-started.md) · [Saved job searches](docs/guides/job-searches.md) |
 | AI &amp; resume | [AI filter](docs/guides/ai-filter.md) · [Resume &amp; ATS](docs/guides/resume-and-ats.md) · [Free AI setup](docs/guides/free-ai.md) |
-| Devices &amp; tools | [Android phone app](docs/guides/phone.md) · [Browser extension](docs/guides/browser-extension.md) · [AI agents (MCP)](docs/guides/ai-agents.md) |
+| Devices &amp; tools | [Android phone app](docs/guides/phone.md) · [Browser extension](docs/guides/browser-extension.md) · [AI agents (MCP)](docs/guides/ai-agents.md) · [Settings JSON for agents](docs/agent-settings.md) |
 | Safety &amp; project | [Locked daily backups](docs/guides/backups.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md) · [Credits](CREDITS.md) |
 
 ---

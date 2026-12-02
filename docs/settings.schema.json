@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/raghavsatyadev/JobFinder/master/docs/settings.schema.json",
+  "title": "JobFinder settings",
+  "description": "Every JobFinder setting as written by the MCP tool export_settings_json and read by import_settings_json. A part left out or null is not changed on import. Field details: shared/src/commonMain/kotlin/io/github/raghavsatyadev/jobfinder/shared/model/Backup.kt.",
+  "type": "object",
+  "required": [
+    "kind",
+    "formatVersion"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "settings"
+    },
+    "appVersion": {
+      "type": "string"
+    },
+    "exportedAt": {
+      "type": "integer",
+      "description": "Epoch milliseconds."
+    },
+    "note": {
+      "type": "string"
+    },
+    "searches": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "Saved job searches.",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "url",
+          "site"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string",
+            "description": "Job board name, as list_job_boards shows it."
+          }
+        }
+      }
+    },
+    "matching": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The AI filter (AdvancedMatchingConfig)."
+    },
+    "scanner": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Scanner settings (ScannerSettings): schedule, sound, in-app browser, concurrency, excluded-job retention, AI pause, translation."
+    },
+    "resume": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Resume text as read.",
+      "properties": {
+        "fileName": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "pages": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "words": {
+          "type": "integer"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "uploadedAt": {
+          "type": "integer"
+        }
+      }
+    },
+    "resumeProfile": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "linkedIn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "linkedInImportedAt": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "pdfPrefs": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "server": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The phone API's port and network (ServerSettings)."
+    },
+    "ai": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "AI provider and model (AiSettings)."
+    },
+    "aiRouting": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Which AI does which work, in order (AiRouting)."
+    },
+    "prompts": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Edited AI instructions by prompt id; a prompt not listed uses the app's text.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "detailLayout": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Job page section order and hidden sections (DetailLayout)."
+    },
+    "apiKeys": {
+      "type": "array",
+      "description": "Online API keys with secrets in plain text.",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "secret"
+        ],
+        "properties": {
+          "key": {
+            "type": "object",
+            "description": "AiKey: id, provider, label and limits."
+          },
+          "secret": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

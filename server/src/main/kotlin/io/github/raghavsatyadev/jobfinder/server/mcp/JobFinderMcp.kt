@@ -82,6 +82,7 @@ object JobFinderMcp {
           McpAiTools.tools(deps) +
           McpResumeTools.tools(deps) +
           McpBackupTools.tools(deps) +
+          McpSettingsFileTools.tools(deps) +
           deps.desktopTools,
       resources =
         McpHelp.topics.map { topic ->
