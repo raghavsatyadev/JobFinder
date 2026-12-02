@@ -4,6 +4,13 @@ Every JobFinder setting can be saved to one plain JSON file, edited, and loaded 
 [settings.schema.json](settings.schema.json). JobFinder has no account, so this file is the whole
 configuration of the computer app (the phone app takes its settings from the paired computer).
 
+The schema describes every setting: what it does, its allowed values and its default.
+[settings.defaults.json](settings.defaults.json) has the settings at their fresh-install values, a
+starting point to fill in. The resume and API keys are left out; `searches` is empty, which adds
+none. Importing a file overwrites every setting it lists, so use the defaults file whole only on a
+fresh install; on an install already in use, start from a file `export_settings_json` writes or send
+only the settings to change. On a fresh install, start the app once so its MCP server runs.
+
 ## Over MCP
 
 Connect the agent as in [AI agents (MCP)](guides/ai-agents.md), then use:

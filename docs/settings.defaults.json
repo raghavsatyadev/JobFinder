@@ -1,0 +1,49 @@
+{
+  "$schema": "https://raw.githubusercontent.com/raghavsatyadev/JobFinder/master/docs/settings.schema.json",
+  "formatVersion": 1,
+  "kind": "settings",
+  "searches": [],
+  "matching": {
+    "prompt": "",
+    "blacklistedCompanies": []
+  },
+  "scanner": {
+    "cronRule": "0 */12 * * *",
+    "preventSleep": true,
+    "useSound": true,
+    "inAppBrowserEnabled": true,
+    "scraperConcurrency": 2,
+    "excludedKeepDays": 30,
+    "aiPaused": false,
+    "translateTo": "en"
+  },
+  "server": {
+    "port": 47821,
+    "networkInterface": null
+  },
+  "ai": {
+    "provider": "ollama",
+    "model": "jobfinder-qwen:latest",
+    "baseUrl": null
+  },
+  "aiRouting": {
+    "routes": {},
+    "openCode": {
+      "enabled": false,
+      "model": ""
+    }
+  },
+  "prompts": {},
+  "detailLayout": {
+    "order": [
+      "labels",
+      "ats",
+      "description",
+      "company",
+      "ghost",
+      "tips",
+      "notes"
+    ],
+    "hidden": []
+  }
+}

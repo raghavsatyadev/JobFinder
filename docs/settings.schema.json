@@ -10,30 +10,35 @@
   ],
   "properties": {
     "$schema": {
+      "description": "Optional link to this schema; the app ignores it.",
       "type": "string"
     },
     "formatVersion": {
+      "description": "File format version; 1.",
       "const": 1
     },
     "kind": {
+      "description": "Must be \"settings\".",
       "const": "settings"
     },
     "appVersion": {
+      "description": "App version that wrote the file; informational.",
       "type": "string"
     },
     "exportedAt": {
-      "type": "integer",
-      "description": "Epoch milliseconds."
+      "description": "When the file was written, epoch ms; informational.",
+      "type": "integer"
     },
     "note": {
+      "description": "Free text; ignored on import.",
       "type": "string"
     },
     "searches": {
+      "description": "Saved job searches; ones not already saved are added. null or left out = unchanged.",
       "type": [
         "array",
         "null"
       ],
-      "description": "Saved job searches.",
       "items": {
         "type": "object",
         "required": [
@@ -43,9 +48,11 @@
         ],
         "properties": {
           "title": {
+            "description": "Name shown for the search.",
             "type": "string"
           },
           "url": {
+            "description": "The job board's search results URL with the user's filters.",
             "type": "string"
           },
           "site": {
@@ -56,119 +63,384 @@
       }
     },
     "matching": {
+      "description": "The AI filter that decides which new jobs to keep. null or left out = unchanged.",
       "type": [
         "object",
         "null"
       ],
-      "description": "The AI filter (AdvancedMatchingConfig)."
+      "properties": {
+        "prompt": {
+          "description": "What the user wants, in their own words, sent to the AI with each new job, e.g. \"Senior Android roles, remote or Bengaluru, no agencies\". Up to 5000 characters. Default \"\".",
+          "type": "string",
+          "maxLength": 5000
+        },
+        "blacklistedCompanies": {
+          "description": "Company names always filtered out, matched case-insensitively before the AI runs. Default [].",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     },
     "scanner": {
+      "description": "When and how job boards are scanned. null or left out = unchanged.",
       "type": [
         "object",
         "null"
       ],
-      "description": "Scanner settings (ScannerSettings): schedule, sound, in-app browser, concurrency, excluded-job retention, AI pause, translation."
+      "properties": {
+        "cronRule": {
+          "description": "Cron rule for scheduled scans (minute hour day month weekday); null = never scan on a schedule. More often than every 12 hours risks job sites blocking the address. Default \"0 */12 * * *\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preventSleep": {
+          "description": "Keep the computer awake while a scan runs. Default true.",
+          "type": "boolean"
+        },
+        "useSound": {
+          "description": "Play a sound when a scan finds new jobs. Default true.",
+          "type": "boolean"
+        },
+        "inAppBrowserEnabled": {
+          "description": "Open job pages in the app's own browser rather than the system browser. Default true.",
+          "type": "boolean"
+        },
+        "scraperConcurrency": {
+          "description": "Hidden browsers used at once for scans, 1 or 2. Default 2.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "excludedKeepDays": {
+          "description": "Days a job the AI filtered out is kept before it is deleted (1-365); null keeps them forever. Default 30.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 365
+        },
+        "aiPaused": {
+          "description": "Stop the AI work the app does on its own (ATS scores, company ratings, careers checks of unopened jobs). Jobs the user opens still get them. Default false.",
+          "type": "boolean"
+        },
+        "translateTo": {
+          "description": "Language code jobs posted in other languages are translated into, e.g. \"en\"; null turns translation off. Default \"en\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     },
     "resume": {
+      "description": "The resume text as the app read it. null or left out = unchanged.",
       "type": [
         "object",
         "null"
       ],
-      "description": "Resume text as read.",
       "properties": {
         "fileName": {
+          "description": "Original file name, e.g. resume.pdf.",
           "type": "string"
         },
         "text": {
+          "description": "Full resume text.",
           "type": "string"
         },
         "pages": {
+          "description": "Page count; null = unknown.",
           "type": [
             "integer",
             "null"
           ]
         },
         "words": {
+          "description": "Word count.",
           "type": "integer"
         },
         "flags": {
+          "description": "Problems the app found when reading it; informational.",
           "type": "array",
           "items": {
             "type": "string"
           }
         },
         "uploadedAt": {
+          "description": "Epoch ms the resume was added.",
           "type": "integer"
         }
       }
     },
     "resumeProfile": {
+      "description": "What tailored resume PDFs are made from besides the resume; travels with resume. null or left out = unchanged.",
       "type": [
         "object",
         "null"
       ],
       "properties": {
         "linkedIn": {
+          "description": "LinkedIn profile data as the app read it (JSON text); null = none.",
           "type": [
             "string",
             "null"
           ]
         },
         "linkedInImportedAt": {
+          "description": "Set by the app: when the LinkedIn data was imported, epoch ms.",
           "type": [
             "integer",
             "null"
           ]
         },
         "pdfPrefs": {
+          "description": "How resume PDFs look.",
           "type": [
             "object",
+            "null"
+          ],
+          "properties": {
+            "pageSize": {
+              "description": "Paper size. Default \"a4\".",
+              "enum": [
+                "a4",
+                "letter"
+              ]
+            },
+            "maxPages": {
+              "description": "1 or 2; bullets least related to the job are left out until it fits. Default 2.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "order": {
+              "description": "Sections in order; one left out goes at the end.",
+              "type": "array",
+              "items": {
+                "enum": [
+                  "summary",
+                  "experience",
+                  "skills",
+                  "projects",
+                  "education",
+                  "certifications",
+                  "languages",
+                  "honors",
+                  "courses",
+                  "other"
+                ]
+              }
+            },
+            "hidden": {
+              "description": "Sections left out of the PDF. Default [].",
+              "type": "array",
+              "items": {
+                "enum": [
+                  "summary",
+                  "experience",
+                  "skills",
+                  "projects",
+                  "education",
+                  "certifications",
+                  "languages",
+                  "honors",
+                  "courses",
+                  "other"
+                ]
+              }
+            },
+            "useLinkedIn": {
+              "description": "Let a job's PDF bring in LinkedIn skills, bullets and projects that match the job. Default true.",
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "server": {
+      "description": "Port and network the phone app connects to. Changing it means pairing the phone again. null or left out = unchanged.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "port": {
+          "description": "TCP port the phone API listens on. Default 47821.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "networkInterface": {
+          "description": "Network interface name to listen on; null = the one with the default route. Default null.",
+          "type": [
+            "string",
             "null"
           ]
         }
       }
     },
-    "server": {
-      "type": [
-        "object",
-        "null"
-      ],
-      "description": "The phone API's port and network (ServerSettings)."
-    },
     "ai": {
+      "description": "The main AI: who answers the app's AI questions. API keys are never here; see apiKeys. null or left out = unchanged.",
       "type": [
         "object",
         "null"
       ],
-      "description": "AI provider and model (AiSettings)."
+      "properties": {
+        "provider": {
+          "description": "ollama runs on this computer (no key); the others are online and need an API key in apiKeys; custom is any OpenAI-compatible server. Default \"ollama\".",
+          "enum": [
+            "ollama",
+            "openai",
+            "anthropic",
+            "gemini",
+            "openrouter",
+            "nvidia",
+            "groq",
+            "huggingface",
+            "custom"
+          ]
+        },
+        "model": {
+          "description": "Model name at that provider, e.g. \"jobfinder-qwen:latest\" for ollama or \"gpt-5-mini\" for openai. Default \"jobfinder-qwen:latest\".",
+          "type": "string"
+        },
+        "baseUrl": {
+          "description": "API address; null = the provider's usual address (needed for custom). Default null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     },
     "aiRouting": {
+      "description": "Which AI does which kind of work, tried in order: one out of quota hands the work to the next. null or left out = unchanged.",
       "type": [
         "object",
         "null"
       ],
-      "description": "Which AI does which work, in order (AiRouting)."
+      "properties": {
+        "routes": {
+          "description": "Ordered AIs per task. Tasks: matching (AI filter), parsing (reading unknown job pages), insights (company ratings and salary), ghost (is the job on the company's own site), ats (resume score), tips (negotiation tips), answers (application form answers), translate. ats, tips and answers send the resume. A task left out uses the app's default order. Default {}.",
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "matching",
+              "parsing",
+              "insights",
+              "ghost",
+              "ats",
+              "tips",
+              "answers",
+              "translate"
+            ]
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "description": "One AI to try.",
+              "type": "object",
+              "properties": {
+                "keyId": {
+                  "description": "id of a key in apiKeys; null = the main AI (see ai); \"opencode-cli\" = the free models of the installed OpenCode CLI.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "model": {
+                  "description": "Model to use with that key; \"\" = the key's own model.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "openCode": {
+          "description": "The installed OpenCode CLI's free models as an AI source.",
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Turn OpenCode on as an AI source. Default false.",
+              "type": "boolean"
+            },
+            "model": {
+              "description": "OpenCode model tried first; \"\" = every free model OpenCode lists, in its order. Default \"\".",
+              "type": "string"
+            }
+          }
+        }
+      }
     },
     "prompts": {
+      "description": "Edited AI instructions by prompt id: matching (which jobs to filter out), parse_list (reading a search page), parse_description (reading a job page), ats_review (scoring the resume), ghost_match (same job on the careers site?), negotiation_tips, resume_improve. A prompt not listed uses the app's own text. Some prompts must keep certain words; the app rejects edits that drop them. null or left out = unchanged.",
       "type": [
         "object",
         "null"
       ],
-      "description": "Edited AI instructions by prompt id; a prompt not listed uses the app's text.",
+      "propertyNames": {
+        "enum": [
+          "matching",
+          "parse_list",
+          "parse_description",
+          "ats_review",
+          "ghost_match",
+          "negotiation_tips",
+          "resume_improve"
+        ]
+      },
       "additionalProperties": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     },
     "detailLayout": {
+      "description": "Order and visibility of the sections on a job's page, on the computer and the phone. null or left out = unchanged.",
       "type": [
         "object",
         "null"
       ],
-      "description": "Job page section order and hidden sections (DetailLayout)."
+      "properties": {
+        "order": {
+          "description": "Sections top to bottom; one left out goes at the end: labels, ats (resume score), description, company (ratings and salary), ghost (careers-site check), tips (negotiation tips), notes. Default is that order.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "labels",
+              "ats",
+              "description",
+              "company",
+              "ghost",
+              "tips",
+              "notes"
+            ]
+          }
+        },
+        "hidden": {
+          "description": "Sections not shown. Default [].",
+          "type": "array",
+          "items": {
+            "enum": [
+              "labels",
+              "ats",
+              "description",
+              "company",
+              "ghost",
+              "tips",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      }
     },
     "apiKeys": {
+      "description": "Online AI API keys, secrets in plain text. Added to this computer's key store; keys already there are skipped. Keep the file private.",
       "type": "array",
-      "description": "Online API keys with secrets in plain text.",
       "items": {
         "type": "object",
         "required": [
@@ -177,11 +449,90 @@
         ],
         "properties": {
           "key": {
+            "description": "The key's details.",
             "type": "object",
-            "description": "AiKey: id, provider, label and limits."
+            "required": [
+              "id",
+              "provider"
+            ],
+            "properties": {
+              "id": {
+                "description": "Any unique id, e.g. a UUID; aiRouting refers to it.",
+                "type": "string"
+              },
+              "provider": {
+                "description": "Who issued the key.",
+                "enum": [
+                  "ollama",
+                  "openai",
+                  "anthropic",
+                  "gemini",
+                  "openrouter",
+                  "nvidia",
+                  "groq",
+                  "huggingface",
+                  "custom"
+                ]
+              },
+              "label": {
+                "description": "Name shown instead of the provider's, e.g. \"Groq (work)\"; null = the provider's name.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "baseUrl": {
+                "description": "null = the provider's usual address.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "requestsPerMinute": {
+                "description": "The key's per-minute limit, so the app paces itself; null = none kept.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "requestsPerDay": {
+                "description": "Per-day request limit; null = none kept.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "tokensPerDay": {
+                "description": "Per-day token limit; null = none kept.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "createdAt": {
+                "description": "Epoch ms the key was added. Default 0.",
+                "type": "integer"
+              },
+              "expiresAt": {
+                "description": "Epoch ms the key stops working; null = unknown or never.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "model": {
+                "description": "Model this key's work uses; null = the free tier's or the provider's model.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
           },
           "secret": {
-            "type": "string"
+            "description": "The API key itself.",
+            "type": "string",
+            "minLength": 1
           }
         }
       }
