@@ -72,8 +72,10 @@ val navigationModule = module {
       JobsListPane(
         selectedJobId = selected,
         onOpenJob = { job ->
+          val current = backStack.lastOrNull() as? JobDetailRoute
+          if (current?.jobId == job.id) return@JobsListPane
           // One detail at a time: replace the open job instead of stacking details.
-          if (backStack.lastOrNull() is JobDetailRoute) backStack.pop()
+          if (current != null) backStack.pop()
           backStack.add(JobDetailRoute(job.id, preview = job))
         },
       )

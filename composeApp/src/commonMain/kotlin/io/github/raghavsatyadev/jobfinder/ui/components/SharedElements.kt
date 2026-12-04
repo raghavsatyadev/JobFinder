@@ -19,11 +19,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -122,7 +124,11 @@ fun Modifier.sharedContainer(
         enter = enter,
         exit = exit,
         boundsTransform = BoundsTransform { _, _ -> spec },
-        resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+        resizeMode =
+          SharedTransitionScope.ResizeMode.scaleToBounds(
+            ContentScale.FillWidth,
+            Alignment.TopCenter,
+          ),
         clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(animatedCorner)),
       )
       // Each side keeps its own final layout (no reflow) and the moving bounds clip it. Unlike a
@@ -194,8 +200,8 @@ private fun rememberSuppressSharedForPredictiveBack(visibility: AnimatedVisibili
 }
 
 /** How long the closing screen holds before it fades, and how long the fade takes. */
-private const val LATE_FADE_DELAY_MILLIS = 200
-private const val LATE_FADE_MILLIS = 120
+private const val LATE_FADE_DELAY_MILLIS = 120
+private const val LATE_FADE_MILLIS = 90
 
 /** No clip in the overlay: a flying piece is drawn whole. */
 private object NoClip : SharedTransitionScope.OverlayClip {

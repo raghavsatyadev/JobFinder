@@ -63,6 +63,7 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventTransitionState
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome
@@ -374,8 +375,10 @@ private fun Destinations(
       )
     val navigationEventState = rememberNavigationEventState(sceneState)
     NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = onBack)
+    val transitionState = navigationEventState.transitionState
     val inPredictiveBack =
-      navigationEventState.transitionState is NavigationEventTransitionState.InProgress
+      transitionState is NavigationEventTransitionState.InProgress &&
+        transitionState.latestEvent.swipeEdge != NavigationEvent.EDGE_NONE
 
     CompositionLocalProvider(
       LocalSharedTransitionScope provides sharedScope,
@@ -412,6 +415,6 @@ private fun sceneTransition(
   when {
     instant -> EnterTransition.None togetherWith ExitTransition.None
     from.growsFromContainer() || to.growsFromContainer() ->
-      fadeIn(tween(500), initialAlpha = 0.99f) togetherWith fadeOut(tween(120, delayMillis = 380))
+      fadeIn(tween(260), initialAlpha = 0.99f) togetherWith fadeOut(tween(80, delayMillis = 180))
     else -> fadeIn(tween(150)) togetherWith fadeOut(tween(90))
   }
