@@ -15,7 +15,9 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
@@ -63,6 +65,8 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
+import androidx.navigationevent.NavigationEventTransitionState
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
@@ -374,19 +378,33 @@ private fun Destinations(
     val backEventState = rememberNavigationEventState(sceneState)
     val idleNavEventState = rememberNavigationEventState(sceneState)
     NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
+    val isEdgeSwipe =
+      (backEventState.transitionState as? NavigationEventTransitionState.InProgress)
+        ?.latestEvent
+        ?.swipeEdge
+        ?.let { it != NavigationEvent.EDGE_NONE } == true
 
     CompositionLocalProvider(
       LocalSharedTransitionScope provides sharedScope,
-      LocalPredictiveBackInProgress provides false,
+      LocalPredictiveBackInProgress provides isEdgeSwipe,
       LocalBackStack provides backStack,
       LocalSideBySide provides (directive.maxHorizontalPartitions > 1),
     ) {
       NavDisplay(
         sceneState = sceneState,
-        navigationEventState = idleNavEventState,
+        navigationEventState = if (isEdgeSwipe) backEventState else idleNavEventState,
         transitionSpec = { sceneTransition(instant, initialState, targetState) },
         popTransitionSpec = { sceneTransition(instant, initialState, targetState) },
-        predictivePopTransitionSpec = { sceneTransition(instant, initialState, targetState) },
+        predictivePopTransitionSpec = { edge ->
+          if (instant) EnterTransition.None togetherWith ExitTransition.None
+          else {
+            val dir = if (edge == NavigationEvent.EDGE_RIGHT) -1 else 1
+            fadeIn(tween(260)) togetherWith
+              (scaleOut(tween(260), targetScale = 0.9f) +
+                slideOutHorizontally(tween(260)) { (it * 0.1f).toInt() * dir } +
+                fadeOut(tween(260)))
+          }
+        },
       )
     }
   }
