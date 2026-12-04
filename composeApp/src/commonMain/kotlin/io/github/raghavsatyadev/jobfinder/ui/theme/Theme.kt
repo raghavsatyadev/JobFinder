@@ -34,7 +34,7 @@ fun AppTheme(
   CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
     MaterialExpressiveTheme(
       colorScheme = if (darkTheme) BrandDarkScheme else BrandLightScheme,
-      typography = appTypography(),
+      typography = appTypography(darkTheme = darkTheme),
       motionScheme = MotionScheme.expressive(),
       shapes = appShapes,
       content = content,

@@ -7,11 +7,15 @@
 package io.github.raghavsatyadev.jobfinder.ui.filters
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,12 +31,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -238,7 +242,7 @@ private fun Form(
     contentAlignment = Alignment.TopCenter,
   ) {
     Column(
-      Modifier.widthIn(max = 840.dp)
+      Modifier.widthIn(max = 820.dp)
         .fillMaxWidth()
         .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + scrollBottom())
         // The save bar floats over the end of the form while it shows.
@@ -254,24 +258,23 @@ private fun Form(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       // What to filter out is one of the AI's instructions: it heads them, open.
-      // The instructions pad their own rows, so the card adds only the title's padding.
       Card(
         shape = MaterialTheme.shapes.large,
         colors =
           CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth(),
       ) {
-        Text(
-          stringResource(Res.string.settings_section_prompts),
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.SemiBold,
-          modifier =
-            Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp).semantics { heading() },
-        )
-        FilterPromptItem(state, onEvent)
-        if (prompts != null) {
-          HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-          prompts()
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Text(
+            stringResource(Res.string.settings_section_prompts),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { heading() },
+          )
+          FilterPromptItem(state, onEvent)
+          if (prompts != null) {
+            prompts()
+          }
         }
       }
       Section(stringResource(Res.string.filters_companies_title)) {
@@ -291,42 +294,63 @@ private fun Form(
 @Composable
 private fun FilterPromptItem(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit) {
   var open by rememberSaveable { mutableStateOf(false) }
+  val interaction = remember { MutableInteractionSource() }
+  val hovered by interaction.collectIsHoveredAsState()
   val motion = MaterialTheme.motionScheme
-  Column {
-    Row(
-      Modifier.fillMaxWidth()
-        .clickable(role = Role.Button) { open = !open }
-        .padding(horizontal = 16.dp, vertical = 12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Column(Modifier.weight(1f)) {
-        Text(
-          stringResource(Res.string.filters_prompt_title),
-          style = MaterialTheme.typography.titleSmall,
-        )
-        Text(
-          stringResource(Res.string.filters_prompt_row_hint),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+  val colors = MaterialTheme.colorScheme
+  val container by
+    animateColorAsState(
+      targetValue = if (hovered || open) colors.surfaceContainerHigh else colors.surfaceContainer,
+      animationSpec = motion.fastEffectsSpec(),
+      label = "filter prompt row",
+    )
+  Surface(
+    shape = MaterialTheme.shapes.medium,
+    color = container,
+    modifier = Modifier.fillMaxWidth().hoverable(interaction),
+  ) {
+    Column {
+      Row(
+        Modifier.fillMaxWidth()
+          .clickable(
+            interactionSource = interaction,
+            indication = null,
+            role = Role.Button,
+          ) {
+            open = !open
+          }
+          .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Column(Modifier.weight(1f)) {
+          Text(
+            stringResource(Res.string.filters_prompt_title),
+            style = MaterialTheme.typography.titleSmall,
+          )
+          Text(
+            stringResource(Res.string.filters_prompt_row_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+          )
+        }
+        Icon(
+          vectorResource(Res.drawable.ic_expand_more_filled),
+          contentDescription = null,
+          modifier = Modifier.graphicsLayer { rotationZ = if (open) 180f else 0f },
         )
       }
-      Icon(
-        vectorResource(Res.drawable.ic_expand_more_filled),
-        contentDescription = null,
-        modifier = Modifier.graphicsLayer { rotationZ = if (open) 180f else 0f },
-      )
-    }
-    AnimatedVisibility(
-      visible = open,
-      enter =
-        if (animationsEnabled())
-          expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec())
-        else fadeIn(motion.fastEffectsSpec()),
-      exit = fadeOut(motion.fastEffectsSpec()),
-    ) {
-      Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
-        PromptField(state, onEvent)
+      AnimatedVisibility(
+        visible = open,
+        enter =
+          if (animationsEnabled())
+            expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec())
+          else fadeIn(motion.fastEffectsSpec()),
+        exit = fadeOut(motion.fastEffectsSpec()),
+      ) {
+        Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+          PromptField(state, onEvent)
+        }
       }
     }
   }

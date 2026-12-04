@@ -1,6 +1,10 @@
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,12 +12,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -26,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -222,6 +229,7 @@ internal fun SettingsMenu(
       onChange = { query = it },
       modifier =
         Modifier.align(Alignment.CenterHorizontally)
+          .widthIn(max = 820.dp)
           .fillMaxWidth()
           .padding(horizontal = 16.dp, vertical = 8.dp),
     )
@@ -265,32 +273,52 @@ internal fun SettingsPage(entry: SectionEntry) {
   }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MenuRow(section: SettingsSection, chosen: Boolean, onOpen: (SettingsSection) -> Unit) {
+  val interaction = remember { MutableInteractionSource() }
+  val hovered by interaction.collectIsHoveredAsState()
+  val colors = MaterialTheme.colorScheme
+  val container by
+    animateColorAsState(
+      targetValue =
+        when {
+          chosen -> colors.secondaryContainer
+          hovered -> colors.surfaceContainerHigh
+          else -> colors.surfaceContainer
+        },
+      animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+      label = "settings row container",
+    )
   Card(
-    colors =
-      CardDefaults.cardColors(
-        containerColor =
-          if (chosen) MaterialTheme.colorScheme.secondaryContainer
-          else MaterialTheme.colorScheme.surfaceContainer
-      ),
+    colors = CardDefaults.cardColors(containerColor = container),
     shape = MaterialTheme.shapes.large,
-    modifier = Modifier.fillMaxWidth().sharedContainer(settingsSectionKey(section.name)),
+    modifier =
+      Modifier.fillMaxWidth()
+        .sharedContainer(settingsSectionKey(section.name))
+        .hoverable(interaction),
   ) {
     ListItem(
       headlineContent = {
         Text(
           stringResource(section.title),
           style = MaterialTheme.typography.titleMedium,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = if (chosen) colors.onSecondaryContainer else colors.onSurface,
         )
       },
-      supportingContent = { Text(stringResource(section.summary)) },
+      supportingContent = {
+        Text(
+          stringResource(section.summary),
+          color =
+            if (chosen) colors.onSecondaryContainer.copy(alpha = 0.82f)
+            else colors.onSurfaceVariant,
+        )
+      },
       leadingContent = {
         Surface(
           shape = CircleShape,
-          color = MaterialTheme.colorScheme.secondaryContainer,
-          contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+          color = if (chosen) colors.primaryContainer else colors.secondaryContainer,
+          contentColor = if (chosen) colors.onPrimaryContainer else colors.onSecondaryContainer,
           modifier = Modifier.size(40.dp),
         ) {
           Box(contentAlignment = Alignment.Center) {
@@ -306,17 +334,25 @@ private fun MenuRow(section: SettingsSection, chosen: Boolean, onOpen: (Settings
         Icon(vectorResource(Res.drawable.ic_keyboard_arrow_right_filled), contentDescription = null)
       },
       colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-      modifier = Modifier.clickable(role = Role.Button) { onOpen(section) },
+      modifier =
+        Modifier.clickable(
+          interactionSource = interaction,
+          indication = null,
+          role = Role.Button,
+        ) {
+          onOpen(section)
+        },
     )
   }
 }
 
-/** The scrolling column every settings page sits in, as wide as its pane. */
+/** The scrolling column every settings page sits in, bounded cleanly on wide desktop screens. */
 @Composable
 private fun PageColumn(spacing: Dp, content: @Composable () -> Unit) {
   Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
     Column(
       Modifier.align(Alignment.TopCenter)
+        .widthIn(max = 820.dp)
         .fillMaxWidth()
         .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp + scrollBottom()),
       verticalArrangement = Arrangement.spacedBy(spacing),

@@ -6,6 +6,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.filters
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -109,7 +111,7 @@ internal fun PromptField(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> U
           modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(12.dp))
-        Text(counter)
+        Text(counter, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"))
       }
     },
     modifier = Modifier.fillMaxWidth(),
@@ -209,36 +211,39 @@ internal fun editable(state: AiFiltersUiState): Boolean = !state.saving
 /** Pinned under the form while it has unsaved changes: the note, discard and save. */
 @Composable
 internal fun SaveBar(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    shape = MaterialTheme.shapes.extraLarge,
-    shadowElevation = 6.dp,
-    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-  ) {
-    Row(
-      Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
+  Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Surface(
+      color = MaterialTheme.colorScheme.secondaryContainer,
+      contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+      shape = MaterialTheme.shapes.extraLarge,
+      modifier =
+        Modifier.widthIn(max = 820.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-      Text(
-        stringResource(Res.string.filters_unsaved),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-      )
-      TextButton(onClick = { onEvent(AiFiltersEvent.Discard) }, enabled = !state.saving) {
-        Text(stringResource(Res.string.filters_discard))
-      }
-      Button(
-        onClick = { onEvent(AiFiltersEvent.Save) },
-        enabled = state.canSave,
-        shapes = ButtonDefaults.shapes(),
+      Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        if (state.saving) {
-          LoadingIndicator(Modifier.size(ButtonDefaults.IconSize))
-          Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(
+          stringResource(Res.string.filters_unsaved),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSecondaryContainer,
+          modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        TextButton(onClick = { onEvent(AiFiltersEvent.Discard) }, enabled = !state.saving) {
+          Text(stringResource(Res.string.filters_discard))
         }
-        Text(stringResource(Res.string.filters_save))
+        Button(
+          onClick = { onEvent(AiFiltersEvent.Save) },
+          enabled = state.canSave,
+          shapes = ButtonDefaults.shapes(),
+        ) {
+          if (state.saving) {
+            LoadingIndicator(Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+          }
+          Text(stringResource(Res.string.filters_save))
+        }
       }
     }
   }

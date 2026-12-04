@@ -49,7 +49,6 @@ import io.github.raghavsatyadev.jobfinder.desktop.setup.SetupMemory
 import io.github.raghavsatyadev.jobfinder.desktop.system.ProcessPriority
 import io.github.raghavsatyadev.jobfinder.desktop.system.SleepBlocker
 import io.github.raghavsatyadev.jobfinder.desktop.system.TrayIcon
-import io.github.raghavsatyadev.jobfinder.desktop.system.TrayMenuItem
 import io.github.raghavsatyadev.jobfinder.desktop.system.WindowMotion
 import io.github.raghavsatyadev.jobfinder.desktop.ui.AppWindowFrame
 import io.github.raghavsatyadev.jobfinder.desktop.ui.AppWindowIcon
@@ -57,6 +56,8 @@ import io.github.raghavsatyadev.jobfinder.desktop.ui.DesktopAiProblems
 import io.github.raghavsatyadev.jobfinder.desktop.ui.LoginBrowserState
 import io.github.raghavsatyadev.jobfinder.desktop.ui.LoginBrowserWindow
 import io.github.raghavsatyadev.jobfinder.desktop.ui.MainWindowRequests
+import io.github.raghavsatyadev.jobfinder.desktop.ui.TrayFlyoutWindow
+import io.github.raghavsatyadev.jobfinder.desktop.ui.buildTrayIcon
 import io.github.raghavsatyadev.jobfinder.desktop.ui.desktopUiModule
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.pairing_request_notify_text
@@ -65,8 +66,6 @@ import io.github.raghavsatyadev.jobfinder.resources.restore_request_notify_text
 import io.github.raghavsatyadev.jobfinder.resources.restore_request_notify_title
 import io.github.raghavsatyadev.jobfinder.resources.tray_hidden_text
 import io.github.raghavsatyadev.jobfinder.resources.tray_hidden_title
-import io.github.raghavsatyadev.jobfinder.resources.tray_quit
-import io.github.raghavsatyadev.jobfinder.resources.tray_setup
 import io.github.raghavsatyadev.jobfinder.server.ai.AiHealth
 import io.github.raghavsatyadev.jobfinder.server.ai.AiService
 import io.github.raghavsatyadev.jobfinder.server.ai.LlmClient
@@ -288,6 +287,10 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
         // Outside any Window there is no LocalLifecycleOwner, so plain collectAsState.
         val loginRequest by login.request.collectAsState()
         loginRequest?.let { LoginBrowserWindow(runtime, it, onDone = login::close) }
+        val trayMenuRequest by tray.menuRequests.collectAsState()
+        trayMenuRequest?.let { req ->
+          TrayFlyoutWindow(request = req, items = tray.menuItems, onDismiss = tray::dismissMenu)
+        }
       }
     }
   } finally {
@@ -389,20 +392,7 @@ private fun desktopModule(runtime: CefRuntime, dataDir: File) = module {
     val sites = get<LocalSitesRepository>()
     ExtensionSignIns(get(), get()) { sites.listSites().flatMap { it.urls } }
   }
-  single {
-    val windows = get<MainWindowRequests>()
-    val menu = runBlocking {
-      listOf(TopLevel.Jobs, TopLevel.Links, TopLevel.Settings).map { destination ->
-        TrayMenuItem(getString(destination.label)) { windows.show(destination) }
-      } +
-        TrayMenuItem(getString(Res.string.tray_setup)) {
-          windows.show()
-          get<SetupAssistant>().show(true)
-        } +
-        TrayMenuItem(getString(Res.string.tray_quit)) { windows.quit() }
-    }
-    TrayIcon.create(APP_NAME, menu) { windows.show() }
-  }
+  single { buildTrayIcon(APP_NAME, get()) { get<SetupAssistant>() } }
   single { SetupMemory(dataDir.resolve(SETUP_FILE).toPath()) }
   single<AiProblems> { DesktopAiProblems(get(), dataDir.resolve(AI_MUTE_FILE).toPath()) }
   single<SetupAssistant> {

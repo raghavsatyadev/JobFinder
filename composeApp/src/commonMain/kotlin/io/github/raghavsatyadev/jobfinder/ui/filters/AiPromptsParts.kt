@@ -3,17 +3,25 @@
 package io.github.raghavsatyadev.jobfinder.ui.filters
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -22,8 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -84,43 +93,75 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 internal fun PromptItem(
   prompt: AiPrompt,
+  index: Int,
+  count: Int,
   state: AiPromptsUiState,
   onEvent: (AiPromptsEvent) -> Unit,
 ) {
   val open = state.open == prompt.id
+  val interaction = remember { MutableInteractionSource() }
+  val hovered by interaction.collectIsHoveredAsState()
   val motion = MaterialTheme.motionScheme
-  Column {
-    Row(
-      Modifier.fillMaxWidth()
-        .clickable(role = Role.Button) { onEvent(AiPromptsEvent.Toggle(prompt.id)) }
-        .padding(horizontal = 16.dp, vertical = 12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Column(Modifier.weight(1f)) {
-        Text(stringResource(prompt.id.title), style = MaterialTheme.typography.titleSmall)
-        Text(
-          stringResource(prompt.id.hint),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+  val colors = MaterialTheme.colorScheme
+  val container by
+    animateColorAsState(
+      targetValue = if (hovered || open) colors.surfaceContainerHigh else colors.surfaceContainer,
+      animationSpec = motion.fastEffectsSpec(),
+      label = "prompt item container",
+    )
+  val outer = 18.dp
+  val inner = 6.dp
+  val shape =
+    RoundedCornerShape(
+      topStart = if (index == 0) outer else inner,
+      topEnd = if (index == 0) outer else inner,
+      bottomStart = if (index == count - 1) outer else inner,
+      bottomEnd = if (index == count - 1) outer else inner,
+    )
+  Surface(
+    shape = shape,
+    color = container,
+    modifier = Modifier.fillMaxWidth().hoverable(interaction),
+  ) {
+    Column {
+      Row(
+        Modifier.fillMaxWidth()
+          .clickable(
+            interactionSource = interaction,
+            indication = null,
+            role = Role.Button,
+          ) {
+            onEvent(AiPromptsEvent.Toggle(prompt.id))
+          }
+          .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Column(Modifier.weight(1f)) {
+          Text(stringResource(prompt.id.title), style = MaterialTheme.typography.titleSmall)
+          Text(
+            stringResource(prompt.id.hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+          )
+        }
+        if (prompt.edited) StatusPill(stringResource(Res.string.prompt_edited), StatusTone.Neutral)
+        Icon(
+          vectorResource(Res.drawable.ic_expand_more_filled),
+          contentDescription = null,
+          modifier = Modifier.graphicsLayer { rotationZ = if (open) 180f else 0f },
         )
       }
-      if (prompt.edited) StatusPill(stringResource(Res.string.prompt_edited), StatusTone.Neutral)
-      Icon(
-        vectorResource(Res.drawable.ic_expand_more_filled),
-        contentDescription = null,
-        modifier = Modifier.graphicsLayer { rotationZ = if (open) 180f else 0f },
-      )
-    }
-    AnimatedVisibility(
-      visible = open,
-      enter =
-        if (animationsEnabled())
-          expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec())
-        else fadeIn(motion.fastEffectsSpec()),
-      exit = fadeOut(motion.fastEffectsSpec()),
-    ) {
-      PromptEditor(prompt, state, onEvent)
+      AnimatedVisibility(
+        visible = open,
+        enter =
+          if (animationsEnabled())
+            expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec())
+          else fadeIn(motion.fastEffectsSpec()),
+        exit = fadeOut(motion.fastEffectsSpec()),
+      ) {
+        PromptEditor(prompt, state, onEvent)
+      }
     }
   }
 }
@@ -132,6 +173,12 @@ internal fun PromptEditor(
   onEvent: (AiPromptsEvent) -> Unit,
 ) {
   val saving = state.saving == prompt.id
+  val compactPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+  val subtleTonal =
+    ButtonDefaults.filledTonalButtonColors(
+      containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+      contentColor = MaterialTheme.colorScheme.onSurface,
+    )
   Column(
     Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -151,43 +198,56 @@ internal fun PromptEditor(
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       if (state.changed(prompt)) {
-        FilledTonalButton(
+        Button(
           onClick = { onEvent(AiPromptsEvent.Save(prompt.id)) },
           enabled = !saving,
           shapes = ButtonDefaults.shapes(),
+          contentPadding = compactPadding,
+          modifier = Modifier.heightIn(min = 34.dp),
         ) {
           Text(stringResource(Res.string.prompt_save))
         }
-        TextButton(
+        FilledTonalButton(
           onClick = { onEvent(AiPromptsEvent.Discard(prompt.id)) },
           enabled = !saving,
           shapes = ButtonDefaults.shapes(),
+          colors = subtleTonal,
+          contentPadding = compactPadding,
+          modifier = Modifier.heightIn(min = 34.dp),
         ) {
           Text(stringResource(Res.string.prompt_discard))
         }
       }
       if (prompt.edited) {
-        TextButton(
+        FilledTonalButton(
           onClick = { onEvent(AiPromptsEvent.Reset(prompt.id)) },
           enabled = !saving,
           shapes = ButtonDefaults.shapes(),
+          colors = subtleTonal,
+          contentPadding = compactPadding,
+          modifier = Modifier.heightIn(min = 34.dp),
         ) {
           Text(stringResource(Res.string.prompt_reset))
         }
       }
       if (prompt.id.tryable) {
-        TextButton(
+        FilledTonalButton(
           onClick = { onEvent(AiPromptsEvent.TryIt(prompt.id)) },
           enabled = !saving && state.trying == null && !LocalComputerOffline.current,
           shapes = ButtonDefaults.shapes(),
+          contentPadding = compactPadding,
+          modifier = Modifier.heightIn(min = 34.dp),
         ) {
           Text(stringResource(Res.string.prompt_try))
         }
       }
       if (prompt.edited || state.changed(prompt)) {
-        TextButton(
+        FilledTonalButton(
           onClick = { onEvent(AiPromptsEvent.ToggleDefault(prompt.id)) },
           shapes = ButtonDefaults.shapes(),
+          colors = subtleTonal,
+          contentPadding = compactPadding,
+          modifier = Modifier.heightIn(min = 34.dp),
         ) {
           Text(
             stringResource(

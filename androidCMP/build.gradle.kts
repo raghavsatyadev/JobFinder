@@ -94,6 +94,7 @@ dependencies {
   implementation(projects.composeApp)
   implementation(libs.compose.activity)
   implementation(libs.compose.foundation.mp)
+  implementation("androidx.compose.foundation:foundation:${libs.versions.compose.ui.get()}")
   implementation(libs.compose.ui.preview)
   implementation(libs.koin.android)
   implementation(libs.ktor.client.okhttp)

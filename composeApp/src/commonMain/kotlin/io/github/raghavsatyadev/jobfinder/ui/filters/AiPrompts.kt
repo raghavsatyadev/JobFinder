@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,19 +59,19 @@ fun AiPromptsSection() {
 @Composable
 fun AiPromptsContent(state: AiPromptsUiState, onEvent: (AiPromptsEvent) -> Unit) {
   val offline = LocalComputerOffline.current
-  Column(Modifier.padding(vertical = 8.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     if (offline) OfflineNote(text = stringResource(Res.string.offline_saved_later))
     Text(
       stringResource(Res.string.prompts_intro),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+      modifier = Modifier.padding(vertical = 4.dp),
     )
     val prompts = state.prompts
     when {
       prompts == null && state.loadFailed ->
         Row(
-          Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+          Modifier.padding(vertical = 8.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -92,11 +91,12 @@ fun AiPromptsContent(state: AiPromptsUiState, onEvent: (AiPromptsEvent) -> Unit)
             }
           }
         }
-      prompts == null -> WavyProgress(modifier = Modifier.padding(16.dp))
+      prompts == null -> WavyProgress(modifier = Modifier.padding(vertical = 8.dp))
       else ->
-        prompts.forEachIndexed { index, prompt ->
-          if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-          PromptItem(prompt, state, onEvent)
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+          prompts.forEachIndexed { index, prompt ->
+            PromptItem(prompt, index, prompts.size, state, onEvent)
+          }
         }
     }
   }

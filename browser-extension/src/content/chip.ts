@@ -15,24 +15,24 @@ const DRAFT_MAX_ROWS = 12;
 const DRAFT_CHARS_PER_ROW = 60;
 
 const STYLE = `
-:host { all: initial; position: fixed; z-index: 2147483647; font: 13px/1.4 system-ui, 'Segoe UI', sans-serif; }
-.box { color: #1b1b1f; background: #ffffff; border: 1px solid #c4c6d0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.18); padding: 4px; max-width: 360px; }
+:host { all: initial; position: fixed; z-index: 2147483647; font: 13px/1.4 'Google Sans Flex', 'Google Sans', system-ui, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
+.box { color: #1a1b23; background: #faf9f5; border: 1px solid #c7c5d3; border-radius: 14px; box-shadow: 0 2px 8px rgba(18,20,30,.14); padding: 4px; max-width: 360px; }
 .row { display: flex; gap: 4px; }
-button { font: inherit; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: #dde1ff; color: #001257; }
-button:hover { background: #c7cdfb; }
-button:focus-visible { outline: 2px solid #3355cc; outline-offset: 1px; }
-button.plain { background: transparent; color: #3355cc; }
+button { font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: #dfe1ff; color: #142288; }
+button:hover { background: #ccd1ff; }
+button:focus-visible { outline: 2px solid #3b4cca; outline-offset: 1px; }
+button.plain { background: transparent; color: #3b4cca; }
 .panel { padding: 6px 4px 2px; }
 .panel p { margin: 0 0 6px; }
 .box.wide { box-sizing: border-box; max-width: none; }
-textarea { box-sizing: border-box; width: 100%; min-height: 72px; max-height: 50vh; font: inherit; border: 1px solid #c4c6d0; border-radius: 8px; padding: 6px; resize: vertical; color: inherit; background: transparent; }
-.error { color: #ba1a1a; }
+textarea { box-sizing: border-box; width: 100%; min-height: 72px; max-height: 50vh; font: inherit; border: 1px solid #c7c5d3; border-radius: 8px; padding: 6px; resize: vertical; color: inherit; background: transparent; }
+.error { color: #b3261e; }
 @media (prefers-color-scheme: dark) {
-  .box { color: #e4e1e6; background: #1b1b1f; border-color: #46464f; }
-  button { background: #353d6b; color: #dde1ff; }
-  button:hover { background: #424a7a; }
-  button.plain { color: #b8c3ff; background: transparent; }
-  textarea { border-color: #46464f; }
+  .box { color: #e5e6f0; background: #181b27; border-color: #434658; }
+  button { background: #2839b0; color: #e2e6ff; }
+  button:hover { background: #3447c8; }
+  button.plain { color: #bac3ff; background: transparent; }
+  textarea { border-color: #434658; }
   .error { color: #ffb4ab; }
 }`;
 

@@ -6,6 +6,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +33,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -100,15 +103,22 @@ internal fun JobCard(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val interaction = remember { MutableInteractionSource() }
+  val hovered by interaction.collectIsHoveredAsState()
   val effects = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
   val container by
     animateColorAsState(
-      if (selected) colors.secondaryContainer else colors.surfaceContainerLow,
+      when {
+        selected -> colors.secondaryContainer
+        hovered -> colors.surfaceContainerHigh
+        else -> colors.surfaceContainerLow
+      },
       effects,
       label = "card container",
     )
   Surface(
     onClick = onOpen,
+    interactionSource = interaction,
     shape = RoundedCornerShape(CardCorner),
     color = container,
     border = if (selected) BorderStroke(2.dp, colors.primary) else null,

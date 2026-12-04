@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.jobfinder.desktop.system
 
+import com.sun.jna.Function
+import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.Platform
 import com.sun.jna.Pointer
@@ -14,31 +16,107 @@ import com.sun.jna.win32.StdCallLibrary
 import com.sun.jna.win32.W32APIOptions
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.jetbrains.compose.resources.DrawableResource
 import org.slf4j.LoggerFactory
 
 /** One entry in the tray icon's right-click menu. */
-data class TrayMenuItem(val label: String, val action: () -> Unit)
+data class TrayMenuItem(
+  val label: String,
+  val icon: DrawableResource? = null,
+  val dividerBefore: Boolean = false,
+  val action: () -> Unit,
+)
+
+/**
+ * A request to open the Compose tray flyout at physical screen coordinates `(cursorXPx,
+ * cursorYPx)`.
+ */
+data class TrayMenuRequest(
+  val cursorXPx: Int,
+  val cursorYPx: Int,
+  val id: Long = System.nanoTime(),
+)
+
+private val EmptyMenuRequests: StateFlow<TrayMenuRequest?> = MutableStateFlow(null)
 
 /** The app's icon in the notification area, which also shows its notifications. */
 interface TrayIcon : AutoCloseable {
   /** `false` where there is no icon to bring the app back from, so closing the window must quit. */
   val available: Boolean
 
+  /** Items rendered by the Compose Windows 11 tray flyout. */
+  val menuItems: List<TrayMenuItem>
+    get() = emptyList()
+
+  /**
+   * Active right-click flyout anchor on Windows; `null` when closed or on platforms with native
+   * menus.
+   */
+  val menuRequests: StateFlow<TrayMenuRequest?>
+    get() = EmptyMenuRequests
+
+  /** Closes any open Compose tray flyout. */
+  fun dismissMenu() = Unit
+
   /** Shows a notification next to the icon; a click on it calls the icon's `onOpen`. */
   fun notify(title: String, text: String, sound: Boolean)
 
   companion object {
     /**
-     * The icon for this system: the Win32 one on Windows, the menu bar one on macOS, none elsewhere
-     * (notifications are then only logged). [onOpen] runs on the icon's thread when the icon or a
-     * notification is clicked; a right click (on macOS, any click) shows [menu].
+     * The icon for this system: the Win32 one on Windows (paired with a Compose Windows 11 flyout),
+     * the menu bar one on macOS, none elsewhere (notifications are then only logged). [onOpen] runs
+     * when the icon or a notification is clicked; a right click (on macOS, any click) shows [menu].
      */
     fun create(tooltip: String, menu: List<TrayMenuItem>, onOpen: () -> Unit): TrayIcon =
       when {
-        Platform.isWindows() -> WindowsTrayIcon(tooltip, menu, onOpen).also { it.start() }
+        Platform.isWindows() -> {
+          enableWindowsDarkAppMode()
+          WindowsTrayIcon(tooltip, menu, onOpen).also { it.start() }
+        }
         Platform.isMac() -> MacTrayIcon(tooltip, menu, onOpen).also { it.start() }
         else -> LoggingTrayIcon
       }
+  }
+}
+
+/**
+ * Opts the Win32 process into dark OS chrome (`uxtheme.dll` ordinal 135 `SetPreferredAppMode(1)` =
+ * `AllowDark` and ordinal 136 `FlushMenuThemes()`). Wrapped in [runCatching] so older or
+ * non-standard Windows builds silently ignore it.
+ */
+internal fun enableWindowsDarkAppMode() {
+  if (!Platform.isWindows()) return
+  runCatching {
+    val uxtheme = ProcLoader.INSTANCE.LoadLibraryA("uxtheme.dll") ?: return
+    ProcLoader.INSTANCE.GetProcAddress(
+        uxtheme,
+        Pointer.createConstant(UXTHEME_SET_PREFERRED_APP_MODE),
+      )
+      ?.let { ptr ->
+        Function.getFunction(ptr, Function.ALT_CONVENTION).invokeInt(arrayOf(ALLOW_DARK_MODE))
+      }
+    ProcLoader.INSTANCE.GetProcAddress(uxtheme, Pointer.createConstant(UXTHEME_FLUSH_MENU_THEMES))
+      ?.let { ptr ->
+        Function.getFunction(ptr, Function.ALT_CONVENTION).invokeVoid(emptyArray())
+      }
+  }
+}
+
+private const val UXTHEME_SET_PREFERRED_APP_MODE = 135L
+private const val UXTHEME_FLUSH_MENU_THEMES = 136L
+private const val ALLOW_DARK_MODE = 1
+
+@Suppress("FunctionName")
+private interface ProcLoader : Library {
+  fun LoadLibraryA(name: String): WinDef.HMODULE?
+
+  fun GetProcAddress(module: WinDef.HMODULE, procNameOrOrdinal: Pointer): Pointer?
+
+  companion object {
+    val INSTANCE: ProcLoader = Native.load("kernel32", ProcLoader::class.java)
   }
 }
 
@@ -55,11 +133,12 @@ private object LoggingTrayIcon : TrayIcon {
 
 /**
  * A Win32 notification-area icon on its own message thread. Unlike AWT's `TrayIcon`, it can show a
- * notification without a sound (`NIIF_NOSOUND`), which the "Play a sound" setting needs.
+ * notification without a sound (`NIIF_NOSOUND`), and delegates right-click menus (`WM_CONTEXTMENU`)
+ * to Compose's Windows 11 `TrayFlyoutWindow` via [menuRequests].
  */
 internal class WindowsTrayIcon(
   private val tooltip: String,
-  private val menu: List<TrayMenuItem>,
+  override val menuItems: List<TrayMenuItem>,
   private val onOpen: () -> Unit,
 ) : TrayIcon {
   private val log = LoggerFactory.getLogger(WindowsTrayIcon::class.java)
@@ -68,6 +147,8 @@ internal class WindowsTrayIcon(
   private var icon: WinDef.HICON? = null
   private var ownsIcon = false
   private val taskbarCreated = User32.INSTANCE.RegisterWindowMessage("TaskbarCreated")
+  private val _menuRequests = MutableStateFlow<TrayMenuRequest?>(null)
+  override val menuRequests: StateFlow<TrayMenuRequest?> = _menuRequests.asStateFlow()
 
   // Kept in a field: JNA callbacks must stay reachable while Windows can call them.
   private val windowProc = WinUser.WindowProc { window, message, wParam, lParam ->
@@ -76,6 +157,10 @@ internal class WindowsTrayIcon(
 
   override val available: Boolean
     get() = hwnd != null
+
+  override fun dismissMenu() {
+    _menuRequests.value = null
+  }
 
   fun start() {
     Thread(::run, "tray-icon").apply { isDaemon = true }.start()
@@ -92,6 +177,7 @@ internal class WindowsTrayIcon(
   }
 
   override fun close() {
+    _menuRequests.value = null
     val window = hwnd ?: return
     Shell.INSTANCE.Shell_NotifyIconW(NIM_DELETE, data(window, 0))
     User32.INSTANCE.PostMessage(window, WinUser.WM_CLOSE, null, null)
@@ -161,8 +247,11 @@ internal class WindowsTrayIcon(
         when (lParam.toInt() and LOW_WORD) {
           NIN_BALLOONUSERCLICK,
           NIN_SELECT,
-          NIN_KEYSELECT -> open()
-          WM_CONTEXTMENU -> showMenu(window)
+          NIN_KEYSELECT -> {
+            _menuRequests.value = null
+            open()
+          }
+          WM_CONTEXTMENU -> requestMenu(wParam)
         }
       taskbarCreated -> addIcon(window)
       WinUser.WM_CLOSE -> User32.INSTANCE.DestroyWindow(window)
@@ -174,32 +263,13 @@ internal class WindowsTrayIcon(
 
   private fun open() = run("Opening the app from the tray", onOpen)
 
-  /** The right-click menu at the cursor; the chosen item runs on this thread. */
-  private fun showMenu(window: WinDef.HWND) {
-    val popup = Menus.INSTANCE.CreatePopupMenu() ?: return
-    try {
-      menu.forEachIndexed { index, item ->
-        Menus.INSTANCE.AppendMenuW(popup, MF_STRING, FIRST_MENU_ID + index, item.label)
-      }
-      val cursor = WinDef.POINT()
-      User32.INSTANCE.GetCursorPos(cursor)
-      // Without this the menu stays open when the user clicks elsewhere.
-      User32.INSTANCE.SetForegroundWindow(window)
-      val chosen =
-        Menus.INSTANCE.TrackPopupMenu(
-          popup,
-          TPM_RETURNCMD or TPM_RIGHTBUTTON or TPM_BOTTOMALIGN,
-          cursor.x,
-          cursor.y,
-          0,
-          window,
-          null,
-        )
-      User32.INSTANCE.PostMessage(window, WM_NULL, null, null)
-      menu.getOrNull(chosen - FIRST_MENU_ID)?.let { run("Tray menu '${it.label}'", it.action) }
-    } finally {
-      Menus.INSTANCE.DestroyMenu(popup)
-    }
+  /** Emits cursor coordinates so Compose opens the Windows 11 flyout above the tray icon. */
+  private fun requestMenu(wParam: WinDef.WPARAM) {
+    val cursor = WinDef.POINT()
+    val hasCursor = User32.INSTANCE.GetCursorPos(cursor)
+    val x = if (hasCursor) cursor.x else (wParam.toInt().toShort()).toInt()
+    val y = if (hasCursor) cursor.y else ((wParam.toInt() shr Short.SIZE_BITS).toShort()).toInt()
+    _menuRequests.value = TrayMenuRequest(cursorXPx = x, cursorYPx = y)
   }
 
   private fun run(what: String, action: () -> Unit) =
@@ -294,29 +364,6 @@ internal class WindowsTrayIcon(
     }
   }
 
-  @Suppress("FunctionName")
-  private interface Menus : StdCallLibrary {
-    fun CreatePopupMenu(): WinDef.HMENU?
-
-    fun AppendMenuW(menu: WinDef.HMENU, flags: Int, id: Int, text: String): Boolean
-
-    fun TrackPopupMenu(
-      menu: WinDef.HMENU,
-      flags: Int,
-      x: Int,
-      y: Int,
-      reserved: Int,
-      window: WinDef.HWND,
-      rect: Pointer?,
-    ): Int
-
-    fun DestroyMenu(menu: WinDef.HMENU): Boolean
-
-    companion object {
-      val INSTANCE: Menus = Native.load("user32", Menus::class.java, W32APIOptions.DEFAULT_OPTIONS)
-    }
-  }
-
   private companion object {
     const val WINDOW_CLASS = "jobfinder.tray"
     const val ICON_ID = 1
@@ -341,12 +388,6 @@ internal class WindowsTrayIcon(
     const val NIN_SELECT = WinUser.WM_USER
     const val NIN_KEYSELECT = WinUser.WM_USER + 1
     const val NIN_BALLOONUSERCLICK = WinUser.WM_USER + 5
-    const val WM_NULL = 0x0000
     const val WM_CONTEXTMENU = 0x007B
-    const val MF_STRING = 0x0
-    const val TPM_RIGHTBUTTON = 0x2
-    const val TPM_BOTTOMALIGN = 0x20
-    const val TPM_RETURNCMD = 0x100
-    const val FIRST_MENU_ID = 1
   }
 }

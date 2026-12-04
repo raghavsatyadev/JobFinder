@@ -2,31 +2,40 @@
 
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.AndroidUiModes
@@ -123,132 +132,207 @@ fun AiModelContent(
   local: (@Composable () -> Unit)? = null,
 ) {
   val busy = state.testing || state.saving || state.loading
-  Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Text(
-      stringResource(Res.string.ai_hint),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Column(Modifier.selectableGroup()) {
-      PROVIDERS.forEach { (provider, label) ->
-        val enabled = !provider.online || state.keysAvailable
-        Row(
-          Modifier.fillMaxWidth()
-            .selectable(
-              selected = state.provider == provider,
-              enabled = enabled && !busy,
-              role = Role.RadioButton,
-              onClick = { onEvent(AiUiEvent.SetProvider(provider)) },
-            )
-            .padding(vertical = 4.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          RadioButton(selected = state.provider == provider, onClick = null, enabled = enabled)
-          Column(Modifier.padding(start = 12.dp)) {
-            Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
-            if (provider == AiProvider.OLLAMA) {
-              Text(
-                stringResource(Res.string.ai_provider_ollama_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          }
-        }
-      }
-    }
-    if (!state.keysAvailable) {
+  Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+    Column(
+      Modifier.widthIn(max = 820.dp).fillMaxWidth().padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
       Text(
-        stringResource(Res.string.ai_keys_unavailable),
-        style = MaterialTheme.typography.bodySmall,
+        stringResource(Res.string.ai_hint),
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-    }
-    if (state.provider.online) {
-      Text(
-        stringResource(Res.string.ai_online_warning),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.tertiary,
-      )
-    }
-    OutlinedTextField(
-      value = state.model,
-      onValueChange = { onEvent(AiUiEvent.SetModel(it)) },
-      label = { Text(stringResource(Res.string.ai_model)) },
-      singleLine = true,
-      enabled = !busy,
-      modifier = Modifier.fillMaxWidth(),
-    )
-    if (state.provider == AiProvider.CUSTOM) {
-      OutlinedTextField(
-        value = state.baseUrl,
-        onValueChange = { onEvent(AiUiEvent.SetBaseUrl(it)) },
-        label = { Text(stringResource(Res.string.ai_address)) },
-        supportingText = { Text(stringResource(Res.string.ai_address_hint)) },
-        singleLine = true,
-        enabled = !busy,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-        modifier = Modifier.fillMaxWidth(),
-      )
-    }
-    if (state.provider.online) {
-      OutlinedTextField(
-        value = state.key,
-        onValueChange = { onEvent(AiUiEvent.SetKey(it)) },
-        label = {
-          Text(
-            stringResource(
-              if (state.provider.needsKey) Res.string.ai_key else Res.string.ai_key_optional
-            )
+      Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        PROVIDERS.forEachIndexed { index, (provider, label) ->
+          val enabled = !provider.online || state.keysAvailable
+          val selected = state.provider == provider
+          ProviderRow(
+            provider = provider,
+            label = label,
+            selected = selected,
+            enabled = enabled && !busy,
+            radioEnabled = enabled,
+            index = index,
+            count = PROVIDERS.size,
+            onClick = { onEvent(AiUiEvent.SetProvider(provider)) },
           )
-        },
-        supportingText =
-          if (state.keySaved) {
-            { Text(stringResource(Res.string.ai_key_saved)) }
-          } else null,
+        }
+      }
+      if (!state.keysAvailable) {
+        Text(
+          stringResource(Res.string.ai_keys_unavailable),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      if (state.provider.online) {
+        Surface(
+          color = MaterialTheme.colorScheme.tertiaryContainer,
+          contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+          shape = MaterialTheme.shapes.medium,
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Text(
+            stringResource(Res.string.ai_online_warning),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+          )
+        }
+      }
+      OutlinedTextField(
+        value = state.model,
+        onValueChange = { onEvent(AiUiEvent.SetModel(it)) },
+        label = { Text(stringResource(Res.string.ai_model)) },
+        textStyle =
+          MaterialTheme.typography.bodyLarge.copy(
+            fontFamily = FontFamily.Monospace,
+            fontFeatureSettings = "tnum",
+          ),
         singleLine = true,
         enabled = !busy,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         modifier = Modifier.fillMaxWidth(),
       )
-    }
-    if (state.testing || state.saving) {
-      if (state.testing) {
-        Text(stringResource(Res.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
+      if (state.provider == AiProvider.CUSTOM) {
+        OutlinedTextField(
+          value = state.baseUrl,
+          onValueChange = { onEvent(AiUiEvent.SetBaseUrl(it)) },
+          label = { Text(stringResource(Res.string.ai_address)) },
+          supportingText = { Text(stringResource(Res.string.ai_address_hint)) },
+          textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+          singleLine = true,
+          enabled = !busy,
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+          modifier = Modifier.fillMaxWidth(),
+        )
       }
-      WavyProgress()
-    }
-    state.notice?.let { Notice(it, state.draft().model) }
-    FlowRow(
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Button(
-        onClick = { onEvent(AiUiEvent.Save) },
-        enabled = !busy && state.changed,
-        shapes = ButtonDefaults.shapes(),
+      if (state.provider.online) {
+        OutlinedTextField(
+          value = state.key,
+          onValueChange = { onEvent(AiUiEvent.SetKey(it)) },
+          label = {
+            Text(
+              stringResource(
+                if (state.provider.needsKey) Res.string.ai_key else Res.string.ai_key_optional
+              )
+            )
+          },
+          supportingText =
+            if (state.keySaved) {
+              { Text(stringResource(Res.string.ai_key_saved)) }
+            } else null,
+          singleLine = true,
+          enabled = !busy,
+          visualTransformation = PasswordVisualTransformation(),
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+          modifier = Modifier.fillMaxWidth(),
+        )
+      }
+      if (state.testing || state.saving) {
+        if (state.testing) {
+          Text(stringResource(Res.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
+        }
+        WavyProgress()
+      }
+      state.notice?.let { Notice(it, state.draft().model) }
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Text(stringResource(Res.string.ai_save))
-      }
-      OutlinedButton(
-        onClick = { onEvent(AiUiEvent.Test) },
-        enabled = !busy,
-        shapes = ButtonDefaults.shapes(),
-      ) {
-        Text(stringResource(Res.string.ai_test))
-      }
-      if (state.provider.online && state.keySaved) {
-        TextButton(
-          onClick = { onEvent(AiUiEvent.RemoveKey) },
+        Button(
+          onClick = { onEvent(AiUiEvent.Save) },
+          enabled = !busy && state.changed,
+          shapes = ButtonDefaults.shapes(),
+        ) {
+          Text(stringResource(Res.string.ai_save))
+        }
+        OutlinedButton(
+          onClick = { onEvent(AiUiEvent.Test) },
           enabled = !busy,
           shapes = ButtonDefaults.shapes(),
         ) {
-          Text(stringResource(Res.string.ai_key_remove))
+          Text(stringResource(Res.string.ai_test))
+        }
+        if (state.provider.online && state.keySaved) {
+          FilledTonalButton(
+            onClick = { onEvent(AiUiEvent.RemoveKey) },
+            enabled = !busy,
+            shapes = ButtonDefaults.shapes(),
+            colors =
+              ButtonDefaults.filledTonalButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+              ),
+          ) {
+            Text(stringResource(Res.string.ai_key_remove))
+          }
+        }
+      }
+      if (state.provider == AiProvider.OLLAMA) local?.invoke()
+    }
+  }
+}
+
+@Composable
+private fun ProviderRow(
+  provider: AiProvider,
+  label: StringResource,
+  selected: Boolean,
+  enabled: Boolean,
+  radioEnabled: Boolean,
+  index: Int,
+  count: Int,
+  onClick: () -> Unit,
+) {
+  val interaction = remember { MutableInteractionSource() }
+  val hovered by interaction.collectIsHoveredAsState()
+  val colors = MaterialTheme.colorScheme
+  val container by
+    animateColorAsState(
+      targetValue =
+        when {
+          selected -> colors.secondaryContainer
+          hovered && enabled -> colors.surfaceContainerHigh
+          else -> colors.surfaceContainerLow
+        },
+      animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+      label = "provider row container",
+    )
+  Surface(
+    shape = segmentedRowShape(index, count),
+    color = container,
+    modifier = Modifier.fillMaxWidth().hoverable(interaction),
+  ) {
+    Row(
+      Modifier.fillMaxWidth()
+        .selectable(
+          selected = selected,
+          interactionSource = interaction,
+          indication = null,
+          enabled = enabled,
+          role = Role.RadioButton,
+          onClick = onClick,
+        )
+        .padding(horizontal = 12.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      RadioButton(selected = selected, onClick = null, enabled = radioEnabled)
+      Column(Modifier.padding(start = 12.dp)) {
+        Text(
+          stringResource(label),
+          style = MaterialTheme.typography.bodyLarge,
+          color = if (selected) colors.onSecondaryContainer else colors.onSurface,
+        )
+        if (provider == AiProvider.OLLAMA) {
+          Text(
+            stringResource(Res.string.ai_provider_ollama_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color =
+              if (selected) colors.onSecondaryContainer.copy(alpha = 0.8f)
+              else colors.onSurfaceVariant,
+          )
         }
       }
     }
-    if (state.provider == AiProvider.OLLAMA) local?.invoke()
   }
 }
 

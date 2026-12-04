@@ -18,8 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -28,6 +26,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -115,13 +116,18 @@ internal fun Result(
         stringResource(Res.string.models_result_no_samples, check.model) to
           MaterialTheme.colorScheme.onSurface
     }
-  Card(
-    colors =
-      CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+  Surface(
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
     shape = MaterialTheme.shapes.large,
+    modifier = Modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(title, style = MaterialTheme.typography.titleMedium, color = color)
+      Text(
+        title,
+        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+        fontWeight = FontWeight.SemiBold,
+        color = color,
+      )
       if (check.state == ModelCheckState.NO_SAMPLES) {
         Text(
           stringResource(Res.string.models_result_no_samples_text),
@@ -135,7 +141,7 @@ internal fun Result(
             check.checks,
             check.failedAnswers,
           ),
-          style = MaterialTheme.typography.bodyMedium,
+          style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
         )
       }
       if (check.secondsPerJob != null || check.secondsPerReview != null) {
@@ -145,7 +151,7 @@ internal fun Result(
             check.secondsPerJob?.let(::oneDecimal) ?: "–",
             check.secondsPerReview?.let(::oneDecimal) ?: "–",
           ),
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
         )
       }
       check.memoryGb?.let { memory ->
@@ -155,7 +161,7 @@ internal fun Result(
             oneDecimal(memory),
             oneDecimal(check.gpuMemoryGb ?: 0.0),
           ),
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
         )
       }
       val noAnswer = stringResource(Res.string.models_result_no_answer)
@@ -168,11 +174,14 @@ internal fun Result(
             miss.expected,
             miss.got ?: noAnswer,
           ),
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
         if (check.state == ModelCheckState.MATCH || check.state == ModelCheckState.PARTIAL) {
           Button(
             onClick = {
@@ -192,7 +201,7 @@ internal fun Result(
             Text(stringResource(Res.string.models_remove))
           }
         }
-        TextButton(
+        OutlinedButton(
           onClick = { onEvent(LocalModelsEvent.DismissResult) },
           shapes = ButtonDefaults.shapes(),
         ) {
@@ -354,7 +363,10 @@ internal fun Choice(selected: Boolean, title: String, detail: String, onClick: (
   ) {
     RadioButton(selected = selected, onClick = null)
     Column(Modifier.padding(start = 12.dp)) {
-      Text(title, style = MaterialTheme.typography.bodyMedium)
+      Text(
+        title,
+        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+      )
       Text(
         detail,
         style = MaterialTheme.typography.bodySmall,
