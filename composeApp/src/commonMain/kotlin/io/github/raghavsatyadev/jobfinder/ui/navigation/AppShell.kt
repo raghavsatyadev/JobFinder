@@ -63,8 +63,6 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigationevent.NavigationEvent
-import androidx.navigationevent.NavigationEventTransitionState
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
@@ -373,22 +371,19 @@ private fun Destinations(
         sharedTransitionScope = sharedScope,
         onBack = onBack,
       )
-    val navigationEventState = rememberNavigationEventState(sceneState)
-    NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = onBack)
-    val transitionState = navigationEventState.transitionState
-    val inPredictiveBack =
-      transitionState is NavigationEventTransitionState.InProgress &&
-        transitionState.latestEvent.swipeEdge != NavigationEvent.EDGE_NONE
+    val backEventState = rememberNavigationEventState(sceneState)
+    val idleNavEventState = rememberNavigationEventState(sceneState)
+    NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
 
     CompositionLocalProvider(
       LocalSharedTransitionScope provides sharedScope,
-      LocalPredictiveBackInProgress provides inPredictiveBack,
+      LocalPredictiveBackInProgress provides false,
       LocalBackStack provides backStack,
       LocalSideBySide provides (directive.maxHorizontalPartitions > 1),
     ) {
       NavDisplay(
         sceneState = sceneState,
-        navigationEventState = navigationEventState,
+        navigationEventState = idleNavEventState,
         transitionSpec = { sceneTransition(instant, initialState, targetState) },
         popTransitionSpec = { sceneTransition(instant, initialState, targetState) },
         predictivePopTransitionSpec = { sceneTransition(instant, initialState, targetState) },
