@@ -6,6 +6,7 @@
     <string name="improve_queued">Writing the changes. With the AI on this computer this takes a minute or two.</string>
     <string name="improve_no_review">The ATS review comes first. Wait for it to finish, then try again.</string>
     <string name="improve_failed">The AI gave no usable changes. Try again.</string>
+    <string name="improve_busy">Every AI model is busy or out of quota right now. Try again in a minute.</string>
     <string name="improve_load_failed">Could not reach the computer. Try again.</string>
     <string name="improve_none">No change keeps your resume true and fits this job better. The job asks for things your resume does not show; the review’s missing keywords list them.</string>
     <string name="improve_match">ATS match %1$d% → %2$d% with the ticked changes</string>

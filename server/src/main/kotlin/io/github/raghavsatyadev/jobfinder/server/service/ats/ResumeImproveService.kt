@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.jobfinder.server.service.ats
 
 import io.github.raghavsatyadev.jobfinder.server.ai.AiUsageRecorder
+import io.github.raghavsatyadev.jobfinder.server.ai.AllModelsBusyException
 import io.github.raghavsatyadev.jobfinder.server.ai.LlmClient
 import io.github.raghavsatyadev.jobfinder.server.ai.LlmException
 import io.github.raghavsatyadev.jobfinder.server.db.JobsDao
@@ -63,18 +64,31 @@ class ResumeImproveService(
 
   /** By job: the resume hash it was written for, and the plan (`null` when it failed). */
   private val plans = ConcurrentHashMap<Long, Pair<String, ResumeImprovement?>>()
+
+  /** Jobs whose last try failed only because every AI model was busy or out of quota. */
+  private val busyJobs = ConcurrentHashMap.newKeySet<Long>()
   private val json = Json { ignoreUnknownKeys = true }
 
   fun start(scope: CoroutineScope) {
     scope.launch {
-      events.events.collect { if (it == ServerEvent.ResumeChanged) plans.clear() }
+      events.events.collect {
+        if (it == ServerEvent.ResumeChanged) {
+          plans.clear()
+          busyJobs.clear()
+        }
+      }
     }
     scope.launch {
       for (jobId in queue) {
+        busyJobs.remove(jobId)
         try {
           write(jobId)
         } catch (e: CancellationException) {
           throw e
+        } catch (e: AllModelsBusyException) {
+          log.info("Resume fix plan for job {}: every AI model is busy: {}", jobId, e.message)
+          busyJobs += jobId
+          resumes.get()?.let { plans[jobId] = it.hash to null }
         } catch (e: Exception) {
           log.warn("Resume fix plan for job {} failed: {}", jobId, e.message)
           resumes.get()?.let { plans[jobId] = it.hash to null }
@@ -98,7 +112,7 @@ class ResumeImproveService(
         ImprovementStatus(ImprovementState.QUEUED, stored?.second)
       }
       stored == null -> ImprovementStatus(ImprovementState.NONE)
-      stored.second == null -> ImprovementStatus(ImprovementState.FAILED)
+      stored.second == null -> ImprovementStatus(ImprovementState.FAILED, busy = jobId in busyJobs)
       else -> ImprovementStatus(ImprovementState.READY, stored.second)
     }
   }

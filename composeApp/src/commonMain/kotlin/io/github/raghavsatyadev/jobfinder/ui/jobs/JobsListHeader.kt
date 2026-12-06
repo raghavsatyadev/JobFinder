@@ -126,17 +126,19 @@ internal fun ListHeader(
       if (state.activeFilterCount > 0)
         stringResource(Res.string.jobs_filters_active, state.activeFilterCount)
       else stringResource(Res.string.jobs_filters)
-    FilledTonalIconButton(
-      onClick = onOpenFilters,
-      shapes = IconButtonDefaults.shapes(),
-      modifier = Modifier.semantics { contentDescription = filterLabel },
-    ) {
-      BadgedBox(
-        badge = {
-          if (state.activeFilterCount > 0) Badge { Text("${state.activeFilterCount}") }
-        }
+    IconTooltip(filterLabel) {
+      FilledTonalIconButton(
+        onClick = onOpenFilters,
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.semantics { contentDescription = filterLabel },
       ) {
-        Icon(vectorResource(Res.drawable.ic_filter_list_filled), contentDescription = null)
+        BadgedBox(
+          badge = {
+            if (state.activeFilterCount > 0) Badge { Text("${state.activeFilterCount}") }
+          }
+        ) {
+          Icon(vectorResource(Res.drawable.ic_filter_list_filled), contentDescription = null)
+        }
       }
     }
     SortMenu(state.filter.sort) { onEvent(JobsListEvent.SetSort(it)) }

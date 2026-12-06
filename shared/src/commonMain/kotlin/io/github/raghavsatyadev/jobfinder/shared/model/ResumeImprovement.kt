@@ -95,6 +95,11 @@ enum class ImprovementState {
 data class ImprovementStatus(
   val state: ImprovementState,
   val improvement: ResumeImprovement? = null,
+  /**
+   * With [ImprovementState.FAILED]: every AI model was busy or out of quota, so the model did not
+   * answer badly; asking again in a minute works.
+   */
+  val busy: Boolean = false,
 )
 
 /** `POST /jobs/{id}/improve/text`: the edits to apply. */

@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_close
 import io.github.raghavsatyadev.jobfinder.resources.improve_blanks
+import io.github.raghavsatyadev.jobfinder.resources.improve_busy
 import io.github.raghavsatyadev.jobfinder.resources.improve_copied
 import io.github.raghavsatyadev.jobfinder.resources.improve_copy
 import io.github.raghavsatyadev.jobfinder.resources.improve_failed
@@ -172,7 +173,11 @@ fun ResumeImproveContent(
             LuminousReasoningStrip()
           }
           state.status.state == ImprovementState.FAILED ->
-            Muted(stringResource(Res.string.improve_failed))
+            Muted(
+              stringResource(
+                if (state.status.busy) Res.string.improve_busy else Res.string.improve_failed
+              )
+            )
           plan != null && plan.edits.isEmpty() -> Muted(stringResource(Res.string.improve_none))
           plan != null -> {
             Text(

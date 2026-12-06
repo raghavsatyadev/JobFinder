@@ -135,13 +135,15 @@ internal fun LinksToolbar(
     val filterLabel =
       if (active > 0) stringResource(Res.string.links_filters_active, active)
       else stringResource(Res.string.links_filters)
-    FilledTonalIconButton(
-      onClick = { showFilters = true },
-      shapes = IconButtonDefaults.shapes(),
-      modifier = Modifier.semantics { contentDescription = filterLabel },
-    ) {
-      BadgedBox(badge = { if (active > 0) Badge { Text("$active") } }) {
-        Icon(vectorResource(Res.drawable.ic_filter_list_filled), contentDescription = null)
+    IconTooltip(filterLabel) {
+      FilledTonalIconButton(
+        onClick = { showFilters = true },
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.semantics { contentDescription = filterLabel },
+      ) {
+        BadgedBox(badge = { if (active > 0) Badge { Text("$active") } }) {
+          Icon(vectorResource(Res.drawable.ic_filter_list_filled), contentDescription = null)
+        }
       }
     }
     SortMenu(view, onChange)
