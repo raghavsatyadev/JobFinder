@@ -15,9 +15,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
@@ -65,8 +63,6 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigationevent.NavigationEvent
-import androidx.navigationevent.NavigationEventTransitionState
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
@@ -82,7 +78,6 @@ import io.github.raghavsatyadev.jobfinder.resources.nav_links
 import io.github.raghavsatyadev.jobfinder.resources.nav_settings
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalEntryVisibilityScope
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalFloatingBarSpace
-import io.github.raghavsatyadev.jobfinder.ui.components.LocalPredictiveBackInProgress
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalScrollBars
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalSharedTransitionScope
 import io.github.raghavsatyadev.jobfinder.ui.components.ScrollBars
@@ -376,34 +371,24 @@ private fun Destinations(
         onBack = onBack,
       )
     val backEventState = rememberNavigationEventState(sceneState)
-    val idleNavEventState = rememberNavigationEventState(sceneState)
     NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
-    val isEdgeSwipe =
-      (backEventState.transitionState as? NavigationEventTransitionState.InProgress)
-        ?.latestEvent
-        ?.swipeEdge
-        ?.let { it != NavigationEvent.EDGE_NONE } == true
+    // NavDisplay always gets this one state object (swapping it mid-swipe stops the screen
+    // following the finger). Every back, whether the edge swipe, the back key or the in-app button,
+    // plays the way-in transform in reverse, shared elements included. The swipe scrubs it under
+    // the finger; the key and the button play it in full.
 
     CompositionLocalProvider(
       LocalSharedTransitionScope provides sharedScope,
-      LocalPredictiveBackInProgress provides isEdgeSwipe,
       LocalBackStack provides backStack,
       LocalSideBySide provides (directive.maxHorizontalPartitions > 1),
     ) {
       NavDisplay(
         sceneState = sceneState,
-        navigationEventState = if (isEdgeSwipe) backEventState else idleNavEventState,
-        transitionSpec = { sceneTransition(instant, initialState, targetState) },
-        popTransitionSpec = { sceneTransition(instant, initialState, targetState) },
-        predictivePopTransitionSpec = { edge ->
-          if (instant) EnterTransition.None togetherWith ExitTransition.None
-          else {
-            val dir = if (edge == NavigationEvent.EDGE_RIGHT) -1 else 1
-            fadeIn(tween(260)) togetherWith
-              (scaleOut(tween(260), targetScale = 0.9f) +
-                slideOutHorizontally(tween(260)) { (it * 0.1f).toInt() * dir } +
-                fadeOut(tween(260)))
-          }
+        navigationEventState = backEventState,
+        transitionSpec = { sceneTransition(instant || !animate, initialState, targetState) },
+        popTransitionSpec = { sceneTransition(instant || !animate, initialState, targetState) },
+        predictivePopTransitionSpec = {
+          sceneTransition(instant || !animate, initialState, targetState)
         },
       )
     }
