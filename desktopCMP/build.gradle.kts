@@ -349,42 +349,5 @@ tasks.register<JavaExec>("resumePdfProbe") {
   )
 }
 
-/**
- * ProGuard cannot read the Kotlin 2.5 stdlib's metadata yet (proguard-core 9.4 fails on a new
- * contract effect). It only reads metadata when `kotlin.Metadata` is kept, and Compose's default
- * rules keep all of `kotlin.**`, so the release build uses a copy of those rules without it. The
- * app does no full Kotlin reflection, so the stripped metadata is not missed.
- */
-val composeRulesWithoutMetadata by tasks.registering {
-  val unpacked =
-    tasks.named("unpackDefaultComposeDesktopJvmApplicationResources").map {
-      it.outputs.files.asFileTree.matching { include("**/default-compose-desktop-rules.pro") }
-    }
-  val out = layout.buildDirectory.file("compose/proguard/compose-rules.pro")
-  inputs.files(unpacked)
-  outputs.file(out)
-  doLast {
-    val original = unpacked.get().singleFile
-    val text = original.readText()
-    val keepKotlin = "-keep class kotlin.** { *; }"
-    check(keepKotlin in text) { "Compose's ProGuard rules changed: recheck $original" }
-    out
-      .get()
-      .asFile
-      .writeText(text.replace(keepKotlin, "-keep class !kotlin.Metadata,kotlin.** { *; }"))
-  }
-}
-
-// After the Compose plugin, which sets its own rules file in afterEvaluate.
-afterEvaluate {
-  tasks
-    .withType<org.jetbrains.compose.desktop.application.tasks.AbstractProguardTask>()
-    .configureEach {
-      defaultComposeRulesFile.set(
-        composeRulesWithoutMetadata.map { RegularFile { it.outputs.files.singleFile } }
-      )
-    }
-}
-
 // The Windows Store package of the release build (`packageMsix`).
 apply(from = "msix.gradle.kts")
