@@ -47,6 +47,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_backup_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_computer_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_contrast_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_description_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_edit_note_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_keyboard_arrow_right_filled
@@ -59,6 +60,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_travel_explore_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_view_agenda_filled
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_agents
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_ai
+import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_appearance
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_backup
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_computers
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_form_answers
@@ -74,6 +76,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_search_clear
 import io.github.raghavsatyadev.jobfinder.resources.settings_search_none
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_agents
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_ai
+import io.github.raghavsatyadev.jobfinder.resources.settings_section_appearance
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_backup
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_desktop
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_form_answers
@@ -84,6 +87,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_section_resume
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_scanning
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_agents
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_ai
+import io.github.raghavsatyadev.jobfinder.resources.settings_summary_appearance
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_backup
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_computers
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_form_answers
@@ -114,6 +118,12 @@ enum class SettingsSection(
     Res.string.settings_summary_scanning,
     Res.string.settings_keywords_scanning,
     Res.drawable.ic_travel_explore_filled,
+  ),
+  APPEARANCE(
+    Res.string.settings_section_appearance,
+    Res.string.settings_summary_appearance,
+    Res.string.settings_keywords_appearance,
+    Res.drawable.ic_contrast_filled,
   ),
   LAYOUT(
     Res.string.settings_section_layout,
@@ -188,6 +198,7 @@ internal fun settingsEntries(
 ): List<SectionEntry> = buildList {
   val scanner: ScannerSettings? = state.scanner
   add(SectionEntry(SettingsSection.SCANNING) { ScanningSection(scanner, onEvent) })
+  add(SectionEntry(SettingsSection.APPEARANCE) { AppearanceSection() })
   layout?.let { add(SectionEntry(SettingsSection.LAYOUT, it)) }
   if (ai != null || keys != null) add(SectionEntry(SettingsSection.AI) { AiSection(ai, keys) })
   resume?.let { add(SectionEntry(SettingsSection.RESUME, it)) }

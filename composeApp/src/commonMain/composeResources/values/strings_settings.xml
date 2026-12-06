@@ -8,6 +8,13 @@
     <string name="settings_pick_title">Pick a section</string>
     <string name="settings_pick_hint">Select a section on the left to change its settings here.</string>
     <string name="settings_summary_scanning">How often to scan, sleep, sound and clean-up</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_summary_appearance">Light, dark or follow the system</string>
+    <string name="settings_keywords_appearance">theme, dark, light, night, dark mode, colours, colors, appearance, system</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
     <string name="settings_summary_layout">The order of the parts of a job</string>
     <string name="settings_summary_ai">The model that reads jobs, and free online keys</string>
     <string name="settings_summary_resume">The resume jobs are matched against</string>

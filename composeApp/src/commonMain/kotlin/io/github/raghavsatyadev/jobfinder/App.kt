@@ -52,6 +52,8 @@ import io.github.raghavsatyadev.jobfinder.ui.sample.SampleModeBanner
 import io.github.raghavsatyadev.jobfinder.ui.settings.AiProblemsWarning
 import io.github.raghavsatyadev.jobfinder.ui.setup.SetupDialog
 import io.github.raghavsatyadev.jobfinder.ui.theme.AppTheme
+import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeRevealHost
+import io.github.raghavsatyadev.jobfinder.ui.theme.savedDarkTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -74,39 +76,44 @@ fun App(navigation: Flow<TopLevel> = emptyFlow()) {
   val doctor = remember(koin) { koin.getOrNull<ConnectionDoctor>() }
   val copy = remember(koin) { koin.getOrNull<PhoneCopy>() }
   val setup = remember(koin) { koin.getOrNull<SetupAssistant>() }
-  AppTheme {
-    if (pairing == null) {
-      // "Open settings" in the AI warning switches tabs the way a notification does.
-      val local = remember { MutableSharedFlow<TopLevel>(extraBufferCapacity = 1) }
-      val tabs = remember(navigation) { merge(navigation, local) }
-      val sample = remember(koin) { koin.getOrNull<SampleMode>()?.takeIf { it.active } }
-      if (sample == null) {
-        AppShell(navigation = tabs)
-      } else {
-        Column {
-          SampleModeBanner(sample)
-          Box(Modifier.consumeWindowInsets(WindowInsets.statusBars)) { AppShell(navigation = tabs) }
+  val dark = savedDarkTheme()
+  ThemeRevealHost(themeKey = dark) {
+    AppTheme(darkTheme = dark) {
+      if (pairing == null) {
+        // "Open settings" in the AI warning switches tabs the way a notification does.
+        val local = remember { MutableSharedFlow<TopLevel>(extraBufferCapacity = 1) }
+        val tabs = remember(navigation) { merge(navigation, local) }
+        val sample = remember(koin) { koin.getOrNull<SampleMode>()?.takeIf { it.active } }
+        if (sample == null) {
+          AppShell(navigation = tabs)
+        } else {
+          Column {
+            SampleModeBanner(sample)
+            Box(Modifier.consumeWindowInsets(WindowInsets.statusBars)) {
+              AppShell(navigation = tabs)
+            }
+          }
         }
-      }
-      val aiProblems = remember(koin) { koin.getOrNull<AiProblems>() }
-      if (aiProblems != null) {
-        AiProblemsWarning(aiProblems) { local.tryEmit(TopLevel.Settings) }
-      }
-      if (setup != null) {
-        val setupVisible by setup.visible.collectAsStateWithLifecycle()
-        if (setupVisible) SetupDialog()
-      }
-    } else {
-      val address by pairing.address.collectAsStateWithLifecycle()
-      val adding by pairing.adding.collectAsStateWithLifecycle()
-      // Back on the pairing screen opened to add a computer returns to the app.
-      NavigationBackHandler(
-        state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = adding,
-        onBackCompleted = { pairing.showPairingScreen(false) },
-      )
-      AnimatedContent(address != null && !adding, label = "pairing") { paired ->
-        if (paired) PairedApp(pairing, doctor, copy, navigation) else PairingScreen()
+        val aiProblems = remember(koin) { koin.getOrNull<AiProblems>() }
+        if (aiProblems != null) {
+          AiProblemsWarning(aiProblems) { local.tryEmit(TopLevel.Settings) }
+        }
+        if (setup != null) {
+          val setupVisible by setup.visible.collectAsStateWithLifecycle()
+          if (setupVisible) SetupDialog()
+        }
+      } else {
+        val address by pairing.address.collectAsStateWithLifecycle()
+        val adding by pairing.adding.collectAsStateWithLifecycle()
+        // Back on the pairing screen opened to add a computer returns to the app.
+        NavigationBackHandler(
+          state = rememberNavigationEventState(NavigationEventInfo.None),
+          isBackEnabled = adding,
+          onBackCompleted = { pairing.showPairingScreen(false) },
+        )
+        AnimatedContent(address != null && !adding, label = "pairing") { paired ->
+          if (paired) PairedApp(pairing, doctor, copy, navigation) else PairingScreen()
+        }
       }
     }
   }

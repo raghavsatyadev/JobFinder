@@ -3,13 +3,16 @@ package io.github.raghavsatyadev.jobfinder
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -20,6 +23,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.raghavsatyadev.jobfinder.pairing.LocalNetworkAccess
 import io.github.raghavsatyadev.jobfinder.ui.navigation.TopLevel
 import io.github.raghavsatyadev.jobfinder.ui.platform.PhonePairing
+import io.github.raghavsatyadev.jobfinder.ui.theme.savedDarkTheme
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
@@ -48,6 +52,12 @@ class MainActivity : ComponentActivity() {
     setContent {
       // Test tags become resource ids, so Maestro flows can find job cards.
       Box(Modifier.semantics { testTagsAsResourceId = true }) { App(navigation = navigation) }
+      // Status and navigation bar icons follow the app's saved light/dark choice.
+      val dark = savedDarkTheme()
+      LaunchedEffect(dark) {
+        val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+      }
     }
     pairing?.let(::watchPairing)
   }

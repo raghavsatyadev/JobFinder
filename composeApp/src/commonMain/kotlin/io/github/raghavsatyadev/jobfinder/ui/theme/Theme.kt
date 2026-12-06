@@ -2,7 +2,6 @@
 
 package io.github.raghavsatyadev.jobfinder.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -22,12 +21,13 @@ private val appShapes =
   )
 
 /**
- * The app theme: Material 3 Expressive with the expressive motion scheme. [reduceMotion] is the
- * in-app "reduce motion" choice, read through [animationsEnabled].
+ * The app theme: Material 3 Expressive with the expressive motion scheme, light or dark as saved in
+ * [ThemeStore]. [reduceMotion] is the in-app "reduce motion" choice, read through
+ * [animationsEnabled].
  */
 @Composable
 fun AppTheme(
-  darkTheme: Boolean = isSystemInDarkTheme(),
+  darkTheme: Boolean = savedDarkTheme(),
   reduceMotion: Boolean = false,
   content: @Composable () -> Unit,
 ) {
