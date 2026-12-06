@@ -12,6 +12,7 @@ kotlin { jvmToolchain(21) }
 val PROGUARD_VERSION = "7.10.0"
 
 val isLinux = System.getProperty("os.name").startsWith("Linux")
+val isWindows = System.getProperty("os.name").startsWith("Windows")
 val isMac = System.getProperty("os.name").startsWith("Mac")
 
 dependencies {
@@ -70,6 +71,12 @@ val jcefJvmArgs =
     "--enable-native-access=ALL-UNNAMED",
   )
 
+/** True when this Gradle invocation builds an installer or app image (not a dev `run`). */
+val packagingRequested =
+  gradle.startParameter.taskNames.any {
+    it.contains("package", ignoreCase = true) || it.contains("Distributable", ignoreCase = true)
+  }
+
 val isDevVariant = providers.gradleProperty("appVariant").orNull.equals("dev", ignoreCase = true)
 val desktopAppName =
   if (isDevVariant) "${libs.versions.releaseAppName.get()} [D]"
@@ -96,17 +103,29 @@ compose.desktop {
     jvmArgs += jcefJvmArgs
     // Without a cap the JVM may grow its heap to a quarter of the PC's memory.
     jvmArgs += "-Xmx1g"
+    // AppCDS: the JVM writes a class-data archive on the first exit and maps it on later starts,
+    // which shortens startup. Only the Windows installer: it is a per-user install, so the app
+    // folder (`$APPDIR`, %LOCALAPPDATA%/JobFinder/app) is writable without admin. The .deb lands
+    // in /opt and a macOS app in /Applications, which a normal user cannot write, so those skip
+    // it. Dev runs (`run`) skip it too: `$APPDIR` only exists in the packaged launcher. If the
+    // archive cannot be written the JVM just starts without it. (`packageMsix` strips the flags:
+    // a Store install is read-only.)
+    if (isWindows && packagingRequested) {
+      jvmArgs +=
+        listOf("-XX:+AutoCreateSharedArchive", "-XX:SharedArchiveFile=\$APPDIR/jobfinder.jsa")
+    }
     // The menu bar and Dock name in dev runs; the packaged app takes its bundle's name.
     if (isMac)
       jvmArgs +=
         listOf("-Xdock:name=$desktopAppName", "-Dapple.awt.application.name=$desktopAppName")
-    // `packageReleaseMsi`: ProGuard drops unused classes (most of the extended icons). Shrink
-    // only: obfuscation and optimization break the libraries that load classes by name.
+    // `packageReleaseMsi`: ProGuard drops unused classes (most of the extended icons) and
+    // optimizes the rest. Not obfuscated, and `proguard-rules.pro` keeps the libraries that load
+    // classes by name (Ktor, Netty, coroutines, serialization) and limits which optimizations run.
     buildTypes.release.proguard {
       version.set(PROGUARD_VERSION)
       configurationFiles.from(project.file("proguard-rules.pro"))
       obfuscate.set(false)
-      optimize.set(false)
+      optimize.set(true)
     }
     nativeDistributions {
       targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg)
@@ -156,9 +175,54 @@ compose.desktop {
       }
       // From `./gradlew :desktopCMP:suggestRuntimeModules`, plus java.logging (jcefmaven logs with
       // java.util.logging).
-      modules("java.instrument", "java.logging", "java.net.http", "java.sql", "jdk.unsupported")
+      // java.management: StartupLog reads the JVM start time.
+      modules(
+        "java.instrument",
+        "java.logging",
+        "java.management",
+        "java.net.http",
+        "java.sql",
+        "jdk.unsupported",
+      )
     }
   }
+}
+
+/**
+ * ProGuard cannot read the Kotlin stdlib's metadata yet when it is new (proguard-core fails on a
+ * new contract effect). It only reads metadata when `kotlin.Metadata` is kept, and Compose's
+ * default rules keep all of `kotlin.**`, so the release build uses a copy of those rules without
+ * it. The app does no full Kotlin reflection, so the stripped metadata is not missed.
+ */
+val composeRulesWithoutMetadata by tasks.registering {
+  val unpacked =
+    tasks.named("unpackDefaultComposeDesktopJvmApplicationResources").map {
+      it.outputs.files.asFileTree.matching { include("**/default-compose-desktop-rules.pro") }
+    }
+  val out = layout.buildDirectory.file("compose/proguard/compose-rules.pro")
+  inputs.files(unpacked)
+  outputs.file(out)
+  doLast {
+    val original = unpacked.get().singleFile
+    val text = original.readText()
+    val keepKotlin = "-keep class kotlin.** { *; }"
+    check(keepKotlin in text) { "Compose's ProGuard rules changed: recheck $original" }
+    out
+      .get()
+      .asFile
+      .writeText(text.replace(keepKotlin, "-keep class !kotlin.Metadata,kotlin.** { *; }"))
+  }
+}
+
+// After the Compose plugin, which sets its own rules file in afterEvaluate.
+afterEvaluate {
+  tasks
+    .withType<org.jetbrains.compose.desktop.application.tasks.AbstractProguardTask>()
+    .configureEach {
+      defaultComposeRulesFile.set(
+        composeRulesWithoutMetadata.map { RegularFile { it.outputs.files.singleFile } }
+      )
+    }
 }
 
 // Dev commands (`--args="capture <url> <out.html>"`) take paths relative to where Gradle started.

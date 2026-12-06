@@ -7,6 +7,7 @@ plugins {
   alias(libs.plugins.hotswan.compiler)
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.ksp)
+  alias(libs.plugins.baselineprofile)
   alias(libs.plugins.screenshot)
 }
 
@@ -72,12 +73,29 @@ android {
         signingConfig = signingConfigs.getByName("release")
       }
     }
+    // Minified like release but installable without secret.properties: what :baselineprofile
+    // generates against and measures. Same app id as release.
+    create("benchmark") {
+      initWith(getByName("release"))
+      matchingFallbacks += listOf("release")
+      signingConfig = signingConfigs.getByName("debug")
+      isDebuggable = false
+    }
   }
   packaging {
     // DebugProbesKt.bin is only read by the coroutines debug agent, which the app never attaches.
     resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin") }
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+}
+
+// Profile source lives in androidCMP/src/<variant>/generated/baselineProfiles and is generated on
+// demand (:androidCMP:generateBaselineProfile), never during a normal build.
+baselineProfile {
+  automaticGenerationDuringBuild = false
+  saveInSrc = true
+  mergeIntoMain = true
+  dexLayoutOptimization = true
 }
 
 androidComponents {
@@ -104,6 +122,8 @@ dependencies {
   implementation(libs.compose.components.resources.mp)
   implementation(libs.androidx.room3.runtime)
   implementation(libs.androidx.appfunctions)
+  implementation(libs.androidx.profileinstaller)
+  "baselineProfile"(projects.baselineprofile)
   ksp(libs.androidx.appfunctions.compiler)
   debugImplementation(libs.compose.ui.tooling)
 

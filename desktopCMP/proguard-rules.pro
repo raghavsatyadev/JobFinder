@@ -1,7 +1,14 @@
-# Desktop release: ProGuard shrinks only (no obfuscation or optimization, see build.gradle.kts), on
+# Desktop release: ProGuard shrinks and optimizes, no obfuscation (see build.gradle.kts), on
 # top of Compose's default rules. Unlike R8 on Android, it does not read the libraries' own rules,
 # so the libraries that load classes by name, through ServiceLoader or from native code are kept
 # whole here.
+
+# --- Optimization: the same conservative set Android's proguard-android-optimize.txt uses. ---
+# Field changes, class merging and the arithmetic / cast simplifications are what break code that
+# reaches classes by name or through reflection.
+-optimizations !code/simplification/arithmetic,!code/simplification/cast,!field/*,!class/merging/*
+-optimizationpasses 2
+-allowaccessmodification
 
 # --- Our code: Koin, kotlinx.serialization and Room reach parts of it by name. ---
 -keep class io.github.raghavsatyadev.jobfinder.** { *; }
@@ -22,6 +29,18 @@
 
 # --- Shrinking drops interfaces that default methods call through (VerifyError in JobSupport). ---
 -keep class kotlinx.coroutines.** { *; }
+
+# --- Ktor, Netty, coroutines and serialization are read through ServiceLoader, reflection or
+# --- field updaters, so their members must survive optimization, not just their classes. ---
+-keepclassmembers class io.ktor.** { *; }
+-keepclassmembers class io.netty.** { *; }
+-keepnames class io.netty.** { *; }
+-keepnames class kotlinx.coroutines.internal.MainDispatcherFactory
+-keepnames class kotlinx.coroutines.CoroutineExceptionHandler
+-keep class * implements kotlinx.coroutines.internal.MainDispatcherFactory { *; }
+-keep class * implements kotlinx.coroutines.CoroutineExceptionHandler { *; }
+-keepclassmembers class kotlinx.coroutines.** { volatile <fields>; }
+-keepclassmembers class kotlinx.coroutines.** { *** *Updater*; }
 
 # --- Loaded by name or through ServiceLoader. ---
 -keep class io.netty.** { *; }

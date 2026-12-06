@@ -26,4 +26,13 @@ rootProject.buildFileName = "project.gradle.kts"
 
 rootProject.name = "jobfinder"
 
-include(":shared", ":composeApp", ":server", ":desktopCMP", ":androidCMP", ":iosCMP", ":migrator")
+include(
+  ":shared",
+  ":composeApp",
+  ":server",
+  ":desktopCMP",
+  ":androidCMP",
+  ":baselineprofile",
+  ":iosCMP",
+  ":migrator",
+)

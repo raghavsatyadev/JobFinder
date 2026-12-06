@@ -22,6 +22,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -70,13 +71,18 @@ import org.koin.compose.getKoin
  * desktop the setup assistant shows over the app while it is open. In sample mode a banner says so.
  */
 @Composable
-fun App(navigation: Flow<TopLevel> = emptyFlow()) {
+fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Unit = {}) {
   val koin = getKoin()
   val pairing = remember(koin) { koin.getOrNull<PhonePairing>() }
   val doctor = remember(koin) { koin.getOrNull<ConnectionDoctor>() }
   val copy = remember(koin) { koin.getOrNull<PhoneCopy>() }
   val setup = remember(koin) { koin.getOrNull<SetupAssistant>() }
   val dark = savedDarkTheme()
+  // Android reports this to the system as "fully drawn" (ReportDrawnWhen in MainActivity).
+  LaunchedEffect(Unit) {
+    withFrameNanos {}
+    onFirstContentLoaded()
+  }
   ThemeRevealHost(themeKey = dark) {
     AppTheme(darkTheme = dark) {
       if (pairing == null) {

@@ -46,6 +46,7 @@ import io.github.raghavsatyadev.jobfinder.desktop.setup.DesktopSetupAssistant
 import io.github.raghavsatyadev.jobfinder.desktop.setup.NetworkSetup
 import io.github.raghavsatyadev.jobfinder.desktop.setup.PowerShell
 import io.github.raghavsatyadev.jobfinder.desktop.setup.SetupMemory
+import io.github.raghavsatyadev.jobfinder.desktop.system.LogStartupTime
 import io.github.raghavsatyadev.jobfinder.desktop.system.ProcessPriority
 import io.github.raghavsatyadev.jobfinder.desktop.system.SleepBlocker
 import io.github.raghavsatyadev.jobfinder.desktop.system.TrayIcon
@@ -277,7 +278,10 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
               visible = true
             }
           }
-          AppWindowFrame(APP_NAME, windowMotion) { App(navigation = windows.destinations) }
+          AppWindowFrame(APP_NAME, windowMotion) {
+            App(navigation = windows.destinations)
+            LogStartupTime()
+          }
           // Outside App(): give the approval dialogs the app's theme, dark included.
           AppTheme {
             PairingApproval(pairing, windows, tray)
