@@ -57,6 +57,32 @@ object McpPrompts {
         """
           .trimIndent()
       },
+      McpPrompt(
+        "check_job_fit",
+        "Evaluate how well the user's resume fits a job posting with a 0-10 score, strong matches, categorized gaps with interview framing, and a Yes/Maybe/Probably not gut check.",
+        listOf(
+          McpPromptArgument(
+            "job",
+            "Job URL, job description text, or JobFinder job id to evaluate.",
+          )
+        ),
+      ) { args ->
+        val jobInput = args["job"]?.takeIf { it.isNotBlank() }
+        """
+        Evaluate my fit for this job against my resume.
+        1. Call get_resume to read my current resume (and if a JobFinder job id is given, read it with get_job).
+        2. From the job posting, separate required vs preferred qualifications, core responsibilities/scope, and experience level/years.
+        3. Match against my resume, weighting required higher than preferred and crediting adjacent/transferable skills.
+        4. Present:
+           - Fit score (0-10) + 1-sentence rationale
+           - Gut-check recommendation: Yes / Maybe / Probably not with concise reasoning
+           - Strong matches table (requirement, priority, resume evidence)
+           - Possible gaps table categorized as Skill gap, Experience gap, or Credential gap, with how to address each gap in an interview
+           - Actionable follow-up: key talking points, resume keywords to weave in, and positive gap framing.
+        ${jobInput?.let { "Job to evaluate:\n$it" } ?: "Ask me to paste the job description or give a JobFinder job id."}
+        """
+          .trimIndent()
+      },
     )
 
   private fun focus(args: Map<String, String>): String =

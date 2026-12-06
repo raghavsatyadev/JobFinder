@@ -3,9 +3,15 @@ package io.github.raghavsatyadev.jobfinder.server.service.ats
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsKeyword
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordCategory
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordMatch
+import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
 
 /** A keyword the model took from the job description, with the synonyms that earn half credit. */
-data class JobKeyword(val term: String, val category: KeywordCategory, val synonyms: List<String>)
+data class JobKeyword(
+  val term: String,
+  val category: KeywordCategory,
+  val synonyms: List<String>,
+  val priority: KeywordPriority = KeywordPriority.REQUIRED,
+)
 
 /**
  * The reproducible part of the review: whether each keyword is in the resume. Conservative like a
@@ -33,7 +39,13 @@ object KeywordMatcher {
       .map { keyword ->
         val exact = count(cv, normalize(keyword.term))
         if (exact > 0) {
-          AtsKeyword(keyword.term, keyword.category, KeywordMatch.EXACT, count = exact)
+          AtsKeyword(
+            keyword.term,
+            keyword.category,
+            KeywordMatch.EXACT,
+            count = exact,
+            priority = keyword.priority,
+          )
         } else {
           val synonym =
             keyword.synonyms
@@ -47,26 +59,45 @@ object KeywordMatcher {
               KeywordMatch.PARTIAL,
               matchedAs = synonym.first,
               count = synonym.second,
+              priority = keyword.priority,
             )
           } else {
-            AtsKeyword(keyword.term, keyword.category, KeywordMatch.MISSING)
+            AtsKeyword(
+              keyword.term,
+              keyword.category,
+              KeywordMatch.MISSING,
+              priority = keyword.priority,
+            )
           }
         }
       }
       .toList()
   }
 
-  /** `(exact + 0.5 × partial) / total`, as a whole percentage. */
+  /**
+   * Weighted `(exact + 0.5 × partial)` percentage: required keywords weigh twice as much as
+   * preferred ones.
+   */
   fun matchPercent(keywords: List<AtsKeyword>): Int {
     if (keywords.isEmpty()) return 0
-    val credit = keywords.sumOf {
-      when (it.match) {
-        KeywordMatch.EXACT -> 1.0
-        KeywordMatch.PARTIAL -> 0.5
-        KeywordMatch.MISSING -> 0.0
-      }
+    var earned = 0.0
+    var possible = 0.0
+    for (kw in keywords) {
+      val weight =
+        when (kw.priority) {
+          KeywordPriority.REQUIRED -> 2.0
+          KeywordPriority.PREFERRED -> 1.0
+        }
+      possible += weight
+      earned +=
+        weight *
+          when (kw.match) {
+            KeywordMatch.EXACT -> 1.0
+            KeywordMatch.PARTIAL -> 0.5
+            KeywordMatch.MISSING -> 0.0
+          }
     }
-    return Math.round(credit * 100 / keywords.size).toInt()
+    return if (possible == 0.0) 0 else Math.round(earned * 100 / possible).toInt()
   }
 
   /** Lower case, with `-`, `_` and `/` as spaces and runs of spaces collapsed. */

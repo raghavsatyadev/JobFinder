@@ -9,9 +9,14 @@ import io.github.raghavsatyadev.jobfinder.shared.model.AiProvider
 import io.github.raghavsatyadev.jobfinder.shared.model.AiRouting
 import io.github.raghavsatyadev.jobfinder.shared.model.BackupApiKey
 import io.github.raghavsatyadev.jobfinder.shared.model.FormAnswer
+import io.github.raghavsatyadev.jobfinder.shared.model.GapCategory
+import io.github.raghavsatyadev.jobfinder.shared.model.GapScript
 import io.github.raghavsatyadev.jobfinder.shared.model.ImprovedResume
 import io.github.raghavsatyadev.jobfinder.shared.model.ImprovementState
 import io.github.raghavsatyadev.jobfinder.shared.model.ImprovementStatus
+import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrep
+import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepState
+import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.LinkedInSummary
 import io.github.raghavsatyadev.jobfinder.shared.model.MakeResumePdf
 import io.github.raghavsatyadev.jobfinder.shared.model.PromptId
@@ -21,6 +26,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.ResumePdfPrefs
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumePdfStatus
 import io.github.raghavsatyadev.jobfinder.shared.repository.AiPromptsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.FormAnswersRepository
+import io.github.raghavsatyadev.jobfinder.shared.repository.InterviewPrepRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumeImproveRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumePdfRepository
 import io.github.raghavsatyadev.jobfinder.ui.fake.DemoData
@@ -61,6 +67,7 @@ fun demoDesktopModule(setup: FakeSetupAssistant): Module = module {
   single<AiPromptsRepository> { DemoPrompts }
   single<FormAnswersRepository> { DemoFormAnswers }
   single<ResumeImproveRepository> { DemoImprove }
+  single<InterviewPrepRepository> { DemoInterviewPrep }
   single<SetupAssistant> { setup }
   single<ResumePdfRepository> { DemoPdfs }
   single<FilePicker> { DemoPicker }
@@ -212,4 +219,30 @@ private object DemoImprove : ResumeImproveRepository {
 
   override suspend fun improvedResume(jobId: Long, edits: List<Int>) =
     ImprovedResume(DemoData.RESUME_TEXT)
+}
+
+private object DemoInterviewPrep : InterviewPrepRepository {
+  override suspend fun requestPrep(jobId: Long, write: Boolean) =
+    InterviewPrepStatus(
+      InterviewPrepState.READY,
+      InterviewPrep(
+        jobId = jobId,
+        talkingPoints =
+          listOf(
+            "Lead with cross-platform Compose UI and offline-first sync experience.",
+            "Highlight measurable startup and reliability improvements in production.",
+          ),
+        gapScripts =
+          listOf(
+            GapScript(
+              category = GapCategory.SKILL,
+              gap = "GraphQL not listed directly",
+              framing =
+                "Highlight typed Ktor/REST schema work and fast ramp-up on query languages.",
+            )
+          ),
+        keywordsToWeave = listOf("Kotlin", "Jetpack Compose", "Coroutines", "Offline sync"),
+        createdAt = SampleData.NOW,
+      ),
+    )
 }

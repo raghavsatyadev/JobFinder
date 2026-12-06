@@ -51,6 +51,7 @@ import io.github.raghavsatyadev.jobfinder.server.service.NewJobsRecheck
 import io.github.raghavsatyadev.jobfinder.server.service.NoteFiles
 import io.github.raghavsatyadev.jobfinder.server.service.OllamaJobCheck
 import io.github.raghavsatyadev.jobfinder.server.service.ats.AtsService
+import io.github.raghavsatyadev.jobfinder.server.service.ats.InterviewPrepService
 import io.github.raghavsatyadev.jobfinder.server.service.ats.OllamaAtsModel
 import io.github.raghavsatyadev.jobfinder.server.service.ats.ResumeImproveService
 import io.github.raghavsatyadev.jobfinder.server.service.ghost.CareersMatcher
@@ -71,6 +72,7 @@ import io.github.raghavsatyadev.jobfinder.shared.repository.BackupRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.FormAnswersRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.GhostRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.InsightsRepository
+import io.github.raghavsatyadev.jobfinder.shared.repository.InterviewPrepRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.JobReportRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.JobsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.LinksRepository
@@ -345,6 +347,18 @@ fun serverModule(dataDir: File) = module {
       )
       .also { it.start(get(ATS_SCOPE)) }
   } bind ResumeImproveRepository::class
+  single {
+    InterviewPrepService(
+        get<ServerDatabase>().resumeDao(),
+        get<ServerDatabase>().jobsDao(),
+        get(),
+        review = { get<AtsService>().storedReview(it) },
+        events = get(),
+        usage = get(),
+        instructions = { get<PromptBook>().instructions(PromptId.INTERVIEW_PREP) },
+      )
+      .also { it.start(get(ATS_SCOPE)) }
+  } bind InterviewPrepRepository::class
   // Resume PDFs, general and per job, from the resume and the LinkedIn data; no AI.
   single {
     ResumePdfService(
@@ -404,6 +418,7 @@ fun serverModule(dataDir: File) = module {
       tips = get(),
       translation = get(),
       improve = get(),
+      interviewPrep = get(),
       resumePdf = get(),
       backup = get(),
       restoreRequests = get(),

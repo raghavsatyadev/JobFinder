@@ -51,6 +51,8 @@ import io.github.raghavsatyadev.jobfinder.resources.prompt_ghost_match_title
 import io.github.raghavsatyadev.jobfinder.resources.prompt_hide_default
 import io.github.raghavsatyadev.jobfinder.resources.prompt_improve_hint
 import io.github.raghavsatyadev.jobfinder.resources.prompt_improve_title
+import io.github.raghavsatyadev.jobfinder.resources.prompt_interview_prep_hint
+import io.github.raghavsatyadev.jobfinder.resources.prompt_interview_prep_title
 import io.github.raghavsatyadev.jobfinder.resources.prompt_matching_hint
 import io.github.raghavsatyadev.jobfinder.resources.prompt_matching_title
 import io.github.raghavsatyadev.jobfinder.resources.prompt_parse_description_hint
@@ -371,6 +373,7 @@ internal val PromptId.title: StringResource
       PromptId.GHOST_MATCH -> Res.string.prompt_ghost_match_title
       PromptId.NEGOTIATION_TIPS -> Res.string.prompt_tips_title
       PromptId.RESUME_IMPROVE -> Res.string.prompt_improve_title
+      PromptId.INTERVIEW_PREP -> Res.string.prompt_interview_prep_title
     }
 
 internal val PromptId.hint: StringResource
@@ -383,4 +386,5 @@ internal val PromptId.hint: StringResource
       PromptId.GHOST_MATCH -> Res.string.prompt_ghost_match_hint
       PromptId.NEGOTIATION_TIPS -> Res.string.prompt_tips_hint
       PromptId.RESUME_IMPROVE -> Res.string.prompt_improve_hint
+      PromptId.INTERVIEW_PREP -> Res.string.prompt_interview_prep_hint
     }

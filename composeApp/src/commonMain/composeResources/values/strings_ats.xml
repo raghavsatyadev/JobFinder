@@ -35,6 +35,30 @@
     <string name="ats_disqualifiers_title">Why it would be screened out</string>
     <string name="ats_formatting_title">Formatting</string>
     <string name="ats_fixes_title">Top fixes</string>
+    <string name="ats_verdict_yes">Yes — strong fit</string>
+    <string name="ats_verdict_maybe">Maybe — partial fit</string>
+    <string name="ats_verdict_probably_not">Probably not</string>
+    <string name="ats_gaps_title">Possible gaps &amp; interview framing</string>
+    <string name="ats_gap_skill">Skill gap</string>
+    <string name="ats_gap_experience">Experience gap</string>
+    <string name="ats_gap_credential">Credential gap</string>
+    <string name="ats_keyword_preferred_suffix"> (preferred)</string>
+
+    <!-- On-demand interview prep -->
+    <string name="interview_prep_open">Interview prep</string>
+    <string name="interview_prep_title">Interview prep</string>
+    <string name="interview_prep_hint">Talking points, positive gap framing scripts, and keywords to weave in — grounded in your resume.</string>
+    <string name="interview_prep_now">Write interview prep</string>
+    <string name="interview_prep_write_again">Write again</string>
+    <string name="interview_prep_queued">Writing talking points and gap scripts. The AI model on your computer takes a minute or two.</string>
+    <string name="interview_prep_no_review">Wait for the ATS review first before generating interview prep.</string>
+    <string name="interview_prep_failed">The AI gave no usable interview prep for this job.</string>
+    <string name="interview_prep_load_failed">Could not load interview prep.</string>
+    <string name="interview_prep_talking_points">Key talking points</string>
+    <string name="interview_prep_gap_scripts">How to frame gaps positively</string>
+    <string name="interview_prep_keywords">Keywords to weave in</string>
+    <string name="prompt_interview_prep_title">Interview prep</string>
+    <string name="prompt_interview_prep_hint">Writes talking points and positive gap framing scripts for a job.</string>
 
     <string name="resume_flag_too_short">Under 200 words: too thin for most roles.</string>
     <string name="resume_flag_too_long">Over 2 pages or 1,200 words.</string>

@@ -48,6 +48,37 @@ enum class KeywordMatch {
   @SerialName("missing") MISSING,
 }
 
+/** Whether the job treats a keyword as required or preferred; required carries more weight. */
+@Serializable
+enum class KeywordPriority {
+  @SerialName("required") REQUIRED,
+  @SerialName("preferred") PREFERRED,
+}
+
+/** Three-tier gut-check verdict on whether the role is worth applying to. */
+@Serializable
+enum class FitRecommendation {
+  @SerialName("yes") YES,
+  @SerialName("maybe") MAYBE,
+  @SerialName("probably_not") PROBABLY_NOT,
+}
+
+/** Category of a mismatch between the job description and the resume. */
+@Serializable
+enum class GapCategory {
+  @SerialName("skill") SKILL,
+  @SerialName("experience") EXPERIENCE,
+  @SerialName("credential") CREDENTIAL,
+}
+
+/** A categorized mismatch with one-line advice on how to frame it in an interview. */
+@Serializable
+data class FitGap(
+  val category: GapCategory,
+  val gap: String,
+  val interviewFraming: String,
+)
+
 /** A keyword from the job description and how the resume covers it. */
 @Serializable
 data class AtsKeyword(
@@ -58,6 +89,7 @@ data class AtsKeyword(
   val matchedAs: String? = null,
   /** How often the resume uses it; critical terms should appear 2 to 4 times. */
   val count: Int = 0,
+  val priority: KeywordPriority = KeywordPriority.REQUIRED,
 )
 
 /** What a job card shows: the overall score out of 10, the keyword match and the verdict. */
@@ -87,7 +119,23 @@ data class AtsReview(
   val fixes: List<String> = emptyList(),
   val formatting: List<ResumeFlag> = emptyList(),
   val createdAt: Long,
-)
+  /** Three-tier gut-check verdict; `null` on older stored reviews. */
+  val recommendation: FitRecommendation? = null,
+  /** One-sentence gut-check rationale; `null` on older stored reviews. */
+  val rationale: String? = null,
+  /** Top categorized mismatches with one-line interview framing. */
+  val gaps: List<FitGap> = emptyList(),
+) {
+  /** Resolved 3-tier verdict, falling back cleanly for stored reviews written before this field. */
+  val effectiveRecommendation: FitRecommendation
+    get() =
+      recommendation
+        ?: when {
+          summary.shortlisted -> FitRecommendation.YES
+          summary.atsMatch < 40 || disqualifiers.isNotEmpty() -> FitRecommendation.PROBABLY_NOT
+          else -> FitRecommendation.MAYBE
+        }
+}
 
 @Serializable
 enum class AtsState {

@@ -51,7 +51,14 @@ enum class PromptId(
   ),
   /** Writes exact before and after edits that fit the resume to one job. */
   @SerialName("resume_improve")
-  RESUME_IMPROVE("resume_improve", listOf("before", "after"), drivesParsing = false);
+  RESUME_IMPROVE("resume_improve", listOf("before", "after"), drivesParsing = false),
+  /** Writes interview talking points and positive gap framing scripts for one job. */
+  @SerialName("interview_prep")
+  INTERVIEW_PREP(
+    "interview_prep",
+    listOf("talking_points", "gap_scripts"),
+    drivesParsing = false,
+  );
 
   companion object {
     fun fromWire(wire: String): PromptId? = entries.firstOrNull { it.wire == wire }

@@ -12,6 +12,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.ImportSummary
 import io.github.raghavsatyadev.jobfinder.shared.model.ImprovedResume
 import io.github.raghavsatyadev.jobfinder.shared.model.ImprovementStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.InsightsStatus
+import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobCounts
 import io.github.raghavsatyadev.jobfinder.shared.model.JobFilter
@@ -158,6 +159,12 @@ interface ResumeImproveRepository {
 
   /** The resume's text with [edits] (ids from the plan) applied. */
   suspend fun improvedResume(jobId: Long, edits: List<Int>): ImprovedResume
+}
+
+/** On-demand interview talking points and positive gap framing for one job. */
+interface InterviewPrepRepository {
+  /** [jobId]'s interview prep; [write] asks the AI for a new one (first time or again). */
+  suspend fun requestPrep(jobId: Long, write: Boolean = false): InterviewPrepStatus
 }
 
 /**

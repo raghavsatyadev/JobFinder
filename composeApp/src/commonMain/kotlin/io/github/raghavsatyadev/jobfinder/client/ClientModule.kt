@@ -32,6 +32,7 @@ import io.github.raghavsatyadev.jobfinder.shared.remote.RemoteAtsRepository
 import io.github.raghavsatyadev.jobfinder.shared.remote.RemoteBackupRepository
 import io.github.raghavsatyadev.jobfinder.shared.remote.RemoteGhostRepository
 import io.github.raghavsatyadev.jobfinder.shared.remote.RemoteInsightsRepository
+import io.github.raghavsatyadev.jobfinder.shared.remote.RemoteInterviewPrepRepository
 import io.github.raghavsatyadev.jobfinder.shared.remote.RemoteJobReportRepository
 import io.github.raghavsatyadev.jobfinder.shared.remote.RemoteJobsRepository
 import io.github.raghavsatyadev.jobfinder.shared.remote.RemoteLinksRepository
@@ -49,6 +50,7 @@ import io.github.raghavsatyadev.jobfinder.shared.repository.AtsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.BackupRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.GhostRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.InsightsRepository
+import io.github.raghavsatyadev.jobfinder.shared.repository.InterviewPrepRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.JobReportRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.JobsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.LinksRepository
@@ -193,6 +195,7 @@ fun clientModule(): Module = module {
     OfflineTranslationRepository(RemoteTranslationRepository(get()), get())
   }
   single<ResumeImproveRepository> { RemoteResumeImproveRepository(get()) }
+  single<InterviewPrepRepository> { RemoteInterviewPrepRepository(get()) }
   single<ResumePdfRepository> { RemoteResumePdfRepository(get()) }
   single<GhostRepository> { OfflineGhostRepository(RemoteGhostRepository(get()), get()) }
   single<InsightsRepository> {

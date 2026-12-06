@@ -216,6 +216,14 @@ sealed interface ServerEvent {
       get() = NAME_IMPROVEMENT_READY
   }
 
+  /** Interview prep talking points for this job were written, or could not be. */
+  @Serializable
+  @SerialName("interview_prep_ready")
+  data class InterviewPrepReady(val jobId: Long) : ServerEvent {
+    override val eventName: String
+      get() = NAME_INTERVIEW_PREP_READY
+  }
+
   /** The job detail's section order changed; open job details read it again. */
   @Serializable
   @SerialName("detail_layout_changed")
@@ -247,6 +255,7 @@ sealed interface ServerEvent {
     const val NAME_TRANSLATION_READY = "translation_ready"
     const val NAME_TIPS_READY = "tips_ready"
     const val NAME_IMPROVEMENT_READY = "improvement_ready"
+    const val NAME_INTERVIEW_PREP_READY = "interview_prep_ready"
     const val NAME_DETAIL_LAYOUT_CHANGED = "detail_layout_changed"
 
     /** The old post-scan-hook `failureThreshold`. */

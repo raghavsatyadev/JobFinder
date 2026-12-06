@@ -5,6 +5,7 @@ import io.github.raghavsatyadev.jobfinder.server.db.AiPromptsDao
 import io.github.raghavsatyadev.jobfinder.server.parsing.custom.CustomPrompts
 import io.github.raghavsatyadev.jobfinder.server.service.ApiException
 import io.github.raghavsatyadev.jobfinder.server.service.OllamaJobCheck
+import io.github.raghavsatyadev.jobfinder.server.service.ats.InterviewPrepService
 import io.github.raghavsatyadev.jobfinder.server.service.ats.OllamaAtsModel
 import io.github.raghavsatyadev.jobfinder.server.service.ats.ResumeImproveService
 import io.github.raghavsatyadev.jobfinder.server.service.ghost.CareersMatcher
@@ -75,6 +76,7 @@ class PromptBook(
         PromptId.GHOST_MATCH -> CareersMatcher.INSTRUCTIONS
         PromptId.NEGOTIATION_TIPS -> TipsService.INSTRUCTIONS
         PromptId.RESUME_IMPROVE -> ResumeImproveService.INSTRUCTIONS
+        PromptId.INTERVIEW_PREP -> InterviewPrepService.INSTRUCTIONS
       }
   }
 }

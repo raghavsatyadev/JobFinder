@@ -6,8 +6,12 @@ import io.github.raghavsatyadev.jobfinder.server.ai.LlmException
 import io.github.raghavsatyadev.jobfinder.server.ai.MergedCall
 import io.github.raghavsatyadev.jobfinder.server.ai.MergedPart
 import io.github.raghavsatyadev.jobfinder.shared.model.AiTask
+import io.github.raghavsatyadev.jobfinder.shared.model.FitGap
+import io.github.raghavsatyadev.jobfinder.shared.model.FitRecommendation
+import io.github.raghavsatyadev.jobfinder.shared.model.GapCategory
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordCategory
+import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
 import java.time.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -32,6 +36,9 @@ data class AtsJudgement(
   val disqualifiers: List<Disqualifier>,
   val assessment: String,
   val fixes: List<String>,
+  val recommendation: FitRecommendation? = null,
+  val rationale: String? = null,
+  val gaps: List<FitGap> = emptyList(),
 )
 
 enum class DisqualifierKind {
@@ -108,15 +115,26 @@ class OllamaAtsModel(
     val disqualifiers: List<DisqualifierAnswer> = emptyList(),
     val assessment: String,
     val fixes: List<String> = emptyList(),
+    val recommendation: String? = null,
+    val rationale: String? = null,
+    val gaps: List<GapAnswer> = emptyList(),
   )
 
   @Serializable
   private data class DisqualifierAnswer(val kind: String, val reason: String, val evidence: String)
 
   @Serializable
+  private data class GapAnswer(
+    val category: String,
+    val gap: String,
+    @SerialName("interview_framing") val interviewFraming: String,
+  )
+
+  @Serializable
   private data class Keyword(
     val term: String,
     val category: String,
+    val priority: String = "required",
     val synonyms: List<String> = emptyList(),
   )
 
@@ -145,6 +163,26 @@ class OllamaAtsModel(
         "dates" to DisqualifierKind.DATES,
       )
 
+    private val PRIORITIES =
+      mapOf(
+        "required" to KeywordPriority.REQUIRED,
+        "preferred" to KeywordPriority.PREFERRED,
+      )
+
+    private val RECOMMENDATIONS =
+      mapOf(
+        "yes" to FitRecommendation.YES,
+        "maybe" to FitRecommendation.MAYBE,
+        "probably_not" to FitRecommendation.PROBABLY_NOT,
+      )
+
+    private val GAP_CATEGORIES =
+      mapOf(
+        "skill" to GapCategory.SKILL,
+        "experience" to GapCategory.EXPERIENCE,
+        "credential" to GapCategory.CREDENTIAL,
+      )
+
     fun parse(content: String): AtsJudgement {
       val answer =
         try {
@@ -154,11 +192,21 @@ class OllamaAtsModel(
         }
       val keywords =
         answer.keywords.mapNotNull { keyword ->
-          CATEGORIES[keyword.category.lowercase()]?.let {
-            JobKeyword(keyword.term.trim(), it, keyword.synonyms.map(String::trim))
+          CATEGORIES[keyword.category.lowercase()]?.let { cat ->
+            val priority = PRIORITIES[keyword.priority.lowercase()] ?: KeywordPriority.REQUIRED
+            JobKeyword(keyword.term.trim(), cat, keyword.synonyms.map(String::trim), priority)
           }
         }
       if (keywords.isEmpty()) throw LlmException("AtsReview without keywords")
+      val gaps =
+        answer.gaps
+          .mapNotNull { g ->
+            val cat = GAP_CATEGORIES[g.category.lowercase()] ?: return@mapNotNull null
+            val gap = g.gap.trim()
+            val framing = g.interviewFraming.trim()
+            if (gap.isEmpty() || framing.isEmpty()) null else FitGap(cat, gap, framing)
+          }
+          .take(5)
       return AtsJudgement(
         keywords = keywords,
         experience = answer.experience.coerceIn(0.0, 10.0),
@@ -172,6 +220,9 @@ class OllamaAtsModel(
           },
         assessment = answer.assessment.trim(),
         fixes = answer.fixes.map(String::trim).filter(String::isNotEmpty).take(5),
+        recommendation = answer.recommendation?.lowercase()?.let(RECOMMENDATIONS::get),
+        rationale = answer.rationale?.trim()?.takeIf(String::isNotEmpty),
+        gaps = gaps,
       )
     }
 
@@ -197,7 +248,7 @@ ${resume.take(MAX_RESUME_CHARS)}"""
    - soft_skill: only soft skills stated word for word in the job description, never inferred
    - experience: years, seniority, domain, degree (as written in the job, for example "5+ years")
    - role: job titles, functions, domain language
-   For each keyword give up to 3 synonyms or close equivalents (for example "k8s" for "Kubernetes", "Google Play" for "Play Store"). Do not judge whether the resume has them; that is counted separately.
+   For each keyword give priority ("required" for must-haves or "preferred" for nice-to-haves/bonus) and up to 3 synonyms or close equivalents (for example "k8s" for "Kubernetes", "Google Play" for "Play Store"). Do not judge whether the resume has them; that is counted separately.
 2. Scores from 0 to 10, calibrated honestly, not inflated:
    - experience_relevance: how relevant each role is to this job, and the seniority and years against what the job asks
    - achievement_quality: quantified outcomes, impact verbs and scope (team size, users, scale) rather than duties
@@ -209,7 +260,9 @@ ${resume.take(MAX_RESUME_CHARS)}"""
    - dates: dates or roles in the resume contradict each other; evidence is the resume's text
    Never a disqualifier: anything under "nice to have", "preferred" or "bonus", a change of focus, a current role of any length, or dates up to TODAY.
 4. assessment: 2 to 4 direct sentences on how this resume reads for this job. No softening.
-5. fixes: up to 5 changes with the most impact, each one sentence, for example weaving a missing keyword into an existing bullet or adding a real metric. Only suggest skills the resume shows evidence of; never invent experience or numbers."""
+5. fixes: up to 5 changes with the most impact, each one sentence, for example weaving a missing keyword into an existing bullet or adding a real metric. Only suggest skills the resume shows evidence of; never invent experience or numbers.
+6. recommendation: "yes", "maybe", or "probably_not" gut-check on whether to apply, plus rationale (one concise sentence explaining why).
+7. gaps: top 3 to 5 mismatches (fewer if strong fit), each with category ("skill", "experience", or "credential"), gap (brief description), and interview_framing (one line on how to address or bridge it honestly in an interview)."""
 
     fun systemPrompt(instructions: String): String = instructions + "\n\nReply with JSON only."
 
@@ -228,12 +281,16 @@ ${resume.take(MAX_RESUME_CHARS)}"""
                 put("type", "string")
                 putJsonArray("enum") { CATEGORIES.keys.forEach { add(it) } }
               }
+              putJsonObject("priority") {
+                put("type", "string")
+                putJsonArray("enum") { PRIORITIES.keys.forEach { add(it) } }
+              }
               putJsonObject("synonyms") {
                 put("type", "array")
                 putJsonObject("items") { put("type", "string") }
               }
             }
-            put("required", required("term", "category", "synonyms"))
+            put("required", required("term", "category", "priority", "synonyms"))
             put("additionalProperties", false)
           }
         }
@@ -259,10 +316,40 @@ ${resume.take(MAX_RESUME_CHARS)}"""
           put("type", "array")
           putJsonObject("items") { put("type", "string") }
         }
+        putJsonObject("recommendation") {
+          put("type", "string")
+          putJsonArray("enum") { RECOMMENDATIONS.keys.forEach { add(it) } }
+        }
+        putJsonObject("rationale") { put("type", "string") }
+        putJsonObject("gaps") {
+          put("type", "array")
+          putJsonObject("items") {
+            put("type", "object")
+            putJsonObject("properties") {
+              putJsonObject("category") {
+                put("type", "string")
+                putJsonArray("enum") { GAP_CATEGORIES.keys.forEach { add(it) } }
+              }
+              putJsonObject("gap") { put("type", "string") }
+              putJsonObject("interview_framing") { put("type", "string") }
+            }
+            put("required", required("category", "gap", "interview_framing"))
+            put("additionalProperties", false)
+          }
+        }
       }
       put(
         "required",
-        required("keywords", *SCORES.toTypedArray(), "disqualifiers", "assessment", "fixes"),
+        required(
+          "keywords",
+          *SCORES.toTypedArray(),
+          "disqualifiers",
+          "assessment",
+          "fixes",
+          "recommendation",
+          "rationale",
+          "gaps",
+        ),
       )
       put("additionalProperties", false)
     }

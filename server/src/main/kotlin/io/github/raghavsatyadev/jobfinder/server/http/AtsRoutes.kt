@@ -94,6 +94,15 @@ fun Route.improveRoutes(deps: ApiDependencies) {
   }
 }
 
+/** `POST /jobs/{id}/interview-prep[?write=true]`: interview talking points and gap scripts. */
+fun Route.interviewPrepRoutes(deps: ApiDependencies) {
+  post("/jobs/{id}/interview-prep") {
+    val prep = deps.interviewPrep ?: throw ApiException(ApiErrorCode.UNAVAILABLE)
+    val write = call.request.queryParameters["write"] == "true"
+    call.respondOk(prep.requestPrep(call.idParam(), write))
+  }
+}
+
 /** `POST /jobs/{id}/ghost[?retry=true]`: the ghost-job check, or its queued careers-site read. */
 fun Route.ghostRoutes(deps: ApiDependencies) {
   post("/jobs/{id}/ghost") {

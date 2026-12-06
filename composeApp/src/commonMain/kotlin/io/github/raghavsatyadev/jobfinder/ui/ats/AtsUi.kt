@@ -72,6 +72,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_remove_filled
 import io.github.raghavsatyadev.jobfinder.resources.improve_open
+import io.github.raghavsatyadev.jobfinder.resources.interview_prep_open
 import io.github.raghavsatyadev.jobfinder.resources.offline_later
 import io.github.raghavsatyadev.jobfinder.resources.resume_flag_images
 import io.github.raghavsatyadev.jobfinder.resources.resume_flag_multi_column
@@ -92,6 +93,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.AtsStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsSummary
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordCategory
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordMatch
+import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumeFlag
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
@@ -146,6 +148,7 @@ fun AtsSection(
   loadFailed: Boolean,
   onRetry: () -> Unit,
   onImprove: (() -> Unit)? = null,
+  onInterviewPrep: (() -> Unit)? = null,
   onScoreAnyway: () -> Unit = onRetry,
 ) {
   when {
@@ -173,9 +176,21 @@ fun AtsSection(
           status.review?.let {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
               Review(it)
-              if (onImprove != null) {
-                FilledTonalButton(onClick = onImprove, shapes = ButtonDefaults.shapes()) {
-                  Text(stringResource(Res.string.improve_open))
+              if (onImprove != null || onInterviewPrep != null) {
+                FlowRow(
+                  horizontalArrangement = Arrangement.spacedBy(8.dp),
+                  verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                  if (onImprove != null) {
+                    FilledTonalButton(onClick = onImprove, shapes = ButtonDefaults.shapes()) {
+                      Text(stringResource(Res.string.improve_open))
+                    }
+                  }
+                  if (onInterviewPrep != null) {
+                    FilledTonalButton(onClick = onInterviewPrep, shapes = ButtonDefaults.shapes()) {
+                      Text(stringResource(Res.string.interview_prep_open))
+                    }
+                  }
                 }
               }
             }
@@ -247,18 +262,14 @@ private fun Notice(
 @Composable
 private fun Review(review: AtsReview) {
   val summary = review.summary
+  val verdict = review.effectiveRecommendation
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     FlowRow(
       horizontalArrangement = Arrangement.spacedBy(12.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
       itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-      StatusPill(
-        stringResource(
-          if (summary.shortlisted) Res.string.ats_shortlisted else Res.string.ats_not_shortlisted
-        ),
-        summary.tone(),
-      )
+      StatusPill(stringResource(verdict.label), verdict.tone)
       Text(
         stringResource(Res.string.ats_overall, oneDecimal(summary.overall)),
         style = MaterialTheme.typography.titleMedium,
@@ -267,6 +278,13 @@ private fun Review(review: AtsReview) {
       Text(
         stringResource(Res.string.ats_match, summary.atsMatch),
         style = MaterialTheme.typography.titleMedium,
+      )
+    }
+    if (!review.rationale.isNullOrBlank()) {
+      Text(
+        review.rationale.orEmpty(),
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.Medium,
       )
     }
     if (review.assessment.isNotBlank()) {
@@ -293,6 +311,7 @@ private fun Review(review: AtsReview) {
     }
     Scores(review)
     Keywords(review.keywords)
+    FitGapsSection(review.gaps)
     if (review.formatting.isNotEmpty()) {
       SubTitle(stringResource(Res.string.ats_formatting_title))
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -364,17 +383,20 @@ private fun Keywords(keywords: List<AtsKeyword>) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     SubTitle(stringResource(Res.string.ats_keywords_title, found, keywords.size))
     for (category in KeywordCategory.entries) {
-      // Missing ones first: they are what to fix.
+      // Missing required ones first: they are what to fix.
       val items =
         keywords
           .filter { it.category == category }
-          .sortedBy {
-            when (it.match) {
-              KeywordMatch.MISSING -> 0
-              KeywordMatch.PARTIAL -> 1
-              KeywordMatch.EXACT -> 2
-            }
-          }
+          .sortedWith(
+            compareBy<AtsKeyword> {
+                when (it.match) {
+                  KeywordMatch.MISSING -> 0
+                  KeywordMatch.PARTIAL -> 1
+                  KeywordMatch.EXACT -> 2
+                }
+              }
+              .thenBy { if (it.priority == KeywordPriority.REQUIRED) 0 else 1 }
+          )
       if (items.isEmpty()) continue
       Text(
         stringResource(category.label),

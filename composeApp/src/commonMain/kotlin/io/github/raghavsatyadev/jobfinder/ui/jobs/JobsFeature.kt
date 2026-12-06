@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
+import io.github.raghavsatyadev.jobfinder.ui.ats.InterviewPrepViewModel
 import io.github.raghavsatyadev.jobfinder.ui.ats.ResumeImproveViewModel
 import io.github.raghavsatyadev.jobfinder.ui.navigation.JobDetailRoute
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
@@ -18,6 +19,7 @@ val jobsUiModule = module {
   single<JobFilterStore> { SettingsJobFilterStore() }
   viewModel { JobsListViewModel(get(), get(), get(), get(), get(), get()) }
   viewModel { params -> ResumeImproveViewModel(params.get(), get(), get()) }
+  viewModel { params -> InterviewPrepViewModel(params.get(), get(), get()) }
   viewModel { params ->
     val args = params.get<JobDetailArgs>()
     JobDetailViewModel(

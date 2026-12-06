@@ -60,7 +60,9 @@ import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.ats.AtsSection
+import io.github.raghavsatyadev.jobfinder.ui.ats.InterviewPrepDialog
 import io.github.raghavsatyadev.jobfinder.ui.ats.ResumeImproveDialog
+import io.github.raghavsatyadev.jobfinder.ui.ats.interviewPrepAvailable
 import io.github.raghavsatyadev.jobfinder.ui.ats.resumeImproveAvailable
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
 import io.github.raghavsatyadev.jobfinder.ui.components.EmptyState
@@ -113,6 +115,7 @@ fun JobDetailView(jobId: Long, preview: Job?, onClose: () -> Unit) {
   }
   val clock = koinInject<JobsClock>()
   val canImproveResume = resumeImproveAvailable()
+  val canInterviewPrep = interviewPrepAvailable()
   JobDetailContent(
     state = state,
     now = clock.now(),
@@ -121,6 +124,8 @@ fun JobDetailView(jobId: Long, preview: Job?, onClose: () -> Unit) {
     onClose = onClose,
     canImproveResume = canImproveResume,
     improveDialog = { id, dismiss -> ResumeImproveDialog(id, dismiss) },
+    canInterviewPrep = canInterviewPrep,
+    interviewPrepDialog = { id, dismiss -> InterviewPrepDialog(id, dismiss) },
   )
 }
 
@@ -134,6 +139,8 @@ fun JobDetailContent(
   onClose: () -> Unit = {},
   canImproveResume: Boolean = false,
   improveDialog: @Composable (Long, () -> Unit) -> Unit = { _, _ -> },
+  canInterviewPrep: Boolean = false,
+  interviewPrepDialog: @Composable (Long, () -> Unit) -> Unit = { _, _ -> },
 ) {
   var confirmDelete by remember { mutableStateOf(false) }
   Scaffold(
@@ -166,6 +173,8 @@ fun JobDetailContent(
             onDelete = { confirmDelete = true },
             canImproveResume = canImproveResume,
             improveDialog = improveDialog,
+            canInterviewPrep = canInterviewPrep,
+            interviewPrepDialog = interviewPrepDialog,
           )
       }
       IconTooltip(
@@ -276,6 +285,8 @@ private fun DetailBody(
   onDelete: () -> Unit,
   canImproveResume: Boolean,
   improveDialog: @Composable (Long, () -> Unit) -> Unit,
+  canInterviewPrep: Boolean,
+  interviewPrepDialog: @Composable (Long, () -> Unit) -> Unit,
 ) {
   val staleReason = stringResource(Res.string.common_stale)
   Column(
@@ -301,7 +312,17 @@ private fun DetailBody(
       state.report?.let { ReportDialog(it, onEvent) }
       for (section in state.layout.shown) {
         key(section) {
-          MovableSection(section, state, job, now, onEvent, canImproveResume, improveDialog)
+          MovableSection(
+            section,
+            state,
+            job,
+            now,
+            onEvent,
+            canImproveResume,
+            improveDialog,
+            canInterviewPrep,
+            interviewPrepDialog,
+          )
         }
       }
     }
@@ -318,6 +339,8 @@ private fun MovableSection(
   onEvent: (JobDetailEvent) -> Unit,
   canImproveResume: Boolean,
   improveDialog: @Composable (Long, () -> Unit) -> Unit,
+  canInterviewPrep: Boolean,
+  interviewPrepDialog: @Composable (Long, () -> Unit) -> Unit,
 ) {
   when (section) {
     DetailSection.LABELS ->
@@ -328,17 +351,20 @@ private fun MovableSection(
       }
     DetailSection.ATS -> {
       var improving by rememberSaveable { mutableStateOf(false) }
+      var prepping by rememberSaveable { mutableStateOf(false) }
       Section(stringResource(Res.string.ats_section_title), selectable = true) {
         AtsSection(
           state.ats,
           state.atsFailed,
           onRetry = { onEvent(JobDetailEvent.RetryAts) },
           onImprove = if (canImproveResume) ({ improving = true }) else null,
+          onInterviewPrep = if (canInterviewPrep) ({ prepping = true }) else null,
           onScoreAnyway = { onEvent(JobDetailEvent.ScoreAtsAnyway) },
         )
       }
       // Outside the selectable section: a dialog over selectable text crashes on a press.
       if (improving) improveDialog(job.id) { improving = false }
+      if (prepping) interviewPrepDialog(job.id) { prepping = false }
     }
     DetailSection.COMPANY ->
       if (state.insights != null || state.insightsFailed) {

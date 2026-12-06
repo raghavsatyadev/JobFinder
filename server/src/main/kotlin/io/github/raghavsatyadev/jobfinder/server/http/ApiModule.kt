@@ -17,6 +17,7 @@ import io.github.raghavsatyadev.jobfinder.shared.repository.AtsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.BackupRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.GhostRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.InsightsRepository
+import io.github.raghavsatyadev.jobfinder.shared.repository.InterviewPrepRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.JobReportRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.JobsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.LinksRepository
@@ -75,6 +76,7 @@ class ApiDependencies(
   val tips: TipsRepository? = null,
   val translation: TranslationRepository? = null,
   val improve: ResumeImproveRepository? = null,
+  val interviewPrep: InterviewPrepRepository? = null,
   /** `null` answers the resume PDF routes with "unavailable". */
   val resumePdf: ResumePdfRepository? = null,
   /** `null` answers the backup routes with "unavailable". */
@@ -163,6 +165,7 @@ fun Application.jobFinderApi(deps: ApiDependencies) {
         tipsRoutes(deps)
         translationRoutes(deps)
         improveRoutes(deps)
+        interviewPrepRoutes(deps)
         resumePdfRoutes(deps)
         settingsRoutes(deps)
         scanRoutes(deps)

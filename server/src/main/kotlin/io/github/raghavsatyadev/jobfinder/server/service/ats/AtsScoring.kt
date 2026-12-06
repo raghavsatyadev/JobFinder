@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.jobfinder.server.service.ats
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsReview
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsScores
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsSummary
+import io.github.raghavsatyadev.jobfinder.shared.model.FitRecommendation
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumeFlag
 import kotlin.math.roundToInt
 
@@ -42,6 +43,14 @@ object AtsScoring {
         listOfNotNull(LOW_MATCH_DISQUALIFIER.takeIf { match < DISQUALIFYING_MATCH })
     val shortlisted =
       overall >= SHORTLIST_OVERALL && match >= SHORTLIST_MATCH && disqualifiers.isEmpty()
+    val recommendation =
+      when {
+        disqualifiers.isNotEmpty() -> FitRecommendation.PROBABLY_NOT
+        judgement.recommendation != null -> judgement.recommendation
+        shortlisted -> FitRecommendation.YES
+        match < DISQUALIFYING_MATCH -> FitRecommendation.PROBABLY_NOT
+        else -> FitRecommendation.MAYBE
+      }
     return AtsReview(
       jobId = jobId,
       summary = AtsSummary(overall, match, shortlisted),
@@ -52,6 +61,9 @@ object AtsScoring {
       fixes = judgement.fixes,
       formatting = flags,
       createdAt = now,
+      recommendation = recommendation,
+      rationale = judgement.rationale,
+      gaps = judgement.gaps,
     )
   }
 
