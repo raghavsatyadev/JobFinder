@@ -64,6 +64,7 @@ import io.github.raghavsatyadev.jobfinder.resources.links_supported_sites
 import io.github.raghavsatyadev.jobfinder.resources.nav_back
 import io.github.raghavsatyadev.jobfinder.ui.components.ADD_LINK_KEY
 import io.github.raghavsatyadev.jobfinder.ui.components.FabCorner
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
@@ -97,11 +98,13 @@ fun AddLinkContent(
       TopAppBar(
         title = { Text(stringResource(Res.string.links_add_title)) },
         navigationIcon = {
-          IconButton(onClick = onDone) {
-            Icon(
-              vectorResource(Res.drawable.ic_arrow_back_filled),
-              contentDescription = stringResource(Res.string.nav_back),
-            )
+          IconTooltip(stringResource(Res.string.nav_back)) {
+            IconButton(onClick = onDone) {
+              Icon(
+                vectorResource(Res.drawable.ic_arrow_back_filled),
+                contentDescription = stringResource(Res.string.nav_back),
+              )
+            }
           }
         },
       )

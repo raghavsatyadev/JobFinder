@@ -71,6 +71,7 @@ import io.github.raghavsatyadev.jobfinder.resources.links_why
 import io.github.raghavsatyadev.jobfinder.shared.api.ServerEvent
 import io.github.raghavsatyadev.jobfinder.shared.model.Link
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -145,36 +146,48 @@ internal fun CardActions(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     if (showOpenPage) {
-      IconButton(onClick = { onEvent(LinksEvent.OpenPage(link)) }) {
-        Icon(
-          vectorResource(Res.drawable.ic_open_in_browser_filled),
-          contentDescription = stringResource(Res.string.links_open_in_browser),
-        )
+      IconTooltip(stringResource(Res.string.links_open_in_browser)) {
+        IconButton(onClick = { onEvent(LinksEvent.OpenPage(link)) }) {
+          Icon(
+            vectorResource(Res.drawable.ic_open_in_browser_filled),
+            contentDescription = stringResource(Res.string.links_open_in_browser),
+          )
+        }
       }
     }
     if (!link.isBroken) {
-      IconButton(onClick = { onEvent(LinksEvent.ScanLink(link)) }, enabled = !scanning && online) {
+      IconTooltip(stringResource(Res.string.links_scan_now)) {
+        IconButton(
+          onClick = { onEvent(LinksEvent.ScanLink(link)) },
+          enabled = !scanning && online,
+        ) {
+          Icon(
+            vectorResource(Res.drawable.ic_refresh_filled),
+            contentDescription = stringResource(Res.string.links_scan_now),
+          )
+        }
+      }
+    }
+    IconTooltip(stringResource(Res.string.links_edit)) {
+      IconButton(onClick = { onEvent(LinksEvent.StartEdit(link)) }, enabled = online) {
         Icon(
-          vectorResource(Res.drawable.ic_refresh_filled),
-          contentDescription = stringResource(Res.string.links_scan_now),
+          vectorResource(Res.drawable.ic_edit_filled),
+          contentDescription = stringResource(Res.string.links_edit),
         )
       }
     }
-    IconButton(onClick = { onEvent(LinksEvent.StartEdit(link)) }, enabled = online) {
-      Icon(
-        vectorResource(Res.drawable.ic_edit_filled),
-        contentDescription = stringResource(Res.string.links_edit),
-      )
-    }
-    IconButton(
-      onClick = { onEvent(LinksEvent.AskDelete(link)) },
-      enabled = online,
-      colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_delete_outline_filled),
-        contentDescription = stringResource(Res.string.links_delete),
-      )
+    IconTooltip(stringResource(Res.string.links_delete)) {
+      IconButton(
+        onClick = { onEvent(LinksEvent.AskDelete(link)) },
+        enabled = online,
+        colors =
+          IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_delete_outline_filled),
+          contentDescription = stringResource(Res.string.links_delete),
+        )
+      }
     }
   }
 }

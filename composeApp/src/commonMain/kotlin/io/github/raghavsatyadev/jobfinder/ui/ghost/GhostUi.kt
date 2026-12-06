@@ -58,6 +58,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.GhostCheck
 import io.github.raghavsatyadev.jobfinder.shared.model.GhostSignal
 import io.github.raghavsatyadev.jobfinder.shared.model.GhostStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.InsightsState
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
@@ -273,11 +274,13 @@ private fun Line(icon: ImageVector, tint: Color, text: String, modifier: Modifie
 @Composable
 private fun Open(url: String, label: String) {
   val uriHandler = LocalUriHandler.current
-  IconButton(
-    onClick = { runCatching { uriHandler.openUri(url) } },
-    shapes = IconButtonDefaults.shapes(),
-  ) {
-    Icon(vectorResource(Res.drawable.ic_open_in_new), label)
+  IconTooltip(label) {
+    IconButton(
+      onClick = { runCatching { uriHandler.openUri(url) } },
+      shapes = IconButtonDefaults.shapes(),
+    ) {
+      Icon(vectorResource(Res.drawable.ic_open_in_new), label)
+    }
   }
 }
 

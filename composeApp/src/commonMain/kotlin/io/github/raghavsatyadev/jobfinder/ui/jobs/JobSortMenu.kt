@@ -32,6 +32,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_ats_lowest
 import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_latest
 import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_oldest
 import io.github.raghavsatyadev.jobfinder.shared.model.JobSort
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -51,13 +52,15 @@ internal fun SortMenu(sort: JobSort, onPick: (JobSort) -> Unit) {
   var open by remember { mutableStateOf(false) }
   val label = stringResource(Res.string.jobs_sort)
   Box {
-    IconButton(
-      onClick = { open = true },
-      shapes = IconButtonDefaults.shapes(),
-      modifier = Modifier.semantics { contentDescription = label },
-    ) {
-      BadgedBox(badge = { if (sort != JobSort.LATEST) Badge() }) {
-        Icon(vectorResource(Res.drawable.ic_sort_filled), contentDescription = null)
+    IconTooltip(label) {
+      IconButton(
+        onClick = { open = true },
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.semantics { contentDescription = label },
+      ) {
+        BadgedBox(badge = { if (sort != JobSort.LATEST) Badge() }) {
+          Icon(vectorResource(Res.drawable.ic_sort_filled), contentDescription = null)
+        }
       }
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

@@ -66,6 +66,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_prevent_sleep_title
 import io.github.raghavsatyadev.jobfinder.resources.settings_sound_hint
 import io.github.raghavsatyadev.jobfinder.resources.settings_sound_title
 import io.github.raghavsatyadev.jobfinder.shared.model.ScannerSettings
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
@@ -185,17 +186,21 @@ private fun KeepDaysStepper(days: Int, enabled: Boolean, onChange: (Int) -> Unit
     )
     val fewer = KEEP_DAY_STEPS.lastOrNull { it < days }
     val more = KEEP_DAY_STEPS.firstOrNull { it > days }
-    IconButton(onClick = { fewer?.let(onChange) }, enabled = enabled && fewer != null) {
-      Icon(
-        vectorResource(Res.drawable.ic_remove_filled),
-        contentDescription = stringResource(Res.string.settings_excluded_keep_fewer),
-      )
+    IconTooltip(stringResource(Res.string.settings_excluded_keep_fewer)) {
+      IconButton(onClick = { fewer?.let(onChange) }, enabled = enabled && fewer != null) {
+        Icon(
+          vectorResource(Res.drawable.ic_remove_filled),
+          contentDescription = stringResource(Res.string.settings_excluded_keep_fewer),
+        )
+      }
     }
-    IconButton(onClick = { more?.let(onChange) }, enabled = enabled && more != null) {
-      Icon(
-        vectorResource(Res.drawable.ic_add_filled),
-        contentDescription = stringResource(Res.string.settings_excluded_keep_more),
-      )
+    IconTooltip(stringResource(Res.string.settings_excluded_keep_more)) {
+      IconButton(onClick = { more?.let(onChange) }, enabled = enabled && more != null) {
+        Icon(
+          vectorResource(Res.drawable.ic_add_filled),
+          contentDescription = stringResource(Res.string.settings_excluded_keep_more),
+        )
+      }
     }
   }
 }

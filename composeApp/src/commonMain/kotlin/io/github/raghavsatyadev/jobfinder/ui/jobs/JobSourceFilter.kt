@@ -40,6 +40,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_filter_sources_hint
 import io.github.raghavsatyadev.jobfinder.shared.model.JobFilter
 import io.github.raghavsatyadev.jobfinder.shared.model.Link
 import io.github.raghavsatyadev.jobfinder.shared.model.Site
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -142,17 +143,24 @@ private fun BoardRow(
       }
     }
     if (searches.isNotEmpty()) {
-      IconButton(onClick = onExpand) {
-        Icon(
-          vectorResource(Res.drawable.ic_expand_more_filled),
-          contentDescription =
-            stringResource(
-              if (expanded) Res.string.jobs_filter_source_close
-              else Res.string.jobs_filter_source_open,
-              site.name,
-            ),
-          modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f },
+      IconTooltip(
+        stringResource(
+          if (expanded) Res.string.jobs_filter_source_close else Res.string.jobs_filter_source_open,
+          site.name,
         )
+      ) {
+        IconButton(onClick = onExpand) {
+          Icon(
+            vectorResource(Res.drawable.ic_expand_more_filled),
+            contentDescription =
+              stringResource(
+                if (expanded) Res.string.jobs_filter_source_close
+                else Res.string.jobs_filter_source_open,
+                site.name,
+              ),
+            modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f },
+          )
+        }
       }
     }
   }

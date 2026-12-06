@@ -60,6 +60,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_refresh_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_search_filled
 import io.github.raghavsatyadev.jobfinder.shared.model.FormAnswer
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -210,11 +211,13 @@ private fun AnswerList(
         if (query.isEmpty()) null
         else {
           {
-            IconButton(onClick = { onEvent(FormAnswersEvent.Query("")) }) {
-              Icon(
-                vectorResource(Res.drawable.ic_close_filled),
-                contentDescription = stringResource(Res.string.common_cancel),
-              )
+            IconTooltip(stringResource(Res.string.common_cancel)) {
+              IconButton(onClick = { onEvent(FormAnswersEvent.Query("")) }) {
+                Icon(
+                  vectorResource(Res.drawable.ic_close_filled),
+                  contentDescription = stringResource(Res.string.common_cancel),
+                )
+              }
             }
           }
         },
@@ -222,15 +225,17 @@ private fun AnswerList(
       shape = MaterialTheme.shapes.extraLarge,
       modifier = Modifier.weight(1f),
     )
-    IconButton(
-      onClick = { onEvent(FormAnswersEvent.Load) },
-      shapes = IconButtonDefaults.shapes(),
-      modifier = Modifier.padding(start = 8.dp),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_refresh_filled),
-        contentDescription = stringResource(Res.string.form_answers_refresh),
-      )
+    IconTooltip(stringResource(Res.string.form_answers_refresh)) {
+      IconButton(
+        onClick = { onEvent(FormAnswersEvent.Load) },
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.padding(start = 8.dp),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_refresh_filled),
+          contentDescription = stringResource(Res.string.form_answers_refresh),
+        )
+      }
     }
   }
   Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -300,24 +305,28 @@ private fun AnswerRow(answer: FormAnswer, onEvent: (FormAnswersEvent) -> Unit) {
         overflow = TextOverflow.Ellipsis,
       )
     }
-    IconButton(
-      onClick = { onEvent(FormAnswersEvent.Edit(answer)) },
-      shapes = IconButtonDefaults.shapes(),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_edit_filled),
-        contentDescription = stringResource(Res.string.form_answers_edit),
-      )
+    IconTooltip(stringResource(Res.string.form_answers_edit)) {
+      IconButton(
+        onClick = { onEvent(FormAnswersEvent.Edit(answer)) },
+        shapes = IconButtonDefaults.shapes(),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_edit_filled),
+          contentDescription = stringResource(Res.string.form_answers_edit),
+        )
+      }
     }
-    IconButton(
-      onClick = { onEvent(FormAnswersEvent.AskDelete(answer)) },
-      shapes = IconButtonDefaults.shapes(),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_delete_filled),
-        contentDescription = stringResource(Res.string.form_answers_delete),
-        tint = MaterialTheme.colorScheme.error,
-      )
+    IconTooltip(stringResource(Res.string.form_answers_delete)) {
+      IconButton(
+        onClick = { onEvent(FormAnswersEvent.AskDelete(answer)) },
+        shapes = IconButtonDefaults.shapes(),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_delete_filled),
+          contentDescription = stringResource(Res.string.form_answers_delete),
+          tint = MaterialTheme.colorScheme.error,
+        )
+      }
     }
   }
 }

@@ -64,6 +64,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_port_label
 import io.github.raghavsatyadev.jobfinder.resources.settings_port_save
 import io.github.raghavsatyadev.jobfinder.resources.settings_rotate_button
 import io.github.raghavsatyadev.jobfinder.resources.settings_unpair_description
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingInfo
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
@@ -89,11 +90,13 @@ internal fun ComputersSection(state: SettingsUiState, onEvent: (SettingsUiEvent)
         RadioButton(selected = computer.active, onClick = null)
       },
       trailingContent = {
-        IconButton(onClick = { onEvent(SettingsUiEvent.RequestForget(computer)) }) {
-          Icon(
-            vectorResource(Res.drawable.ic_link_off_filled),
-            stringResource(Res.string.settings_unpair_description, computer.label),
-          )
+        IconTooltip(stringResource(Res.string.settings_unpair_description, computer.label)) {
+          IconButton(onClick = { onEvent(SettingsUiEvent.RequestForget(computer)) }) {
+            Icon(
+              vectorResource(Res.drawable.ic_link_off_filled),
+              stringResource(Res.string.settings_unpair_description, computer.label),
+            )
+          }
         }
       },
       colors = ListItemDefaults.colors(containerColor = Color.Transparent),

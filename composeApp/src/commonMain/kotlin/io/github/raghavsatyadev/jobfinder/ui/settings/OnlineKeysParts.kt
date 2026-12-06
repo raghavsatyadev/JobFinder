@@ -64,6 +64,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.AiRoute
 import io.github.raghavsatyadev.jobfinder.shared.model.AiTask
 import io.github.raghavsatyadev.jobfinder.shared.model.FreeAiCatalog
 import io.github.raghavsatyadev.jobfinder.shared.model.FreeTier
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeysState
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -290,36 +291,42 @@ internal fun RouteRow(
       val routeId = route.keyId ?: AiProblem.LOCAL_ID
       pool.problems.firstOrNull { it.routeId == routeId }?.let { AiProblemLine(it) }
     }
-    IconButton(
-      onClick = { onEvent(OnlineKeysUiEvent.Move(task, route, -1)) },
-      enabled = index > 0,
-      shapes = IconButtonDefaults.shapes(),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_keyboard_arrow_up_filled),
-        stringResource(Res.string.keys_route_up, name),
-      )
+    IconTooltip(stringResource(Res.string.keys_route_up, name)) {
+      IconButton(
+        onClick = { onEvent(OnlineKeysUiEvent.Move(task, route, -1)) },
+        enabled = index > 0,
+        shapes = IconButtonDefaults.shapes(),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_keyboard_arrow_up_filled),
+          stringResource(Res.string.keys_route_up, name),
+        )
+      }
     }
-    IconButton(
-      onClick = { onEvent(OnlineKeysUiEvent.Move(task, route, 1)) },
-      enabled = index < count - 1,
-      shapes = IconButtonDefaults.shapes(),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_keyboard_arrow_down_filled),
-        stringResource(Res.string.keys_route_down, name),
-      )
+    IconTooltip(stringResource(Res.string.keys_route_down, name)) {
+      IconButton(
+        onClick = { onEvent(OnlineKeysUiEvent.Move(task, route, 1)) },
+        enabled = index < count - 1,
+        shapes = IconButtonDefaults.shapes(),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_keyboard_arrow_down_filled),
+          stringResource(Res.string.keys_route_down, name),
+        )
+      }
     }
     // A task always keeps one model.
-    IconButton(
-      onClick = { onEvent(OnlineKeysUiEvent.Toggle(task, route)) },
-      enabled = count > 1,
-      shapes = IconButtonDefaults.shapes(),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_close_filled),
-        stringResource(Res.string.keys_route_remove, name),
-      )
+    IconTooltip(stringResource(Res.string.keys_route_remove, name)) {
+      IconButton(
+        onClick = { onEvent(OnlineKeysUiEvent.Toggle(task, route)) },
+        enabled = count > 1,
+        shapes = IconButtonDefaults.shapes(),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_close_filled),
+          stringResource(Res.string.keys_route_remove, name),
+        )
+      }
     }
   }
 }

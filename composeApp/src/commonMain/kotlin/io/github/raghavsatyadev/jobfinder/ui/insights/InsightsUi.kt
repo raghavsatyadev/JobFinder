@@ -64,6 +64,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.InsightsState
 import io.github.raghavsatyadev.jobfinder.shared.model.InsightsStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.SalaryRange
 import io.github.raghavsatyadev.jobfinder.ui.ats.oneDecimal
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
@@ -274,14 +275,16 @@ private fun Salary(salary: SalaryRange?) {
 @Composable
 private fun OpenSource(url: String, source: String) {
   val uriHandler = LocalUriHandler.current
-  IconButton(
-    onClick = { runCatching { uriHandler.openUri(url) } },
-    shapes = IconButtonDefaults.shapes(),
-  ) {
-    Icon(
-      vectorResource(Res.drawable.ic_open_in_new),
-      stringResource(Res.string.insights_open_source, source),
-    )
+  IconTooltip(stringResource(Res.string.insights_open_source, source)) {
+    IconButton(
+      onClick = { runCatching { uriHandler.openUri(url) } },
+      shapes = IconButtonDefaults.shapes(),
+    ) {
+      Icon(
+        vectorResource(Res.drawable.ic_open_in_new),
+        stringResource(Res.string.insights_open_source, source),
+      )
+    }
   }
 }
 

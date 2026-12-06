@@ -49,6 +49,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_note_hint
 import io.github.raghavsatyadev.jobfinder.resources.jobs_notes_empty
 import io.github.raghavsatyadev.jobfinder.shared.model.Note
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
 import kotlinx.collections.immutable.ImmutableList
@@ -196,18 +197,22 @@ private fun NoteCard(
             modifier = Modifier.weight(1f),
           )
           val online = !LocalComputerOffline.current
-          IconButton(
-            onClick = onStartEdit,
-            enabled = online,
-            shapes = IconButtonDefaults.shapes(),
-          ) {
-            Icon(vectorResource(Res.drawable.ic_edit), stringResource(Res.string.jobs_note_edit))
+          IconTooltip(stringResource(Res.string.jobs_note_edit)) {
+            IconButton(
+              onClick = onStartEdit,
+              enabled = online,
+              shapes = IconButtonDefaults.shapes(),
+            ) {
+              Icon(vectorResource(Res.drawable.ic_edit), stringResource(Res.string.jobs_note_edit))
+            }
           }
-          IconButton(onClick = onDelete, enabled = online, shapes = IconButtonDefaults.shapes()) {
-            Icon(
-              vectorResource(Res.drawable.ic_delete_outline),
-              stringResource(Res.string.jobs_note_delete),
-            )
+          IconTooltip(stringResource(Res.string.jobs_note_delete)) {
+            IconButton(onClick = onDelete, enabled = online, shapes = IconButtonDefaults.shapes()) {
+              Icon(
+                vectorResource(Res.drawable.ic_delete_outline),
+                stringResource(Res.string.jobs_note_delete),
+              )
+            }
           }
         }
       }

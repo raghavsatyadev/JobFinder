@@ -68,6 +68,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.PdfPageSize
 import io.github.raghavsatyadev.jobfinder.shared.model.PdfSection
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumePdfStatus
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumePdfRepository
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
@@ -329,23 +330,27 @@ private fun SectionOrder(
           enabled = enabled,
         )
         Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        IconButton(
-          onClick = { onEvent(ResumePdfEvent.Move(section, up = true)) },
-          enabled = enabled && i > 0,
-        ) {
-          Icon(
-            vectorResource(Res.drawable.ic_keyboard_arrow_up),
-            stringResource(Res.string.pdf_section_up, name),
-          )
+        IconTooltip(stringResource(Res.string.pdf_section_up, name)) {
+          IconButton(
+            onClick = { onEvent(ResumePdfEvent.Move(section, up = true)) },
+            enabled = enabled && i > 0,
+          ) {
+            Icon(
+              vectorResource(Res.drawable.ic_keyboard_arrow_up),
+              stringResource(Res.string.pdf_section_up, name),
+            )
+          }
         }
-        IconButton(
-          onClick = { onEvent(ResumePdfEvent.Move(section, up = false)) },
-          enabled = enabled && i < order.lastIndex,
-        ) {
-          Icon(
-            vectorResource(Res.drawable.ic_keyboard_arrow_down),
-            stringResource(Res.string.pdf_section_down, name),
-          )
+        IconTooltip(stringResource(Res.string.pdf_section_down, name)) {
+          IconButton(
+            onClick = { onEvent(ResumePdfEvent.Move(section, up = false)) },
+            enabled = enabled && i < order.lastIndex,
+          ) {
+            Icon(
+              vectorResource(Res.drawable.ic_keyboard_arrow_down),
+              stringResource(Res.string.pdf_section_down, name),
+            )
+          }
         }
       }
     }

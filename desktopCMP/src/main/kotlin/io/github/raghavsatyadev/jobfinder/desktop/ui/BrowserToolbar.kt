@@ -32,6 +32,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_forward_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_refresh_filled
 import io.github.raghavsatyadev.jobfinder.resources.settings_browser_address
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -56,23 +57,29 @@ internal fun BrowserToolbar(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    IconButton(onClick = browser::goBack, enabled = canGoBack) {
-      Icon(
-        vectorResource(Res.drawable.ic_arrow_back_filled),
-        stringResource(Res.string.browser_back),
-      )
+    IconTooltip(stringResource(Res.string.browser_back)) {
+      IconButton(onClick = browser::goBack, enabled = canGoBack) {
+        Icon(
+          vectorResource(Res.drawable.ic_arrow_back_filled),
+          stringResource(Res.string.browser_back),
+        )
+      }
     }
-    IconButton(onClick = browser::goForward, enabled = canGoForward) {
-      Icon(
-        vectorResource(Res.drawable.ic_arrow_forward_filled),
-        stringResource(Res.string.browser_forward),
-      )
+    IconTooltip(stringResource(Res.string.browser_forward)) {
+      IconButton(onClick = browser::goForward, enabled = canGoForward) {
+        Icon(
+          vectorResource(Res.drawable.ic_arrow_forward_filled),
+          stringResource(Res.string.browser_forward),
+        )
+      }
     }
-    IconButton(onClick = browser::reload) {
-      Icon(
-        vectorResource(Res.drawable.ic_refresh_filled),
-        stringResource(Res.string.browser_reload),
-      )
+    IconTooltip(stringResource(Res.string.browser_reload)) {
+      IconButton(onClick = browser::reload) {
+        Icon(
+          vectorResource(Res.drawable.ic_refresh_filled),
+          stringResource(Res.string.browser_reload),
+        )
+      }
     }
     OutlinedTextField(
       value = address,

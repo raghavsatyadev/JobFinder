@@ -59,6 +59,7 @@ import io.github.raghavsatyadev.jobfinder.resources.tips_section_title
 import io.github.raghavsatyadev.jobfinder.shared.model.DetailLayout
 import io.github.raghavsatyadev.jobfinder.shared.model.DetailSection
 import io.github.raghavsatyadev.jobfinder.shared.repository.SettingsRepository
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -292,16 +293,20 @@ private fun SectionRow(
       supportingContent =
         if (hidden) ({ Text(stringResource(Res.string.layout_hidden)) }) else null,
       trailingContent = {
-        IconButton(
-          onClick = { onEvent(DetailLayoutEvent.ToggleHidden(section)) },
-          enabled = enabled,
-          shapes = IconButtonDefaults.shapes(),
+        IconTooltip(
+          stringResource(if (hidden) Res.string.layout_show else Res.string.layout_hide, title)
         ) {
-          Icon(
-            if (hidden) vectorResource(Res.drawable.ic_visibility_off_filled)
-            else vectorResource(Res.drawable.ic_visibility_filled),
-            stringResource(if (hidden) Res.string.layout_show else Res.string.layout_hide, title),
-          )
+          IconButton(
+            onClick = { onEvent(DetailLayoutEvent.ToggleHidden(section)) },
+            enabled = enabled,
+            shapes = IconButtonDefaults.shapes(),
+          ) {
+            Icon(
+              if (hidden) vectorResource(Res.drawable.ic_visibility_off_filled)
+              else vectorResource(Res.drawable.ic_visibility_filled),
+              stringResource(if (hidden) Res.string.layout_show else Res.string.layout_hide, title),
+            )
+          }
         }
       },
       colors = ListItemDefaults.colors(containerColor = Color.Transparent),

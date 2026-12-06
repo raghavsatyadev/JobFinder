@@ -45,6 +45,7 @@ import io.github.raghavsatyadev.jobfinder.resources.help_shortcuts_title
 import io.github.raghavsatyadev.jobfinder.resources.help_title
 import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.jobfinder.resources.nav_back
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
@@ -109,11 +110,13 @@ fun HelpContent(
         title = { Text(stringResource(Res.string.help_title)) },
         navigationIcon = {
           if (onBack != null) {
-            IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
-              Icon(
-                vectorResource(Res.drawable.ic_arrow_back_filled),
-                contentDescription = stringResource(Res.string.nav_back),
-              )
+            IconTooltip(stringResource(Res.string.nav_back)) {
+              IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+                Icon(
+                  vectorResource(Res.drawable.ic_arrow_back_filled),
+                  contentDescription = stringResource(Res.string.nav_back),
+                )
+              }
             }
           }
         },

@@ -65,6 +65,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.ats.AtsPill
 import io.github.raghavsatyadev.jobfinder.ui.components.CardCorner
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.ui.components.jobAtsKey
 import io.github.raghavsatyadev.jobfinder.ui.components.jobCompanyKey
@@ -184,18 +185,22 @@ internal fun JobCard(
         )
         StarButton(job.starred, onStar)
         if (job.status != JobStatus.ARCHIVED) {
-          IconButton(onClick = onArchive, shapes = IconButtonDefaults.shapes()) {
-            Icon(
-              vectorResource(Res.drawable.ic_archive),
-              stringResource(Res.string.jobs_action_archive),
-            )
+          IconTooltip(stringResource(Res.string.jobs_action_archive)) {
+            IconButton(onClick = onArchive, shapes = IconButtonDefaults.shapes()) {
+              Icon(
+                vectorResource(Res.drawable.ic_archive),
+                stringResource(Res.string.jobs_action_archive),
+              )
+            }
           }
         }
-        IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes()) {
-          Icon(
-            vectorResource(Res.drawable.ic_delete_outline),
-            stringResource(Res.string.jobs_action_delete),
-          )
+        IconTooltip(stringResource(Res.string.jobs_action_delete)) {
+          IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes()) {
+            Icon(
+              vectorResource(Res.drawable.ic_delete_outline),
+              stringResource(Res.string.jobs_action_delete),
+            )
+          }
         }
       }
     }
@@ -316,18 +321,23 @@ internal fun companyRatio(detail: Boolean): Float {
 /** Stars a job (it then shows in the Starred tab) or takes the star away. */
 @Composable
 internal fun StarButton(starred: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-  IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes(), modifier = modifier) {
-    if (starred) {
-      Icon(
-        vectorResource(Res.drawable.ic_star_filled),
-        stringResource(Res.string.jobs_action_unstar),
-        tint = MaterialTheme.colorScheme.tertiary,
-      )
-    } else {
-      Icon(
-        vectorResource(Res.drawable.ic_star_outline),
-        stringResource(Res.string.jobs_action_star),
-      )
+  IconTooltip(
+    stringResource(if (starred) Res.string.jobs_action_unstar else Res.string.jobs_action_star),
+    modifier = modifier,
+  ) {
+    IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
+      if (starred) {
+        Icon(
+          vectorResource(Res.drawable.ic_star_filled),
+          stringResource(Res.string.jobs_action_unstar),
+          tint = MaterialTheme.colorScheme.tertiary,
+        )
+      } else {
+        Icon(
+          vectorResource(Res.drawable.ic_star_outline),
+          stringResource(Res.string.jobs_action_star),
+        )
+      }
     }
   }
 }

@@ -65,6 +65,7 @@ import io.github.raghavsatyadev.jobfinder.ui.ats.resumeImproveAvailable
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
 import io.github.raghavsatyadev.jobfinder.ui.components.EmptyState
 import io.github.raghavsatyadev.jobfinder.ui.components.ErrorState
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
 import io.github.raghavsatyadev.jobfinder.ui.components.jobContainerKey
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
@@ -167,15 +168,19 @@ fun JobDetailContent(
             improveDialog = improveDialog,
           )
       }
-      IconButton(
-        onClick = onClose,
-        shapes = IconButtonDefaults.shapes(),
+      IconTooltip(
+        stringResource(Res.string.jobs_detail_close),
         modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
       ) {
-        Icon(
-          vectorResource(Res.drawable.ic_arrow_back_filled),
-          stringResource(Res.string.jobs_detail_close),
-        )
+        IconButton(
+          onClick = onClose,
+          shapes = IconButtonDefaults.shapes(),
+        ) {
+          Icon(
+            vectorResource(Res.drawable.ic_arrow_back_filled),
+            stringResource(Res.string.jobs_detail_close),
+          )
+        }
       }
     }
   }
@@ -371,15 +376,17 @@ private fun MovableSection(
         stringResource(Res.string.jobs_detail_description),
         selectable = true,
         action = {
-          IconButton(
-            onClick = { onEvent(JobDetailEvent.RefreshDescription) },
-            enabled = !state.descriptionLoading,
-            shapes = IconButtonDefaults.shapes(),
-          ) {
-            Icon(
-              vectorResource(Res.drawable.ic_refresh),
-              stringResource(Res.string.jobs_detail_refresh_description),
-            )
+          IconTooltip(stringResource(Res.string.jobs_detail_refresh_description)) {
+            IconButton(
+              onClick = { onEvent(JobDetailEvent.RefreshDescription) },
+              enabled = !state.descriptionLoading,
+              shapes = IconButtonDefaults.shapes(),
+            ) {
+              Icon(
+                vectorResource(Res.drawable.ic_refresh),
+                stringResource(Res.string.jobs_detail_refresh_description),
+              )
+            }
           }
         },
       ) {

@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -79,34 +80,39 @@ fun FloatingTabBar(
             motion.defaultEffectsSpec(),
           )
         val label = stringResource(tab.label)
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          modifier =
-            Modifier.clip(CircleShape)
-              .background(container)
-              .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(tab) })
-              .heightIn(min = 48.dp)
-              .padding(horizontal = 16.dp, vertical = 12.dp),
-        ) {
-          Icon(
-            vectorResource(if (isSelected) tab.selectedIcon else tab.icon),
-            // The label reads the name when it shows; an icon alone carries it.
-            contentDescription = if (isSelected) null else label,
-            tint = content,
-          )
-          AnimatedVisibility(
-            visible = isSelected,
-            enter = expandHorizontally(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
-            exit = shrinkHorizontally(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+        // Unselected tabs show only an icon: name them on hover or long-press.
+        IconTooltip(if (isSelected) null else label) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+              Modifier.clip(CircleShape)
+                .background(container)
+                .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(tab) })
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
           ) {
-            Text(
-              label,
-              style = MaterialTheme.typography.labelLarge,
-              fontWeight = FontWeight.SemiBold,
-              color = content,
-              maxLines = 1,
-              modifier = Modifier.padding(start = 8.dp),
+            Icon(
+              vectorResource(if (isSelected) tab.selectedIcon else tab.icon),
+              // The label reads the name when it shows; an icon alone carries it.
+              contentDescription = if (isSelected) null else label,
+              tint = content,
             )
+            AnimatedVisibility(
+              visible = isSelected,
+              enter =
+                expandHorizontally(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+              exit =
+                shrinkHorizontally(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+            ) {
+              Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = content,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 8.dp),
+              )
+            }
           }
         }
       }

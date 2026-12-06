@@ -98,6 +98,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_summary_resume
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_scanning
 import io.github.raghavsatyadev.jobfinder.shared.model.ScannerSettings
 import io.github.raghavsatyadev.jobfinder.ui.components.EmptyState
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
 import io.github.raghavsatyadev.jobfinder.ui.components.settingsSectionKey
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
@@ -386,11 +387,13 @@ private fun SearchField(query: String, onChange: (String) -> Unit, modifier: Mod
       if (query.isEmpty()) null
       else {
         {
-          IconButton(onClick = { onChange("") }) {
-            Icon(
-              vectorResource(Res.drawable.ic_close_filled),
-              contentDescription = stringResource(Res.string.settings_search_clear),
-            )
+          IconTooltip(stringResource(Res.string.settings_search_clear)) {
+            IconButton(onClick = { onChange("") }) {
+              Icon(
+                vectorResource(Res.drawable.ic_close_filled),
+                contentDescription = stringResource(Res.string.settings_search_clear),
+              )
+            }
           }
         }
       },

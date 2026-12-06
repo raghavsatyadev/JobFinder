@@ -86,6 +86,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_unchecked_fi
 import io.github.raghavsatyadev.jobfinder.resources.ic_remove_circle_outline_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_warning_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_wifi_off_filled
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheck
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheckKind
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheckState
@@ -135,11 +136,13 @@ fun ConnectionDoctorContent(
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.weight(1f).semantics { heading() },
           )
-          IconButton(onClick = { onEvent(DoctorUiEvent.Close) }) {
-            Icon(
-              vectorResource(Res.drawable.ic_close_filled),
-              stringResource(Res.string.doctor_close),
-            )
+          IconTooltip(stringResource(Res.string.doctor_close)) {
+            IconButton(onClick = { onEvent(DoctorUiEvent.Close) }) {
+              Icon(
+                vectorResource(Res.drawable.ic_close_filled),
+                stringResource(Res.string.doctor_close),
+              )
+            }
           }
         }
         Text(

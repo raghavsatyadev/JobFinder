@@ -59,6 +59,7 @@ import io.github.raghavsatyadev.jobfinder.shared.repository.FormAnswersRepositor
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
 import io.github.raghavsatyadev.jobfinder.ui.components.HELP_KEY
 import io.github.raghavsatyadev.jobfinder.ui.components.HelpButtonCorner
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
@@ -227,25 +228,29 @@ fun SettingsContent(
         title = { Text(stringResource(section?.title ?: Res.string.settings_title)) },
         navigationIcon = {
           if (onBack != null && backArrow) {
-            IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
-              Icon(
-                vectorResource(Res.drawable.ic_arrow_back_filled),
-                contentDescription = stringResource(Res.string.nav_back),
-              )
+            IconTooltip(stringResource(Res.string.nav_back)) {
+              IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+                Icon(
+                  vectorResource(Res.drawable.ic_arrow_back_filled),
+                  contentDescription = stringResource(Res.string.nav_back),
+                )
+              }
             }
           }
         },
         actions = {
           if (section == null && onOpenHelp != null) {
-            IconButton(
-              onClick = onOpenHelp,
-              shapes = IconButtonDefaults.shapes(),
-              modifier = Modifier.sharedContainer(HELP_KEY, corner = HelpButtonCorner),
-            ) {
-              Icon(
-                vectorResource(Res.drawable.ic_help_outline),
-                contentDescription = stringResource(Res.string.help_title),
-              )
+            IconTooltip(stringResource(Res.string.help_title)) {
+              IconButton(
+                onClick = onOpenHelp,
+                shapes = IconButtonDefaults.shapes(),
+                modifier = Modifier.sharedContainer(HELP_KEY, corner = HelpButtonCorner),
+              ) {
+                Icon(
+                  vectorResource(Res.drawable.ic_help_outline),
+                  contentDescription = stringResource(Res.string.help_title),
+                )
+              }
             }
           }
         },

@@ -79,6 +79,7 @@ import io.github.raghavsatyadev.jobfinder.resources.help_title
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_expand_more_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_search_filled
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -146,11 +147,13 @@ internal fun HelpSearchField(query: String, onChange: (String) -> Unit) {
     },
     trailingIcon = {
       if (query.isNotEmpty()) {
-        IconButton(onClick = { onChange("") }, shapes = IconButtonDefaults.shapes()) {
-          Icon(
-            vectorResource(Res.drawable.ic_close_filled),
-            stringResource(Res.string.help_search_clear),
-          )
+        IconTooltip(stringResource(Res.string.help_search_clear)) {
+          IconButton(onClick = { onChange("") }, shapes = IconButtonDefaults.shapes()) {
+            Icon(
+              vectorResource(Res.drawable.ic_close_filled),
+              stringResource(Res.string.help_search_clear),
+            )
+          }
         }
       }
     },

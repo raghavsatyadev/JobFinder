@@ -65,6 +65,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_block_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.shared.model.AdvancedMatchingConfig
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -147,15 +148,17 @@ internal fun CompanyInput(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> 
       modifier = Modifier.weight(1f),
     )
     Spacer(Modifier.width(8.dp))
-    FilledTonalIconButton(
-      onClick = add,
-      enabled = editable(state),
-      modifier = Modifier.padding(top = 8.dp).size(48.dp),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_add_filled),
-        contentDescription = stringResource(Res.string.filters_company_add),
-      )
+    IconTooltip(stringResource(Res.string.filters_company_add)) {
+      FilledTonalIconButton(
+        onClick = add,
+        enabled = editable(state),
+        modifier = Modifier.padding(top = 8.dp).size(48.dp),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_add_filled),
+          contentDescription = stringResource(Res.string.filters_company_add),
+        )
+      }
     }
   }
 }

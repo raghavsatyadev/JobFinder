@@ -63,6 +63,7 @@ import io.github.raghavsatyadev.jobfinder.resources.setup_finish
 import io.github.raghavsatyadev.jobfinder.resources.setup_intro
 import io.github.raghavsatyadev.jobfinder.resources.setup_next
 import io.github.raghavsatyadev.jobfinder.resources.setup_title
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.platform.ModelTier
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingInfo
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupPage
@@ -123,11 +124,13 @@ fun SetupContent(
               style = MaterialTheme.typography.headlineMedium,
               modifier = Modifier.weight(1f).semantics { heading() },
             )
-            IconButton(onClick = { onEvent(SetupUiEvent.Close) }) {
-              Icon(
-                vectorResource(Res.drawable.ic_close_filled),
-                stringResource(Res.string.setup_close),
-              )
+            IconTooltip(stringResource(Res.string.setup_close)) {
+              IconButton(onClick = { onEvent(SetupUiEvent.Close) }) {
+                Icon(
+                  vectorResource(Res.drawable.ic_close_filled),
+                  stringResource(Res.string.setup_close),
+                )
+              }
             }
           }
           Text(

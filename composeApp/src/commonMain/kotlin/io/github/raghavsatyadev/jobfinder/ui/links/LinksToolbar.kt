@@ -83,6 +83,7 @@ import io.github.raghavsatyadev.jobfinder.resources.links_view_sort_name
 import io.github.raghavsatyadev.jobfinder.resources.links_view_sort_newest
 import io.github.raghavsatyadev.jobfinder.resources.links_view_sort_oldest
 import io.github.raghavsatyadev.jobfinder.shared.model.Site
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -114,11 +115,13 @@ internal fun LinksToolbar(
         if (view.query.isEmpty()) null
         else {
           {
-            IconButton(onClick = { onChange(view.copy(query = "")) }) {
-              Icon(
-                vectorResource(Res.drawable.ic_close_filled),
-                contentDescription = stringResource(Res.string.links_view_search_clear),
-              )
+            IconTooltip(stringResource(Res.string.links_view_search_clear)) {
+              IconButton(onClick = { onChange(view.copy(query = "")) }) {
+                Icon(
+                  vectorResource(Res.drawable.ic_close_filled),
+                  contentDescription = stringResource(Res.string.links_view_search_clear),
+                )
+              }
             }
           }
         },
@@ -158,13 +161,15 @@ private fun SortMenu(view: LinksView, onChange: (LinksView) -> Unit) {
   var open by remember { mutableStateOf(false) }
   val label = stringResource(Res.string.links_sort)
   Box {
-    IconButton(
-      onClick = { open = true },
-      shapes = IconButtonDefaults.shapes(),
-      modifier = Modifier.semantics { contentDescription = label },
-    ) {
-      BadgedBox(badge = { if (view.sort != LinkSort.NEWEST || view.groupByBoard) Badge() }) {
-        Icon(vectorResource(Res.drawable.ic_sort_filled), contentDescription = null)
+    IconTooltip(label) {
+      IconButton(
+        onClick = { open = true },
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.semantics { contentDescription = label },
+      ) {
+        BadgedBox(badge = { if (view.sort != LinkSort.NEWEST || view.groupByBoard) Badge() }) {
+          Icon(vectorResource(Res.drawable.ic_sort_filled), contentDescription = null)
+        }
       }
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

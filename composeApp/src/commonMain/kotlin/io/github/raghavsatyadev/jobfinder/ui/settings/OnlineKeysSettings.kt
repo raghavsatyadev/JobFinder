@@ -72,6 +72,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.AiRouting
 import io.github.raghavsatyadev.jobfinder.shared.model.AiTask
 import io.github.raghavsatyadev.jobfinder.shared.model.FreeAiCatalog
 import io.github.raghavsatyadev.jobfinder.shared.model.OpenCodeChoice
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeysState
@@ -261,14 +262,16 @@ internal fun KeyRow(key: AiKey, state: OnlineKeysUiState, onEvent: (OnlineKeysUi
     ) {
       Text(stringResource(Res.string.keys_expiry_set))
     }
-    IconButton(
-      onClick = { onEvent(OnlineKeysUiEvent.Remove(key.id)) },
-      shapes = IconButtonDefaults.shapes(),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_delete_filled),
-        contentDescription = stringResource(Res.string.keys_remove, name),
-      )
+    IconTooltip(stringResource(Res.string.keys_remove, name)) {
+      IconButton(
+        onClick = { onEvent(OnlineKeysUiEvent.Remove(key.id)) },
+        shapes = IconButtonDefaults.shapes(),
+      ) {
+        Icon(
+          vectorResource(Res.drawable.ic_delete_filled),
+          contentDescription = stringResource(Res.string.keys_remove, name),
+        )
+      }
     }
   }
   state.editingKey?.takeIf { it.id == key.id }?.let { KeyEditor(it, state.keyModels, onEvent) }

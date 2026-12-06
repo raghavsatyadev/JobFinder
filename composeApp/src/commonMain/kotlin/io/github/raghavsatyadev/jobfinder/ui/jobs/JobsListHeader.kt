@@ -73,6 +73,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_search_clear
 import io.github.raghavsatyadev.jobfinder.resources.jobs_search_hint
 import io.github.raghavsatyadev.jobfinder.resources.jobs_tab_starred
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.JobTabs
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
@@ -106,11 +107,13 @@ internal fun ListHeader(
       trailingIcon =
         if (state.searchText.isNotEmpty()) {
           {
-            IconButton(onClick = { onEvent(JobsListEvent.Search("")) }) {
-              Icon(
-                vectorResource(Res.drawable.ic_clear_filled),
-                stringResource(Res.string.jobs_search_clear),
-              )
+            IconTooltip(stringResource(Res.string.jobs_search_clear)) {
+              IconButton(onClick = { onEvent(JobsListEvent.Search("")) }) {
+                Icon(
+                  vectorResource(Res.drawable.ic_clear_filled),
+                  stringResource(Res.string.jobs_search_clear),
+                )
+              }
             }
           }
         } else null,
@@ -151,11 +154,13 @@ private fun OverflowMenu(
   // Changes to every job at once need the computer.
   val online = !LocalComputerOffline.current
   Box {
-    IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
-      Icon(
-        vectorResource(Res.drawable.ic_more_vert_filled),
-        stringResource(Res.string.jobs_more_actions),
-      )
+    IconTooltip(stringResource(Res.string.jobs_more_actions)) {
+      IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
+        Icon(
+          vectorResource(Res.drawable.ic_more_vert_filled),
+          stringResource(Res.string.jobs_more_actions),
+        )
+      }
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
       DropdownMenuItem(

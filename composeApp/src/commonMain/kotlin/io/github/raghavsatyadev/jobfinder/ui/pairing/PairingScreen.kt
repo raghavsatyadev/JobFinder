@@ -42,6 +42,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_devices_filled
 import io.github.raghavsatyadev.jobfinder.resources.pairing_close
 import io.github.raghavsatyadev.jobfinder.resources.pairing_intro
 import io.github.raghavsatyadev.jobfinder.resources.pairing_title
+import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingError
 import io.github.raghavsatyadev.jobfinder.ui.sample.SampleMode
 import io.github.raghavsatyadev.jobfinder.ui.sample.SampleModeEntry
@@ -107,11 +108,13 @@ fun PairingContent(
           )
           Spacer(Modifier.weight(1f))
           if (state.canClose) {
-            IconButton(onClick = { onEvent(PairingUiEvent.Close) }) {
-              Icon(
-                vectorResource(Res.drawable.ic_close_filled),
-                stringResource(Res.string.pairing_close),
-              )
+            IconTooltip(stringResource(Res.string.pairing_close)) {
+              IconButton(onClick = { onEvent(PairingUiEvent.Close) }) {
+                Icon(
+                  vectorResource(Res.drawable.ic_close_filled),
+                  stringResource(Res.string.pairing_close),
+                )
+              }
             }
           }
         }
