@@ -72,6 +72,7 @@ import io.github.raghavsatyadev.jobfinder.resources.pairing_saved_switch
 import io.github.raghavsatyadev.jobfinder.resources.pairing_saved_title
 import io.github.raghavsatyadev.jobfinder.resources.pairing_scan
 import io.github.raghavsatyadev.jobfinder.resources.pairing_scan_failed
+import io.github.raghavsatyadev.jobfinder.ui.components.LuminousLockOnSurface
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingError
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -218,21 +219,27 @@ internal fun ManualSection(state: PairingUiState, onEvent: (PairingUiEvent) -> U
 
 @Composable
 internal fun ScanButton(state: PairingUiState, onEvent: (PairingUiEvent) -> Unit) {
-  OutlinedButton(
+  LuminousLockOnSurface(
     onClick = { onEvent(PairingUiEvent.Scan) },
     enabled = !state.busy,
-    shapes = ButtonDefaults.shapes(),
-    modifier = Modifier.fillMaxWidth(),
   ) {
-    Icon(
-      vectorResource(Res.drawable.ic_qr_code_scanner_filled),
-      contentDescription = null,
-      modifier = Modifier.size(ButtonDefaults.IconSize),
-    )
-    Text(
-      stringResource(Res.string.pairing_scan),
-      Modifier.padding(start = ButtonDefaults.IconSpacing),
-    )
+    Row(
+      modifier = Modifier.align(Alignment.Center),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Icon(
+        vectorResource(Res.drawable.ic_qr_code_scanner_filled),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(22.dp),
+      )
+      Text(
+        stringResource(Res.string.pairing_scan),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+    }
   }
 }
 

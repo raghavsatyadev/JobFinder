@@ -67,7 +67,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.ResumeImprovement
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumeSection
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumeImproveRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumePdfRepository
-import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.components.LuminousReasoningStrip
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
 import io.github.raghavsatyadev.jobfinder.ui.resume.PdfOutcome
@@ -164,12 +164,12 @@ fun ResumeImproveContent(
       ) {
         when {
           state.loadFailed -> Muted(stringResource(Res.string.improve_load_failed))
-          state.status == null -> WavyProgress()
+          state.status == null -> LuminousReasoningStrip()
           state.status.state == ImprovementState.NO_REVIEW ->
             Muted(stringResource(Res.string.improve_no_review))
           state.status.state == ImprovementState.QUEUED -> {
             Muted(stringResource(Res.string.improve_queued))
-            WavyProgress()
+            LuminousReasoningStrip()
           }
           state.status.state == ImprovementState.FAILED ->
             Muted(stringResource(Res.string.improve_failed))
@@ -217,7 +217,7 @@ fun ResumeImproveContent(
                 Text(stringResource(Res.string.improve_write_again))
               }
             }
-            if (state.working || pdfBusy) WavyProgress()
+            if (state.working || pdfBusy) LuminousReasoningStrip()
             pdfOutcome?.let { PdfOutcomeText(it) }
             when (state.done) {
               ImproveDone.COPIED -> Muted(stringResource(Res.string.improve_copied))

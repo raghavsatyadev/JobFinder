@@ -43,6 +43,14 @@
     <string name="ats_gap_experience">Experience gap</string>
     <string name="ats_gap_credential">Credential gap</string>
     <string name="ats_keyword_preferred_suffix"> (preferred)</string>
+    <string name="ats_bento_coverage_title">Keyword coverage</string>
+    <string name="ats_bento_required_count">%1$d/%2$d required</string>
+    <string name="ats_bento_preferred_count">%1$d/%2$d preferred</string>
+    <string name="ats_bento_signals_title">Fit signals</string>
+    <string name="ats_bento_gaps_count">%1$d gaps to frame</string>
+    <string name="ats_bento_no_gaps">No major gaps</string>
+    <string name="ats_bento_blockers_count">%1$d blocker(s)</string>
+    <string name="ats_bento_no_blockers">No blockers</string>
 
     <!-- On-demand interview prep -->
     <string name="interview_prep_open">Interview prep</string>

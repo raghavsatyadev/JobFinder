@@ -8,12 +8,16 @@ import io.github.raghavsatyadev.jobfinder.shared.model.AtsSummary
 import io.github.raghavsatyadev.jobfinder.shared.model.CategoryRating
 import io.github.raghavsatyadev.jobfinder.shared.model.CompanyInsights
 import io.github.raghavsatyadev.jobfinder.shared.model.CompanyRating
+import io.github.raghavsatyadev.jobfinder.shared.model.FitGap
+import io.github.raghavsatyadev.jobfinder.shared.model.FitRecommendation
+import io.github.raghavsatyadev.jobfinder.shared.model.GapCategory
 import io.github.raghavsatyadev.jobfinder.shared.model.InsightSource
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordCategory
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordMatch
+import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
 import io.github.raghavsatyadev.jobfinder.shared.model.Link
 import io.github.raghavsatyadev.jobfinder.shared.model.Note
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumeFlag
@@ -184,9 +188,19 @@ object SampleData {
             matchedAs = "KMP",
             count = 1,
           ),
-          AtsKeyword("GraphQL", KeywordCategory.HARD_SKILL, KeywordMatch.MISSING),
+          AtsKeyword(
+            "GraphQL",
+            KeywordCategory.HARD_SKILL,
+            KeywordMatch.MISSING,
+            priority = KeywordPriority.PREFERRED,
+          ),
           AtsKeyword("Mentoring", KeywordCategory.SOFT_SKILL, KeywordMatch.EXACT, count = 1),
-          AtsKeyword("Stakeholders", KeywordCategory.SOFT_SKILL, KeywordMatch.MISSING),
+          AtsKeyword(
+            "Stakeholders",
+            KeywordCategory.SOFT_SKILL,
+            KeywordMatch.MISSING,
+            priority = KeywordPriority.PREFERRED,
+          ),
           AtsKeyword("6+ years", KeywordCategory.EXPERIENCE, KeywordMatch.EXACT, count = 1),
           AtsKeyword(
             "Senior Android Engineer",
@@ -205,6 +219,24 @@ object SampleData {
         ),
       formatting = listOf(ResumeFlag.TABLES),
       createdAt = NOW - HOUR,
+      recommendation = FitRecommendation.YES,
+      rationale =
+        "Strong senior Android and Compose match; only GraphQL and stakeholder framing need a quick bridge.",
+      gaps =
+        listOf(
+          FitGap(
+            category = GapCategory.SKILL,
+            gap = "GraphQL client experience not listed",
+            interviewFraming =
+              "Highlight typed Ktor/REST contracts and fast onboarding onto new API schemas.",
+          ),
+          FitGap(
+            category = GapCategory.EXPERIENCE,
+            gap = "Cross-team stakeholder alignment not called out",
+            interviewFraming =
+              "Share examples of driving architecture decisions with product and backend leads.",
+          ),
+        ),
     )
 
   val notes: List<Note> =

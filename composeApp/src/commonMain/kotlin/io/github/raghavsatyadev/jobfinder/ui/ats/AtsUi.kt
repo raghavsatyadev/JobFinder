@@ -48,11 +48,9 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_keyword_partial
 import io.github.raghavsatyadev.jobfinder.resources.ats_keyword_partial_label
 import io.github.raghavsatyadev.jobfinder.resources.ats_keywords_title
 import io.github.raghavsatyadev.jobfinder.resources.ats_load_failed
-import io.github.raghavsatyadev.jobfinder.resources.ats_match
 import io.github.raghavsatyadev.jobfinder.resources.ats_no_description
 import io.github.raghavsatyadev.jobfinder.resources.ats_no_resume
 import io.github.raghavsatyadev.jobfinder.resources.ats_not_shortlisted
-import io.github.raghavsatyadev.jobfinder.resources.ats_overall
 import io.github.raghavsatyadev.jobfinder.resources.ats_pill
 import io.github.raghavsatyadev.jobfinder.resources.ats_pill_description
 import io.github.raghavsatyadev.jobfinder.resources.ats_queued
@@ -96,9 +94,9 @@ import io.github.raghavsatyadev.jobfinder.shared.model.KeywordMatch
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumeFlag
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
+import io.github.raghavsatyadev.jobfinder.ui.components.LuminousReasoningStrip
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
-import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlin.math.roundToInt
@@ -236,7 +234,7 @@ private fun AtsSectionDarkPreview() {
 
 @Composable
 private fun Progress() {
-  WavyProgress()
+  LuminousReasoningStrip()
 }
 
 @Composable
@@ -261,32 +259,8 @@ private fun Notice(
 
 @Composable
 private fun Review(review: AtsReview) {
-  val summary = review.summary
-  val verdict = review.effectiveRecommendation
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    FlowRow(
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-      itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-      StatusPill(stringResource(verdict.label), verdict.tone)
-      Text(
-        stringResource(Res.string.ats_overall, oneDecimal(summary.overall)),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-      )
-      Text(
-        stringResource(Res.string.ats_match, summary.atsMatch),
-        style = MaterialTheme.typography.titleMedium,
-      )
-    }
-    if (!review.rationale.isNullOrBlank()) {
-      Text(
-        review.rationale.orEmpty(),
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.Medium,
-      )
-    }
+    AtsBentoSummary(review)
     if (review.assessment.isNotBlank()) {
       Text(review.assessment, style = MaterialTheme.typography.bodyLarge)
     }

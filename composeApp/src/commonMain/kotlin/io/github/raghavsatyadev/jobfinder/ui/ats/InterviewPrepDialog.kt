@@ -45,7 +45,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrep
 import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepState
 import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepStatus
 import io.github.raghavsatyadev.jobfinder.shared.repository.InterviewPrepRepository
-import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.components.LuminousReasoningStrip
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
@@ -90,7 +90,7 @@ fun InterviewPrepContent(
             PrepNotice(stringResource(Res.string.interview_prep_load_failed)) {
               onEvent(InterviewPrepEvent.Write)
             }
-          state.loading || status == null -> WavyProgress()
+          state.loading || status == null -> LuminousReasoningStrip()
           status.state == InterviewPrepState.NO_REVIEW ->
             Text(
               stringResource(Res.string.interview_prep_no_review),
@@ -108,7 +108,7 @@ fun InterviewPrepContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
-              WavyProgress()
+              LuminousReasoningStrip()
             }
           }
           status.state == InterviewPrepState.FAILED ->
@@ -116,7 +116,7 @@ fun InterviewPrepContent(
               onEvent(InterviewPrepEvent.Write)
             }
           status.state == InterviewPrepState.READY ->
-            status.prep?.let { PrepBody(it) } ?: WavyProgress()
+            status.prep?.let { PrepBody(it) } ?: LuminousReasoningStrip()
         }
       }
     },
