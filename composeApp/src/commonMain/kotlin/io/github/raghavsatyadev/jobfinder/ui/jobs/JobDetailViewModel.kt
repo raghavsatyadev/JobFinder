@@ -120,6 +120,9 @@ class JobDetailViewModel(
               else _state.update { it.copy(ats = AtsStatus(AtsState.FAILED)) }
             }
           ServerEvent.ResumeChanged -> loadAts()
+          // The phone synced (the computer is back) or jobs changed in bulk: an `AtsScored` may
+          // have been missed while the event stream was down.
+          is ServerEvent.NewJobs -> if (event.jobIds.isEmpty() && reviewPending()) loadAts()
           is ServerEvent.InsightsReady -> if (jobId in event.jobIds) loadInsights()
           is ServerEvent.GhostChecked -> if (jobId in event.jobIds) loadGhost()
           is ServerEvent.TipsReady -> if (event.jobId == jobId) loadTips()
@@ -201,8 +204,10 @@ class JobDetailViewModel(
         launch { loadGhost() }
         launch { loadTips() }
         launch { loadTranslation() }
+        // A review kept or stored shows even when the description can't be read again.
+        launch { loadAts() }
         // Like the old app: a job without a description is read again from its board.
-        if (job.description.isNullOrBlank()) refreshDescription() else launch { loadAts() }
+        if (job.description.isNullOrBlank()) refreshDescription()
       } catch (e: CancellationException) {
         throw e
       } catch (_: Exception) {
@@ -241,14 +246,21 @@ class JobDetailViewModel(
     }
   }
 
+  private fun reviewPending(): Boolean =
+    _state.value.let { !it.loading && (it.atsFailed || it.ats?.state == AtsState.QUEUED) }
+
   /** Asks for the review; a queued one arrives later as an `AtsScored` event. */
   private suspend fun loadAts(anyway: Boolean = false) {
     _state.update { it.copy(atsFailed = false) }
     try {
       val status = ats.requestReview(jobId, anyway)
+      val before = _state.value.job?.ats
       _state.update { s ->
         s.copy(ats = status, job = s.job?.copy(ats = status.review?.summary))
       }
+      // A score the list did not have yet shows on its card too.
+      val job = _state.value.job
+      if (job?.ats != null && job.ats != before) changes.publish(JobChange.Updated(job))
     } catch (e: CancellationException) {
       throw e
     } catch (_: Exception) {

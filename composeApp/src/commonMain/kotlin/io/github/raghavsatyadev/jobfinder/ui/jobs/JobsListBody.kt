@@ -47,6 +47,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_placeholder_hint
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_placeholder_title
 import io.github.raghavsatyadev.jobfinder.resources.jobs_empty_filtered_hint
 import io.github.raghavsatyadev.jobfinder.resources.jobs_empty_filtered_title
+import io.github.raghavsatyadev.jobfinder.resources.jobs_empty_new_action
 import io.github.raghavsatyadev.jobfinder.resources.jobs_empty_new_hint
 import io.github.raghavsatyadev.jobfinder.resources.jobs_empty_new_title
 import io.github.raghavsatyadev.jobfinder.resources.jobs_empty_starred_hint
@@ -61,6 +62,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfettiBurst
 import io.github.raghavsatyadev.jobfinder.ui.components.EmptyState
 import io.github.raghavsatyadev.jobfinder.ui.components.ListEndCelebration
+import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.StaggeredEntrance
 import io.github.raghavsatyadev.jobfinder.ui.components.icon
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
@@ -120,6 +122,15 @@ internal fun EmptyJobs(
         icon = vectorResource(Res.drawable.ic_radar_filled),
         title = stringResource(Res.string.jobs_empty_new_title),
         hint = stringResource(Res.string.jobs_empty_new_hint),
+        action = {
+          FilledTonalButton(
+            onClick = { onEvent(JobsListEvent.Refresh) },
+            enabled = !LocalComputerOffline.current && !state.refreshing,
+            shapes = ButtonDefaults.shapes(),
+          ) {
+            Text(stringResource(Res.string.jobs_empty_new_action))
+          }
+        },
       )
     else ->
       EmptyState(

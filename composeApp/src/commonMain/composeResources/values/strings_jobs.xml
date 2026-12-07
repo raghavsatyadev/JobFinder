@@ -43,7 +43,8 @@
     <string name="jobs_caught_up_hint">Every new job is applied to, opened or moved. New ones show up here after the next scan.</string>
     <string name="jobs_end_title">That is every job here</string>
     <string name="jobs_end_hint_new">You went through all of them. New ones show up after the next scan.</string>
-    <string name="jobs_empty_new_hint">We keep scanning your searches and add new jobs here as soon as we find them.</string>
+    <string name="jobs_empty_new_hint">Save a search in Searches and new jobs land here after each scan. You can also check your saved searches now.</string>
+    <string name="jobs_empty_new_action">Check for new jobs</string>
     <string name="jobs_empty_tab_title">Nothing here</string>
     <string name="jobs_empty_tab_hint">Jobs you move to this tab show up here.</string>
     <string name="jobs_empty_filtered_title">No matching jobs</string>

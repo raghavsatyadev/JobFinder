@@ -349,13 +349,17 @@ class OfflineAtsRepository(private val remote: AtsRepository, private val cache:
       return cache.kept("${PhoneCache.REVIEWS}$jobId", AtsStatus.serializer())
         ?: AtsStatus(AtsState.QUEUED)
     }
-    return cache.answerIf(
-      "${PhoneCache.REVIEWS}$jobId",
-      AtsStatus.serializer(),
-      { it.state == AtsState.READY },
-    ) {
-      remote.requestReview(jobId, anyway)
-    }
+    val status =
+      cache.answerIf(
+        "${PhoneCache.REVIEWS}$jobId",
+        AtsStatus.serializer(),
+        { it.state == AtsState.READY },
+      ) {
+        remote.requestReview(jobId, anyway)
+      }
+    val score = status.review?.summary
+    if (score != null) cache.computer()?.let { cache.setScore(it, jobId, score) }
+    return status
   }
 }
 

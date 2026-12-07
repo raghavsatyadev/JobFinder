@@ -9,6 +9,8 @@ import io.github.raghavsatyadev.jobfinder.shared.api.JobQueryParams
 import io.github.raghavsatyadev.jobfinder.shared.api.ServerEvent
 import io.github.raghavsatyadev.jobfinder.shared.model.AdvancedMatchingConfig
 import io.github.raghavsatyadev.jobfinder.shared.model.AiPrompt
+import io.github.raghavsatyadev.jobfinder.shared.model.AtsState
+import io.github.raghavsatyadev.jobfinder.shared.model.AtsStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.ImportMode
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobFilter
@@ -50,8 +52,8 @@ import kotlinx.serialization.builtins.nullable
  * Keeps the phone's copy ([PhoneCache]) in step with the computer. Each time the event stream
  * opens, and whenever the computer's jobs change (a scan, an import): sends the changes made
  * offline and the backups imported on the phone, then copies every job in the four tabs, the sites
- * and the searches, then the descriptions of new and applied jobs the phone has not read yet.
- * [jobs], [links] and [sites] talk to the computer directly.
+ * and the searches, then the descriptions and ATS reviews of new and applied jobs the phone has not
+ * read yet. [jobs], [links] and [sites] talk to the computer directly.
  */
 class PhoneSync(
   private val jobs: JobsRepository,
@@ -117,6 +119,7 @@ class PhoneSync(
     try {
       cache.busyWith { copy(computer) }
       readDescriptions(computer)
+      readReviews(computer)
       true
     } catch (e: CancellationException) {
       throw e
@@ -239,6 +242,27 @@ class PhoneSync(
     }
   }
 
+  /**
+   * Reads the full review of each scored job whose kept one is missing or shows another score. A
+   * scored job's review is already stored on the computer, so asking for it queues no AI work.
+   */
+  private suspend fun readReviews(computer: String) {
+    val reviews = ats ?: return
+    for (status in READ_AHEAD) {
+      for (job in cache.page(computer, status, JobFilter(), REVIEWS, null).jobs) {
+        val score = job.ats ?: continue
+        if (job.id < 0) continue
+        val key = "${PhoneCache.REVIEWS}${job.id}"
+        if (cache.kept(key, AtsStatus.serializer())?.review?.summary == score) continue
+        if (!connected.value) return
+        val answer = reviews.requestReview(job.id)
+        // The user may have switched to another computer meanwhile.
+        if (cache.computer() != computer) return
+        if (answer.state == AtsState.READY) cache.keep(key, AtsStatus.serializer(), answer)
+      }
+    }
+  }
+
   private companion object {
     val TABS =
       listOf(
@@ -251,6 +275,9 @@ class PhoneSync(
     /** Descriptions read ahead for offline reading. */
     val READ_AHEAD = listOf(JobStatus.NEW, JobStatus.APPLIED)
     const val DESCRIPTIONS = 300
+
+    /** Newest jobs per tab whose reviews are read ahead. */
+    const val REVIEWS = 300
 
     /** A sync this recent is fresh enough for [requestSync]. */
     const val FRESH_MS = 60_000L

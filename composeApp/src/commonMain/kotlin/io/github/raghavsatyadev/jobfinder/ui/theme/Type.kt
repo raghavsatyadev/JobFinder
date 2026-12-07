@@ -72,7 +72,7 @@ fun appTypography(darkTheme: Boolean = false): Typography {
       bodySmall = base.bodySmall.withRole(bodyFamily, FontWeight.Normal),
       labelLarge = base.labelLarge.withRole(bodyFamily, FontWeight.Medium, tabular = true),
       labelMedium = base.labelMedium.withRole(bodyFamily, FontWeight.Medium, tabular = true),
-      labelSmall = base.labelSmall.withRole(bodyFamily, FontWeight.Medium),
+      labelSmall = base.labelSmall.withRole(bodyFamily, FontWeight.Medium, tabular = true),
     )
   }
 }

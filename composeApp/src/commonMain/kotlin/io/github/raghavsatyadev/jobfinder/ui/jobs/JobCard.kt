@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,12 +107,13 @@ internal fun JobCard(
   val colors = MaterialTheme.colorScheme
   val interaction = remember { MutableInteractionSource() }
   val hovered by interaction.collectIsHoveredAsState()
+  val focused by interaction.collectIsFocusedAsState()
   val effects = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
   val container by
     animateColorAsState(
       when {
         selected -> colors.secondaryContainer
-        hovered -> colors.surfaceContainerHigh
+        hovered || focused -> colors.surfaceContainerHigh
         else -> colors.surfaceContainerLow
       },
       effects,
@@ -122,7 +124,13 @@ internal fun JobCard(
     interactionSource = interaction,
     shape = RoundedCornerShape(CardCorner),
     color = container,
-    border = if (selected) BorderStroke(2.dp, colors.primary) else null,
+    // Keyboard focus needs more than the tint hover uses.
+    border =
+      when {
+        focused -> BorderStroke(3.dp, colors.secondary)
+        selected -> BorderStroke(2.dp, colors.primary)
+        else -> null
+      },
     modifier =
       modifier
         .sharedContainer(jobContainerKey(job.id))

@@ -89,6 +89,17 @@ Your searches, resume, and application answers stay on your own devices.
 
 ---
 
+## On Your Phone
+
+The Android app keeps its own copy of the jobs on your computer, so you can read them away from home:
+
+- Every job in New, Applied, Archived and Filtered out is listed. Scroll down to load older ones.
+- ATS scores show on the job cards. The full review of the newest scored jobs in New and Applied is saved during sync.
+- Opening a job shows its review on its own. A review that is not written yet needs the computer.
+- Status and label changes made offline are sent when the phone reaches the computer again.
+
+---
+
 ## Install
 
 1. Open **[Releases](../../releases)** and download the installer for your device:

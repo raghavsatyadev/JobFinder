@@ -4,6 +4,7 @@ package io.github.raghavsatyadev.jobfinder.cache
 
 import io.github.raghavsatyadev.jobfinder.shared.api.ApiJson
 import io.github.raghavsatyadev.jobfinder.shared.api.ServerEvent
+import io.github.raghavsatyadev.jobfinder.shared.model.AtsSummary
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobCounts
 import io.github.raghavsatyadev.jobfinder.shared.model.JobFilter
@@ -126,7 +127,10 @@ class PhoneCache(
   /** Drops what [event] says changed on the computer, before open screens read it again. */
   suspend fun forget(event: ServerEvent) {
     when (event) {
-      is ServerEvent.AtsScored -> drop("$REVIEWS${event.jobId}")
+      is ServerEvent.AtsScored -> {
+        drop("$REVIEWS${event.jobId}")
+        computer()?.let { setScore(it, event.jobId, event.summary) }
+      }
       ServerEvent.ResumeChanged -> {
         drop(RESUME)
         dropAll(REVIEWS)
@@ -325,6 +329,11 @@ class PhoneCache(
   suspend fun setLabels(computer: String, id: Long, labels: List<JobLabel>): Job? =
     edit(computer, id) { it.copy(labels = labels) }
 
+  /** Keeps a score the computer sent, so lists read from the copy show it before the next sync. */
+  suspend fun setScore(computer: String, id: Long, score: AtsSummary?) {
+    edit(computer, id) { it.copy(ats = score) }
+  }
+
   private suspend fun edit(computer: String, id: Long, change: (Job) -> Job): Job? {
     val row = dao.job(computer, id) ?: return null
     val job = change(row.toJob())
@@ -472,24 +481,10 @@ class PhoneCache(
   data class Cursor(val id: Long, val updatedAt: Long, val key: Long?) {
     /** This cursor comes before [job] (whose sort key is [jobKey]) in the list's order. */
     fun isBefore(jobKey: Long, job: Job): Boolean {
-      val k = key ?: Long.MAX_VALUE
+      // A latest-first token has no key: only the update time and the id order those jobs.
+      val k = key ?: jobKey
       return jobKey < k ||
         (jobKey == k && (job.updatedAt < updatedAt || (job.updatedAt == updatedAt && job.id < id)))
     }
   }
-}
-
-/**
- * The filter as the computer applies it, near enough offline: every search word in the title or the
- * company (no stemming), and any of each chosen list.
- */
-fun JobFilter.matches(job: Job): Boolean {
-  val words = search?.lowercase()?.split(Regex("\\s+"))?.filter { it.isNotBlank() }.orEmpty()
-  val text = "${job.title} ${job.companyName}".lowercase()
-  return words.all { it in text } &&
-    matchesSource(job.siteId, job.linkId) &&
-    (labels.isEmpty() || job.labels.any { it in labels }) &&
-    (workModes.isEmpty() || job.workMode?.let { it in workModes } == true) &&
-    (applyMethods.isEmpty() || job.applyMethod in applyMethods) &&
-    (!starred || job.starred)
 }

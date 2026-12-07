@@ -108,7 +108,7 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
           )
           Text(
             stringResource(Res.string.ats_match, summary.atsMatch),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
           )
           LinearProgressIndicator(
@@ -151,7 +151,7 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
           Text(
             if (review.gaps.isEmpty()) stringResource(Res.string.ats_bento_no_gaps)
             else stringResource(Res.string.ats_bento_gaps_count, review.gaps.size),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
           )
           Text(
