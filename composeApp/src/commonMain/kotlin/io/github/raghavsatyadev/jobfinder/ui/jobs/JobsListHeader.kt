@@ -46,7 +46,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -71,6 +76,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_scanning
 import io.github.raghavsatyadev.jobfinder.resources.jobs_scanning_progress
 import io.github.raghavsatyadev.jobfinder.resources.jobs_search_clear
 import io.github.raghavsatyadev.jobfinder.resources.jobs_search_hint
+import io.github.raghavsatyadev.jobfinder.resources.jobs_tab_count
 import io.github.raghavsatyadev.jobfinder.resources.jobs_tab_starred
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
@@ -83,6 +89,7 @@ import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeToggleButton
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -246,11 +253,27 @@ internal fun StatusTabs(state: JobsListUiState, onSelect: (JobStatus?) -> Unit) 
   ) {
     FeedTabs.forEachIndexed { index, status ->
       val checked = index == selected
+      val label = stringResource(status?.label ?: Res.string.jobs_tab_starred)
+      val count = status?.let { state.counts[it] ?: 0 } ?: state.starredCount
+      // The tab itself carries its name and count, read once ("Applied, 1 job"): a tab cut off at
+      // the screen edge would otherwise have no visible text for TalkBack to read, and keeping the
+      // child texts too would read the name and count twice.
+      val description = pluralStringResource(Res.plurals.jobs_tab_count, count, label, count)
       Tab(
         selected = checked,
         onClick = { onSelect(status) },
         selectedContentColor = MaterialTheme.colorScheme.primary,
         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier =
+          Modifier.clearAndSetSemantics {
+            contentDescription = description
+            this.selected = checked
+            role = Role.Tab
+            onClick {
+              onSelect(status)
+              true
+            }
+          },
         text = {
           Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -261,8 +284,8 @@ internal fun StatusTabs(state: JobsListUiState, onSelect: (JobStatus?) -> Unit) 
               contentDescription = null,
               Modifier.size(18.dp),
             )
-            Text(stringResource(status?.label ?: Res.string.jobs_tab_starred), maxLines = 1)
-            CountPill(status?.let { state.counts[it] ?: 0 } ?: state.starredCount, checked)
+            Text(label, maxLines = 1)
+            CountPill(count, checked)
           }
         },
       )

@@ -9,12 +9,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import io.github.raghavsatyadev.jobfinder.ui.components.HELP_KEY
 import io.github.raghavsatyadev.jobfinder.ui.components.HelpButtonCorner
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalEntryVisibilityScope
+import io.github.raghavsatyadev.jobfinder.ui.components.LocalFloatingBarSpace
 import io.github.raghavsatyadev.jobfinder.ui.components.settingsSectionKey
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
 import io.github.raghavsatyadev.jobfinder.ui.filters.AiFiltersScreen
@@ -49,11 +51,16 @@ private fun NavBackStack<NavKey>.pop() {
   removeLastOrNull()
 }
 
-/** Gives the entry's content the visibility scope its shared elements animate in. */
+/**
+ * Gives the entry's content the visibility scope its shared elements animate in. An [inner] screen
+ * (a job, a settings page, Help, add-search) hides the floating tab bar, so it leaves no room for
+ * it at the bottom.
+ */
 @Composable
-private fun Entry(content: @Composable () -> Unit) {
+private fun Entry(inner: Boolean = false, content: @Composable () -> Unit) {
   CompositionLocalProvider(
     LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current,
+    LocalFloatingBarSpace provides if (inner) 0.dp else LocalFloatingBarSpace.current,
     content = content,
   )
 }
@@ -85,7 +92,7 @@ val navigationModule = module {
     metadata = ListDetailSceneStrategy.detailPane() + CONTAINER_TRANSFORM
   ) { route ->
     val backStack = LocalBackStack.current
-    Entry { JobDetailPane(route, onClose = { backStack.pop() }) }
+    Entry(inner = true) { JobDetailPane(route, onClose = { backStack.pop() }) }
   }
   navigation<LinksRoute> {
     val backStack = LocalBackStack.current
@@ -93,7 +100,7 @@ val navigationModule = module {
   }
   navigation<AddLinkRoute>(metadata = CONTAINER_TRANSFORM) {
     val backStack = LocalBackStack.current
-    Entry { AddLinkScreen(onDone = { backStack.pop() }) }
+    Entry(inner = true) { AddLinkScreen(onDone = { backStack.pop() }) }
   }
   navigation<AiFiltersRoute> { Entry { AiFiltersScreen() } }
   navigation<SettingsRoute>(
@@ -120,7 +127,7 @@ val navigationModule = module {
     val backStack = LocalBackStack.current
     val sideBySide = LocalSideBySide.current
     val section = SettingsSection.entries.firstOrNull { it.name == route.section }
-    Entry {
+    Entry(inner = true) {
       // The page grows out of its row in the menu, and shrinks back into it.
       Box(Modifier.sharedContainer(settingsSectionKey(route.section), fullScreen = true)) {
         SettingsScreen(section = section, onBack = { backStack.pop() }, backArrow = !sideBySide)
@@ -129,7 +136,7 @@ val navigationModule = module {
   }
   navigation<HelpRoute>(metadata = CONTAINER_TRANSFORM) {
     val backStack = LocalBackStack.current
-    Entry {
+    Entry(inner = true) {
       Box(Modifier.sharedContainer(HELP_KEY, fullScreen = true, corner = HelpButtonCorner)) {
         HelpScreen(onBack = { backStack.pop() })
       }

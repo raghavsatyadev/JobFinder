@@ -4,11 +4,17 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.multiplatform)
   alias(libs.plugins.compose.compiler)
-  alias(libs.plugins.hotswan.compiler)
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.ksp)
   alias(libs.plugins.baselineprofile)
   alias(libs.plugins.screenshot)
+}
+
+// Compose HotSwan hot reload is opt-in (-Photswan=true): it rewrites ~1500 debug methods and its
+// interpreter crashes on API 37 and in layoutlib screenshot rendering, so normal builds leave it
+// out.
+if (providers.gradleProperty("hotswan").orNull == "true") {
+  apply(plugin = "com.github.skydoves.compose.hotswan.compiler")
 }
 
 kotlin { jvmToolchain(21) }
@@ -123,6 +129,7 @@ dependencies {
   implementation(libs.androidx.room3.runtime)
   implementation(libs.androidx.appfunctions)
   implementation(libs.androidx.profileinstaller)
+  implementation(libs.androidx.core.splashscreen)
   "baselineProfile"(projects.baselineprofile)
   ksp(libs.androidx.appfunctions.compiler)
   debugImplementation(libs.compose.ui.tooling)

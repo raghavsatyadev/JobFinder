@@ -1,5 +1,6 @@
 @file:OptIn(
   ExperimentalMaterial3AdaptiveApi::class,
+  ExperimentalMaterial3ExpressiveApi::class,
   ExperimentalSharedTransitionApi::class,
   KoinExperimentalAPI::class,
 )
@@ -23,12 +24,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
@@ -182,9 +186,18 @@ fun AppShellContent(
       current = destination
     }
   }
+  val windowInfo = currentWindowAdaptiveInfo()
+  val directive =
+    remember(windowInfo) {
+      calculatePaneScaffoldDirective(windowInfo).copy(horizontalPartitionSpacerSize = 0.dp)
+    }
+  // Two panes side by side (a phone on its side, a tabletop fold) take the rail: an inner screen
+  // there hides the floating bar and shows no back arrow, which would leave no way out.
+  val sideBySide = directive.maxHorizontalPartitions > 1
   val floating =
-    NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo()) ==
-      NavigationSuiteType.NavigationBar
+    !sideBySide &&
+      NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(windowInfo) ==
+        NavigationSuiteType.NavigationBar
   CompositionLocalProvider(LocalScrollBars provides bars) {
     NavigationSuiteScaffold(
       layoutType = if (floating) NavigationSuiteType.None else NavigationSuiteType.NavigationRail,
@@ -217,9 +230,14 @@ fun AppShellContent(
       },
     ) {
       if (floating) {
-        FloatingFrame(current, select) { Destinations(stacks.getValue(current), desktop, entries) }
+        // Only a destination's root screen shows the tab bar: an inner screen (a job, a settings
+        // page) has the whole height, so the bar never covers its last card.
+        val atRoot = stacks.getValue(current).size <= 1
+        FloatingFrame(current, atRoot, select) {
+          Destinations(stacks.getValue(current), desktop, directive, entries)
+        }
       } else {
-        Destinations(stacks.getValue(current), desktop, entries)
+        Destinations(stacks.getValue(current), desktop, directive, entries)
       }
     }
   }
@@ -302,11 +320,14 @@ private fun previewEntries(): (NavKey) -> NavEntry<NavKey> = entryProvider {
 
 /**
  * The screens with a floating tab bar over them. They run on under the bar; [LocalFloatingBarSpace]
- * tells them how much room to leave at the end and keeps their own buttons above it.
+ * tells them how much room to leave at the end and keeps their own buttons above it. Away from a
+ * destination's root ([atRoot] false) the bar slides down and fades out on the fast spatial and
+ * effects springs, and comes back the same way.
  */
 @Composable
 private fun FloatingFrame(
   current: TopLevel,
+  atRoot: Boolean,
   onSelect: (TopLevel) -> Unit,
   content: @Composable () -> Unit,
 ) {
@@ -315,12 +336,24 @@ private fun FloatingFrame(
       LocalFloatingBarSpace provides FloatingTabBarHeight + FLOATING_BAR_GAP * 2,
       content = content,
     )
-    // Slides away while a list scrolls down, and back up when it scrolls up.
+    // Slides away while a list scrolls down or an inner screen opens, and back up when it scrolls
+    // up or the inner screen closes.
     val animate = animationsEnabled()
+    val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
-      visible = LocalScrollBars.current?.visible != false,
-      enter = if (animate) slideInVertically { it } + fadeIn() else EnterTransition.None,
-      exit = if (animate) slideOutVertically { it } + fadeOut() else ExitTransition.None,
+      visible = atRoot && LocalScrollBars.current?.visible != false,
+      enter =
+        if (animate) {
+          slideInVertically(motion.fastSpatialSpec()) { it } + fadeIn(motion.fastEffectsSpec())
+        } else {
+          EnterTransition.None
+        },
+      exit =
+        if (animate) {
+          slideOutVertically(motion.fastSpatialSpec()) { it } + fadeOut(motion.fastEffectsSpec())
+        } else {
+          ExitTransition.None
+        },
       modifier =
         Modifier.align(Alignment.BottomCenter)
           .navigationBarsPadding()
@@ -337,13 +370,9 @@ private val FLOATING_BAR_GAP = 12.dp
 private fun Destinations(
   backStack: NavBackStack<NavKey>,
   desktop: Boolean,
+  directive: PaneScaffoldDirective,
   entries: (NavKey) -> NavEntry<NavKey>,
 ) {
-  val windowInfo = currentWindowAdaptiveInfo()
-  val directive =
-    remember(windowInfo) {
-      calculatePaneScaffoldDirective(windowInfo).copy(horizontalPartitionSpacerSize = 0.dp)
-    }
   val listDetail = rememberListDetailSceneStrategy<NavKey>(directive = directive)
   // On the computer, and whenever list and detail sit side by side, a job opens at once: the
   // card-to-detail transform there moved every piece across the window.

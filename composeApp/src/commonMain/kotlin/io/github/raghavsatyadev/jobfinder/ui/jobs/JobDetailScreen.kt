@@ -69,6 +69,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.EmptyState
 import io.github.raghavsatyadev.jobfinder.ui.components.ErrorState
 import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
+import io.github.raghavsatyadev.jobfinder.ui.components.detailBodyFade
 import io.github.raghavsatyadev.jobfinder.ui.components.jobContainerKey
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
@@ -301,32 +302,40 @@ private fun DetailBody(
       verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
       Header(state, job, now)
-      TranslationBar(state, onEvent)
-      job.excludeReason
-        ?.takeIf { job.status == JobStatus.EXCLUDED_BY_ADVANCED_MATCHING }
-        ?.let { ExcludedReason(it) }
-      Actions(job, busy = state.busy, onEvent = onEvent, onDelete = onDelete)
-      if (state.canReport && job.status == JobStatus.NEW) {
-        ReportButton(onClick = { onEvent(JobDetailEvent.OpenReport) })
-      }
-      state.report?.let { ReportDialog(it, onEvent) }
-      for (section in state.layout.shown) {
-        key(section) {
-          MovableSection(
-            section,
-            state,
-            job,
-            now,
-            onEvent,
-            canImproveResume,
-            improveDialog,
-            canInterviewPrep,
-            interviewPrepDialog,
-          )
+      // Everything below the header stays put while the header's pieces fly back to the card, so it
+      // fades out first and never shows past the shrinking container.
+      Column(
+        Modifier.fillMaxWidth().detailBodyFade(),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+      ) {
+        TranslationBar(state, onEvent)
+        job.excludeReason
+          ?.takeIf { job.status == JobStatus.EXCLUDED_BY_ADVANCED_MATCHING }
+          ?.let { ExcludedReason(it) }
+        Actions(job, busy = state.busy, onEvent = onEvent, onDelete = onDelete)
+        if (state.canReport && job.status == JobStatus.NEW) {
+          ReportButton(onClick = { onEvent(JobDetailEvent.OpenReport) })
+        }
+        for (section in state.layout.shown) {
+          key(section) {
+            MovableSection(
+              section,
+              state,
+              job,
+              now,
+              onEvent,
+              canImproveResume,
+              improveDialog,
+              canInterviewPrep,
+              interviewPrepDialog,
+            )
+          }
         }
       }
     }
   }
+  // A dialog is its own window: kept outside the fading body so the body's alpha never dims it.
+  state.report?.let { ReportDialog(it, onEvent) }
 }
 
 /** One of the sections the user can move or hide; a section with nothing to show is left out. */

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand teal behind the white icon; values-night swaps in a deep teal. -->
+    <color name="splash_background">#00838F</color>
+
+    <!-- The app theme after the splash: light here, dark in values-night, so a dark-mode cold start
+         never flashes a white window between the splash and the first Compose frame. -->
+    <style name="Theme.JobFinder" parent="@android:style/Theme.Material.Light.NoActionBar" />
+
+    <!-- The launch theme: the system splash, then the app theme once the first frame is drawn.
+         Android 11 and lower show the static icon; values-v31 plays the animated one. -->
+    <style name="Theme.JobFinder.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.JobFinder</item>
+    </style>
+</resources>

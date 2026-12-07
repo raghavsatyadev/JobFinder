@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -51,6 +52,9 @@ class MainActivity : ComponentActivity() {
     }
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Before super.onCreate: swaps Theme.JobFinder.Starting for the app theme once the first frame
+    // is ready, and plays the animated brand icon on Android 12+.
+    installSplashScreen()
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     if (savedInstanceState == null) handle(intent)

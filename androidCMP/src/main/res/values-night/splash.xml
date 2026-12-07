@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode: a deep teal so the splash does not flash bright before a dark app. The theme
+         itself comes from values (or values-v31), which read this color. -->
+    <color name="splash_background">#00363D</color>
+
+    <!-- Dark app theme after the splash (light one in values). -->
+    <style name="Theme.JobFinder" parent="@android:style/Theme.Material.NoActionBar" />
+</resources>

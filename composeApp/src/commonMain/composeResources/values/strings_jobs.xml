@@ -21,7 +21,10 @@
     <string name="jobs_filters">Filters</string>
     <string name="jobs_filters_active">Filters, %1$d active</string>
     <string name="jobs_more_actions">More actions</string>
-    <string name="jobs_tab_count">%1$s, %2$d jobs</string>
+    <plurals name="jobs_tab_count">
+        <item quantity="one">%1$s, %2$d job</item>
+        <item quantity="other">%1$s, %2$d jobs</item>
+    </plurals>
     <string name="jobs_selected">Selected</string>
     <string name="jobs_loading_more">Loading more jobs</string>
     <string name="jobs_scanning">Scanning your searches</string>

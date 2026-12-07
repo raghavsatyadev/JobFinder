@@ -62,6 +62,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.ats.AtsPill
 import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
+import io.github.raghavsatyadev.jobfinder.ui.components.detailBodyFade
 import io.github.raghavsatyadev.jobfinder.ui.components.jobAtsKey
 import io.github.raghavsatyadev.jobfinder.ui.components.jobCompanyKey
 import io.github.raghavsatyadev.jobfinder.ui.components.jobLogoKey
@@ -352,7 +353,8 @@ internal fun Header(state: JobDetailUiState, job: Job, now: Long) {
       StatusPill(stringResource(job.status.label), job.status.tone)
       // The card's ATS pill flies here.
       job.ats?.let { AtsPill(it, Modifier.sharedContent(jobAtsKey(job.id))) }
-      Row(verticalAlignment = Alignment.CenterVertically) {
+      // The source line does not fly: it fades first on the way back to the card.
+      Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.detailBodyFade()) {
         SiteLogo(state.siteLogoKey)
         Spacer(Modifier.width(6.dp))
         val source =
