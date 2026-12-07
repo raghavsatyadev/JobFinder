@@ -79,6 +79,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.components.icon
 import io.github.raghavsatyadev.jobfinder.ui.components.label
+import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeToggleButton
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -142,6 +143,7 @@ internal fun ListHeader(
       }
     }
     SortMenu(state.filter.sort) { onEvent(JobsListEvent.SetSort(it)) }
+    ThemeToggleButton()
     OverflowMenu(state, onEvent, onConfirmBulk)
   }
 }
