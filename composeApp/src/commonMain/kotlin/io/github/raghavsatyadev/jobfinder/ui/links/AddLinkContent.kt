@@ -65,6 +65,7 @@ import io.github.raghavsatyadev.jobfinder.resources.nav_back
 import io.github.raghavsatyadev.jobfinder.ui.components.ADD_LINK_KEY
 import io.github.raghavsatyadev.jobfinder.ui.components.FabCorner
 import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
+import io.github.raghavsatyadev.jobfinder.ui.components.detailBodyFade
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
@@ -95,8 +96,10 @@ fun AddLinkContent(
   }
   Scaffold(
     topBar = {
+      // Nothing here flies back into the FAB: the bar and the form fade at once on close.
       TopAppBar(
         title = { Text(stringResource(Res.string.links_add_title)) },
+        modifier = Modifier.detailBodyFade(),
         navigationIcon = {
           IconTooltip(stringResource(Res.string.nav_back)) {
             IconButton(onClick = onDone) {
@@ -115,6 +118,7 @@ fun AddLinkContent(
     Box(
       Modifier.fillMaxSize()
         .paddingAbove(padding)
+        .detailBodyFade()
         .verticalScroll(rememberScrollState())
         .padding(bottom = scrollBottom()),
       contentAlignment = Alignment.TopCenter,

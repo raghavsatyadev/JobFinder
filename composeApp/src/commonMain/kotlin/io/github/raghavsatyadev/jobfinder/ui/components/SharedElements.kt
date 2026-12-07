@@ -9,8 +9,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -77,13 +77,12 @@ fun jobAtsKey(jobId: Long): String = "job-$jobId-ats"
  *
  * Each side keeps its own final layout, clipped by the moving bounds, so text never reflows
  * mid-flight (remeasuring a screen to every in-between size is what makes a transform judder). The
- * bounds move on [AppMotion.screenTransformSpec], which does not bounce: a screen edge that
- * overshoots reads as a glitch. A [fullScreen] side rounds its corners from [corner] to square as
- * it opens, so nothing snaps at the end.
+ * bounds move on [AppMotion.screenTransformSpec], a 260 ms emphasized tween that never overshoots
+ * and that predictive back can seek. A [fullScreen] side rounds its corners from [corner] to square
+ * as it opens, so nothing snaps at the end, and is clipped to that shape over an opaque backdrop.
  *
  * Does nothing outside the nav host or with motion reduced, where the screens just fade.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Modifier.sharedContainer(
   key: String,
@@ -98,19 +97,26 @@ fun Modifier.sharedContainer(
   // Closing mirrors opening: the screen stays opaque while it shrinks and fades only at the end,
   // where the small side fades back in. On open the small side fades out fast and the screen fades
   // in, so the two are never both clearly visible at once.
+  // Every fade is a fixed tween, not a spring, so predictive back seeks it to the same frame for
+  // the
+  // same finger position.
   val enter =
-    if (fullScreen) fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec())
+    if (fullScreen) fadeIn(tween(FULL_SCREEN_ENTER_MILLIS))
     else fadeIn(tween(LATE_FADE_MILLIS, delayMillis = LATE_FADE_DELAY_MILLIS))
   val exit =
     if (fullScreen) fadeOut(tween(LATE_FADE_MILLIS, delayMillis = LATE_FADE_DELAY_MILLIS))
-    else fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+    else fadeOut(tween(CARD_EXIT_MILLIS))
   val animatedCorner by
     visibility.transition.animateDp(transitionSpec = { cornerSpec }, label = "container corner") {
       if (fullScreen && it == EnterExitState.Visible) 0.dp else corner
     }
+  // Not named `shape`: GraphicsLayerScope.shape would shadow it inside graphicsLayer {}.
+  val containerShape = RoundedCornerShape(animatedCorner)
+  val backdrop = MaterialTheme.colorScheme.background
   return with(transition) {
+    val sharedState = rememberSharedContentState(key = key)
     this@sharedContainer.sharedBounds(
-        sharedContentState = rememberSharedContentState(key = key),
+        sharedContentState = sharedState,
         animatedVisibilityScope = visibility,
         enter = enter,
         exit = exit,
@@ -120,11 +126,27 @@ fun Modifier.sharedContainer(
             ContentScale.FillWidth,
             Alignment.TopCenter,
           ),
-        clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(animatedCorner)),
+        clipInOverlayDuringTransition = OverlayClip(containerShape),
       )
       // Each side keeps its own final layout (no reflow) and the moving bounds clip it. Unlike a
       // scaled container, the pieces inside stay where they are drawn, so they fly true.
       .skipToLookaheadSize()
+      // A screen shrinking back into its card stays opaque and rounded: no list showing through
+      // its corners or behind a transparent body while predictive back scrubs it.
+      // Clipped only while it is actually transforming with rounded corners; at rest (or with no
+      // matching side) it draws unclipped, so nothing pays for a clip layer it does not need.
+      .then(
+        if (fullScreen) {
+          Modifier.graphicsLayer {
+              val shouldClip = sharedState.isMatchFound && animatedCorner > 0.dp
+              shape = containerShape
+              clip = shouldClip
+            }
+            .background(backdrop)
+        } else {
+          Modifier
+        }
+      )
   }
 }
 
@@ -175,22 +197,20 @@ fun Modifier.sharedContent(key: String, scaleFrom: Float = 1f): Modifier {
 
 /**
  * The part of an opened screen that does not fly (a job's source line, its actions and sections).
- * It fades in with the screen, but on the way back it fades out at once, on the fast effects
- * spring, so nothing but the flying pieces is left inside the container while it shrinks into its
- * card: a predictive back swipe never shows body text crammed against the shrinking edge. Does
- * nothing outside the nav host or with motion reduced.
+ * It fades in with the screen, but on the way back it fades out at once, in a short fixed tween, so
+ * nothing but the flying pieces is left inside the container while it shrinks into its card: a
+ * predictive back swipe never shows body text crammed against the shrinking edge, and the fade
+ * tracks the finger. Does nothing outside the nav host or with motion reduced.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Modifier.detailBodyFade(): Modifier {
   LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!animationsEnabled()) return this
-  val motion = MaterialTheme.motionScheme
   return with(visibility) {
     this@detailBodyFade.animateEnterExit(
-      enter = fadeIn(motion.defaultEffectsSpec()),
-      exit = fadeOut(motion.fastEffectsSpec()),
+      enter = fadeIn(tween(FULL_SCREEN_ENTER_MILLIS)),
+      exit = fadeOut(tween(CHROME_FADE_MILLIS)),
     )
   }
 }
@@ -198,6 +218,13 @@ fun Modifier.detailBodyFade(): Modifier {
 /** How long the closing screen holds before it fades, and how long the fade takes. */
 private const val LATE_FADE_DELAY_MILLIS = 120
 private const val LATE_FADE_MILLIS = 90
+
+/** The fade of an opening screen, and of the card it leaves behind. */
+private const val FULL_SCREEN_ENTER_MILLIS = 150
+private const val CARD_EXIT_MILLIS = 80
+
+/** How fast a closing screen's body fades, leaving only the flying pieces. */
+private const val CHROME_FADE_MILLIS = 70
 
 /** No clip in the overlay: a flying piece is drawn whole. */
 private object NoClip : SharedTransitionScope.OverlayClip {

@@ -16,6 +16,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -429,10 +430,28 @@ private fun Scene<NavKey>.growsFromContainer() = entries.any {
 }
 
 /**
+ * The top-level destination whose back stack this scene shows, or null when unmarked (previews).
+ */
+private fun Scene<NavKey>.tab(): TopLevel? = entries.firstNotNullOfOrNull {
+  it.metadata[TAB_KEY] as? TopLevel
+}
+
+/**
+ * True unless the two scenes are known to be on different top-level destinations: a tab switch from
+ * an inner screen is still a fade-through, never the container-transform hold.
+ */
+private fun sameTab(from: Scene<NavKey>, to: Scene<NavKey>): Boolean {
+  val fromTab = from.tab() ?: return true
+  val toTab = to.tab() ?: return true
+  return fromTab == toTab
+}
+
+/**
  * Into and out of an inner screen the outer one stays behind the container that grows into it or
  * shrinks back: the arriving screen fades in over the transform and the leaving one only fades at
- * the end, so closing reverses opening. Any other change is a quick fade. Side by side (and on the
- * computer) [instant] drops both: the panes just swap.
+ * the end, so closing reverses opening. Any other change, including a tab switch from an inner
+ * screen, is a fade-through. Side by side (and on the computer) [instant] drops both: the panes
+ * just swap.
  */
 private fun sceneTransition(
   instant: Boolean,
@@ -441,7 +460,10 @@ private fun sceneTransition(
 ): ContentTransform =
   when {
     instant -> EnterTransition.None togetherWith ExitTransition.None
-    from.growsFromContainer() || to.growsFromContainer() ->
+    sameTab(from, to) && (from.growsFromContainer() || to.growsFromContainer()) ->
       fadeIn(tween(260), initialAlpha = 0.99f) togetherWith fadeOut(tween(80, delayMillis = 180))
-    else -> fadeIn(tween(150)) togetherWith fadeOut(tween(90))
+    // Material fade-through: the old screen fades out, then the new one fades in as it grows.
+    else ->
+      (fadeIn(tween(210, delayMillis = 90)) +
+        scaleIn(tween(210, delayMillis = 90), initialScale = 0.94f)) togetherWith fadeOut(tween(90))
   }

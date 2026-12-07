@@ -46,6 +46,7 @@ import io.github.raghavsatyadev.jobfinder.resources.help_title
 import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.jobfinder.resources.nav_back
 import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
+import io.github.raghavsatyadev.jobfinder.ui.components.detailBodyFade
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
@@ -106,8 +107,10 @@ fun HelpContent(
   val searching = query.isNotBlank()
   Scaffold(
     topBar = {
+      // Nothing here flies back into the Help button: the bar and the guides fade at once on close.
       TopAppBar(
         title = { Text(stringResource(Res.string.help_title)) },
+        modifier = Modifier.detailBodyFade(),
         navigationIcon = {
           if (onBack != null) {
             IconTooltip(stringResource(Res.string.nav_back)) {
@@ -124,7 +127,12 @@ fun HelpContent(
     },
     contentWindowInsets = screenInsets(),
   ) { padding ->
-    Box(Modifier.fillMaxSize().paddingAbove(padding).verticalScroll(rememberScrollState())) {
+    Box(
+      Modifier.fillMaxSize()
+        .paddingAbove(padding)
+        .detailBodyFade()
+        .verticalScroll(rememberScrollState())
+    ) {
       Column(
         Modifier.align(Alignment.TopCenter)
           .widthIn(max = 760.dp)

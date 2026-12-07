@@ -26,9 +26,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -350,7 +348,8 @@ internal fun Header(state: JobDetailUiState, job: Job, now: Long) {
       verticalArrangement = Arrangement.spacedBy(8.dp),
       itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-      StatusPill(stringResource(job.status.label), job.status.tone)
+      // The status pill does not fly (the card shows it only in Starred): it fades with the body.
+      StatusPill(stringResource(job.status.label), job.status.tone, Modifier.detailBodyFade())
       // The card's ATS pill flies here.
       job.ats?.let { AtsPill(it, Modifier.sharedContent(jobAtsKey(job.id))) }
       // The source line does not fly: it fades first on the way back to the card.

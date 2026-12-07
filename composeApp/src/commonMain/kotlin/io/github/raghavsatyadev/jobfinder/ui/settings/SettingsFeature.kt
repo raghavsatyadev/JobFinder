@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
@@ -61,6 +60,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.HELP_KEY
 import io.github.raghavsatyadev.jobfinder.ui.components.HelpButtonCorner
 import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
+import io.github.raghavsatyadev.jobfinder.ui.components.detailBodyFade
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
@@ -222,10 +222,14 @@ fun SettingsContent(
   // A paired computer forgotten, say, takes its section away: leave that page.
   val missing = section != null && page == null && !state.loading
   LaunchedEffect(missing) { if (missing) onBack?.invoke() }
+  // A section page fades its bar and body at once on close, so nothing lingers while it shrinks
+  // back into its menu row. The menu keeps its own transition.
+  val pageFade = if (section != null) Modifier.detailBodyFade() else Modifier
   Scaffold(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(section?.title ?: Res.string.settings_title)) },
+        modifier = pageFade,
         navigationIcon = {
           if (onBack != null && backArrow) {
             IconTooltip(stringResource(Res.string.nav_back)) {
@@ -260,7 +264,7 @@ fun SettingsContent(
     contentWindowInsets = screenInsets(),
     modifier = modifier,
   ) { padding ->
-    Box(Modifier.fillMaxSize().paddingAbove(padding)) {
+    Box(Modifier.fillMaxSize().paddingAbove(padding).then(pageFade)) {
       // Without the scanner settings (computer out of reach, none kept) the other sections still
       // show: backups, resume and the paired computers work on the phone's own copy.
       when {

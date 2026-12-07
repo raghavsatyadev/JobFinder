@@ -47,6 +47,11 @@ internal const val CONTAINER_TRANSFORM_KEY = "jobfinder.containerTransform"
  */
 private val CONTAINER_TRANSFORM = mapOf<String, Any>(CONTAINER_TRANSFORM_KEY to true)
 
+internal const val TAB_KEY = "jobfinder.tab"
+
+/** Marks which top-level destination's back stack a screen belongs to. */
+private fun tab(destination: TopLevel) = mapOf<String, Any>(TAB_KEY to destination)
+
 private fun NavBackStack<NavKey>.pop() {
   removeLastOrNull()
 }
@@ -68,7 +73,9 @@ private fun Entry(inner: Boolean = false, content: @Composable () -> Unit) {
 /** Every screen, one Koin `navigation` entry per route; [AppShell] shows them. */
 val navigationModule = module {
   navigation<JobsRoute>(
-    metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { JobDetailPlaceholder() })
+    metadata =
+      ListDetailSceneStrategy.listPane(detailPlaceholder = { JobDetailPlaceholder() }) +
+        tab(TopLevel.Jobs)
   ) {
     val backStack = LocalBackStack.current
     val sideBySide = LocalSideBySide.current
@@ -89,22 +96,24 @@ val navigationModule = module {
     }
   }
   navigation<JobDetailRoute>(
-    metadata = ListDetailSceneStrategy.detailPane() + CONTAINER_TRANSFORM
+    metadata = ListDetailSceneStrategy.detailPane() + CONTAINER_TRANSFORM + tab(TopLevel.Jobs)
   ) { route ->
     val backStack = LocalBackStack.current
     Entry(inner = true) { JobDetailPane(route, onClose = { backStack.pop() }) }
   }
-  navigation<LinksRoute> {
+  navigation<LinksRoute>(metadata = tab(TopLevel.Links)) {
     val backStack = LocalBackStack.current
     Entry { LinksScreen(onAddLink = { backStack.add(AddLinkRoute) }) }
   }
-  navigation<AddLinkRoute>(metadata = CONTAINER_TRANSFORM) {
+  navigation<AddLinkRoute>(metadata = CONTAINER_TRANSFORM + tab(TopLevel.Links)) {
     val backStack = LocalBackStack.current
     Entry(inner = true) { AddLinkScreen(onDone = { backStack.pop() }) }
   }
-  navigation<AiFiltersRoute> { Entry { AiFiltersScreen() } }
+  navigation<AiFiltersRoute>(metadata = tab(TopLevel.AiFilters)) { Entry { AiFiltersScreen() } }
   navigation<SettingsRoute>(
-    metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { SettingsPlaceholder() })
+    metadata =
+      ListDetailSceneStrategy.listPane(detailPlaceholder = { SettingsPlaceholder() }) +
+        tab(TopLevel.Settings)
   ) {
     val backStack = LocalBackStack.current
     val sideBySide = LocalSideBySide.current
@@ -122,7 +131,7 @@ val navigationModule = module {
     }
   }
   navigation<SettingsSectionRoute>(
-    metadata = ListDetailSceneStrategy.detailPane() + CONTAINER_TRANSFORM
+    metadata = ListDetailSceneStrategy.detailPane() + CONTAINER_TRANSFORM + tab(TopLevel.Settings)
   ) { route ->
     val backStack = LocalBackStack.current
     val sideBySide = LocalSideBySide.current
@@ -134,7 +143,7 @@ val navigationModule = module {
       }
     }
   }
-  navigation<HelpRoute>(metadata = CONTAINER_TRANSFORM) {
+  navigation<HelpRoute>(metadata = CONTAINER_TRANSFORM + tab(TopLevel.Settings)) {
     val backStack = LocalBackStack.current
     Entry(inner = true) {
       Box(Modifier.sharedContainer(HELP_KEY, fullScreen = true, corner = HelpButtonCorner)) {

@@ -180,7 +180,8 @@ fun JobDetailContent(
       }
       IconTooltip(
         stringResource(Res.string.jobs_detail_close),
-        modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
+        // The back arrow does not fly: it fades first on the way back to the card.
+        modifier = Modifier.align(Alignment.TopStart).padding(4.dp).detailBodyFade(),
       ) {
         IconButton(
           onClick = onClose,
