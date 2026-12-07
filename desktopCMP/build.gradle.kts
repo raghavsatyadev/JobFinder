@@ -12,7 +12,6 @@ kotlin { jvmToolchain(21) }
 val PROGUARD_VERSION = "7.10.0"
 
 val isLinux = System.getProperty("os.name").startsWith("Linux")
-val isWindows = System.getProperty("os.name").startsWith("Windows")
 val isMac = System.getProperty("os.name").startsWith("Mac")
 
 dependencies {
@@ -71,12 +70,6 @@ val jcefJvmArgs =
     "--enable-native-access=ALL-UNNAMED",
   )
 
-/** True when this Gradle invocation builds an installer or app image (not a dev `run`). */
-val packagingRequested =
-  gradle.startParameter.taskNames.any {
-    it.contains("package", ignoreCase = true) || it.contains("Distributable", ignoreCase = true)
-  }
-
 val isDevVariant = providers.gradleProperty("appVariant").orNull.equals("dev", ignoreCase = true)
 val desktopAppName =
   if (isDevVariant) "${libs.versions.releaseAppName.get()} [D]"
@@ -103,29 +96,19 @@ compose.desktop {
     jvmArgs += jcefJvmArgs
     // Without a cap the JVM may grow its heap to a quarter of the PC's memory.
     jvmArgs += "-Xmx1g"
-    // AppCDS: the JVM writes a class-data archive on the first exit and maps it on later starts,
-    // which shortens startup. Only the Windows installer: it is a per-user install, so the app
-    // folder (`$APPDIR`, %LOCALAPPDATA%/JobFinder/app) is writable without admin. The .deb lands
-    // in /opt and a macOS app in /Applications, which a normal user cannot write, so those skip
-    // it. Dev runs (`run`) skip it too: `$APPDIR` only exists in the packaged launcher. If the
-    // archive cannot be written the JVM just starts without it. (`packageMsix` strips the flags:
-    // a Store install is read-only.)
-    if (isWindows && packagingRequested) {
-      jvmArgs +=
-        listOf("-XX:+AutoCreateSharedArchive", "-XX:SharedArchiveFile=\$APPDIR/jobfinder.jsa")
-    }
     // The menu bar and Dock name in dev runs; the packaged app takes its bundle's name.
     if (isMac)
       jvmArgs +=
         listOf("-Xdock:name=$desktopAppName", "-Dapple.awt.application.name=$desktopAppName")
-    // `packageReleaseMsi`: ProGuard drops unused classes (most of the extended icons) and
-    // optimizes the rest. Not obfuscated, and `proguard-rules.pro` keeps the libraries that load
-    // classes by name (Ktor, Netty, coroutines, serialization) and limits which optimizations run.
+    // `packageReleaseMsi`: ProGuard only shrinks, dropping unused classes (most of the extended
+    // icons). No optimization: it emits bytecode that JVM 21+ rejects with a VerifyError. Not
+    // obfuscated, and `proguard-rules.pro` keeps the libraries that load classes by name (Ktor,
+    // Netty, coroutines, serialization).
     buildTypes.release.proguard {
       version.set(PROGUARD_VERSION)
       configurationFiles.from(project.file("proguard-rules.pro"))
       obfuscate.set(false)
-      optimize.set(true)
+      optimize.set(false)
     }
     nativeDistributions {
       targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg)

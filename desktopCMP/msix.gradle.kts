@@ -48,17 +48,6 @@ tasks.register("packageMsix") {
       from("msix/Assets")
       into(root.resolve("Assets"))
     }
-    // A Store install is read-only, so the AppCDS archive flags (build.gradle.kts) would never
-    // work.
-    root
-      .resolve("app")
-      .listFiles { f -> f.extension == "cfg" }
-      .orEmpty()
-      .forEach { cfg ->
-        cfg.writeText(
-          cfg.readLines().filterNot { "SharedArchive" in it }.joinToString("\n", postfix = "\n")
-        )
-      }
     root
       .resolve("AppxManifest.xml")
       .writeText(file("msix/AppxManifest.xml").readText().replace("@VERSION@", msixVersion))
