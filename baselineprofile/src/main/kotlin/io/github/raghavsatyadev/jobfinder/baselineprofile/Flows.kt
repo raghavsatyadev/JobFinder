@@ -4,7 +4,10 @@ import android.content.Intent
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 
 /** The app under test: the `benchmark` build passed in by the Gradle plugin. */
@@ -34,9 +37,8 @@ fun MacrobenchmarkScope.coldStart() {
  * launches go straight to the app. Nothing here reaches a network.
  */
 fun MacrobenchmarkScope.enterSampleMode() {
-  val button = device.wait(Until.findObject(By.text("Try with sample jobs")), 2_500)
-  if (button != null) {
-    button.click()
+  val sample = By.text("Try with sample jobs")
+  if (device.wait(Until.hasObject(sample), 2_500) && onFresh(sample) { it.click() }) {
     // The process restarts: wait for the tab bar of the relaunched app.
     device.wait(Until.hasObject(By.text("Searches")), 15_000)
   }
@@ -59,7 +61,7 @@ fun MacrobenchmarkScope.openJobsFromNotification() {
 
 /** Taps a tab of the floating tab bar / rail by its visible label. */
 fun MacrobenchmarkScope.openTab(label: String) {
-  device.wait(Until.findObject(By.text(label)), 3_000)?.click()
+  if (device.wait(Until.hasObject(By.text(label)), 3_000)) onFresh(By.text(label)) { it.click() }
   device.waitForIdle()
 }
 
@@ -68,29 +70,43 @@ fun MacrobenchmarkScope.openTab(label: String) {
  * exposed.
  */
 fun MacrobenchmarkScope.scrollScreen(repeats: Int = 2) {
-  val list = device.findObject(By.scrollable(true))
-  if (list != null) {
-    list.setGestureMargin(device.displayWidth / 5)
-    repeat(repeats) {
-      list.fling(Direction.DOWN)
-      device.waitForIdle()
+  repeat(repeats) { scrollOnce(Direction.DOWN) }
+  repeat(repeats) { scrollOnce(Direction.UP) }
+}
+
+private fun MacrobenchmarkScope.scrollOnce(direction: Direction) {
+  val flung =
+    onFresh(By.scrollable(true)) {
+      it.setGestureMargin(device.displayWidth / 5)
+      it.fling(direction)
     }
-    repeat(repeats) {
-      list.fling(Direction.UP)
-      device.waitForIdle()
-    }
-  } else {
+  if (!flung) {
     val x = device.displayWidth / 2
     val h = device.displayHeight
-    repeat(repeats) {
-      device.swipe(x, h * 3 / 4, x, h / 4, 20)
-      device.waitForIdle()
-    }
-    repeat(repeats) {
-      device.swipe(x, h / 4, x, h * 3 / 4, 20)
+    val (from, to) = if (direction == Direction.DOWN) h * 3 / 4 to h / 4 else h / 4 to h * 3 / 4
+    device.swipe(x, from, x, to, 20)
+  }
+  device.waitForIdle()
+}
+
+/**
+ * Finds the object afresh for every try: a recomposition or screen transition between the find and
+ * the gesture leaves a held UiObject2 stale. False when nothing matches.
+ */
+private fun MacrobenchmarkScope.onFresh(
+  selector: BySelector,
+  action: (UiObject2) -> Unit,
+): Boolean {
+  repeat(3) {
+    val target = device.findObject(selector) ?: return false
+    try {
+      action(target)
+      return true
+    } catch (_: StaleObjectException) {
       device.waitForIdle()
     }
   }
+  return false
 }
 
 /**
@@ -101,8 +117,7 @@ fun MacrobenchmarkScope.jobsListAndDetailJourney() {
   openTab("Jobs")
   device.wait(Until.hasObject(By.res("job_card")), 5_000)
   scrollScreen()
-  device.findObject(By.res("job_card"))?.let {
-    it.click()
+  if (onFresh(By.res("job_card")) { it.click() }) {
     device.waitForIdle()
     scrollScreen(repeats = 1)
     device.pressBack()
