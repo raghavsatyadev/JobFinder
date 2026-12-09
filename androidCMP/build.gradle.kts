@@ -146,5 +146,25 @@ dependencies {
   screenshotTestImplementation(libs.koin.compose.mp)
 }
 
+// Align every androidx.compose artifact (incl. those CMP 1.13 pulls transitively) to the Android
+// Compose alpha, matching :composeApp's Android-only alignment. This module is Android-only.
+val androidComposeVersion = libs.versions.compose.ui.get()
+
+configurations.configureEach {
+  resolutionStrategy.eachDependency {
+    val group = requested.group
+    if (
+      group == "androidx.compose.animation" ||
+        group == "androidx.compose.foundation" ||
+        group == "androidx.compose.runtime" ||
+        group == "androidx.compose.ui" ||
+        (group == "androidx.compose.material" && requested.name.startsWith("material-ripple"))
+    ) {
+      useVersion(androidComposeVersion)
+      because("Android aligns androidx.compose to $androidComposeVersion")
+    }
+  }
+}
+
 // Rendering every screenshot preview needs more than the test JVM's 512 MB default.
 tasks.withType<Test>().configureEach { maxHeapSize = "2g" }

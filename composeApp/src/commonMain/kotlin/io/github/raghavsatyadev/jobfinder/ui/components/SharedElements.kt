@@ -114,7 +114,7 @@ fun Modifier.sharedContainer(
   val containerShape = RoundedCornerShape(animatedCorner)
   val backdrop = MaterialTheme.colorScheme.background
   return with(transition) {
-    val sharedState = rememberSharedContentState(key = key)
+    val sharedState = rememberSeekableSharedContentState(key = key)
     this@sharedContainer.sharedBounds(
         sharedContentState = sharedState,
         animatedVisibilityScope = visibility,
@@ -172,7 +172,7 @@ fun Modifier.sharedContent(key: String, scaleFrom: Float = 1f): Modifier {
       if (it == EnterExitState.Visible) 1f else 0f
     }
   return with(transition) {
-    val state = rememberSharedContentState(key = key)
+    val state = rememberSeekableSharedContentState(key = key)
     this@sharedContent.sharedElement(
         sharedContentState = state,
         animatedVisibilityScope = visibility,

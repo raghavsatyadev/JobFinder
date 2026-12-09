@@ -38,6 +38,12 @@ kotlin {
     androidMain.dependencies {
       implementation(libs.compose.ui.preview)
       implementation(libs.compose.activity)
+      // Android runs the AndroidX Navigation 3 alphas and Compose 1.14 (SeekToTarget shared
+      // elements); Desktop and iOS stay on the JetBrains ports in commonMain.
+      implementation(libs.navigation3.ui)
+      implementation(libs.navigation3.runtime)
+      implementation(libs.lifecycle.viewmodel.navigation3)
+      implementation(libs.compose.animation)
     }
 
     commonMain.dependencies {
@@ -74,3 +80,26 @@ dependencies {
   add("kspIosArm64", libs.androidx.room3.compiler)
   add("kspIosSimulatorArm64", libs.androidx.room3.compiler)
 }
+
+// Android only: CMP 1.13 pulls androidx.compose 1.13 on Android; lift it to the 1.14 alpha that
+// Navigation 3 1.3 and SeekToTarget need. Desktop (jvm*), iOS (ios*), common/metadata and ksp
+// configurations are never touched, so they stay strictly on CMP 1.13.
+val androidComposeVersion = libs.versions.compose.ui.get()
+
+configurations
+  .matching { it.name.startsWith("android", ignoreCase = true) }
+  .configureEach {
+    resolutionStrategy.eachDependency {
+      val group = requested.group
+      if (
+        group == "androidx.compose.animation" ||
+          group == "androidx.compose.foundation" ||
+          group == "androidx.compose.runtime" ||
+          group == "androidx.compose.ui" ||
+          (group == "androidx.compose.material" && requested.name.startsWith("material-ripple"))
+      ) {
+        useVersion(androidComposeVersion)
+        because("Android aligns androidx.compose to $androidComposeVersion")
+      }
+    }
+  }
