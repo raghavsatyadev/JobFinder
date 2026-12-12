@@ -179,8 +179,11 @@ class PostgresSource(url: String) : AutoCloseable {
       require(uri.scheme == "postgresql") { "Unsupported Postgres URL: $url" }
       val props = Properties()
       uri.rawUserInfo?.split(':', limit = 2)?.let { parts ->
-        props["user"] = URLDecoder.decode(parts[0], Charsets.UTF_8)
-        parts.getOrNull(1)?.let { props["password"] = URLDecoder.decode(it, Charsets.UTF_8) }
+        // A raw '+' is a plus sign in userinfo, not a space: encode it before decoding.
+        props["user"] = URLDecoder.decode(parts[0].replace("+", "%2B"), Charsets.UTF_8)
+        parts.getOrNull(1)?.let {
+          props["password"] = URLDecoder.decode(it.replace("+", "%2B"), Charsets.UTF_8)
+        }
       }
       val port = if (uri.port == -1) 5432 else uri.port
       val query = uri.rawQuery?.let { "?$it" } ?: ""

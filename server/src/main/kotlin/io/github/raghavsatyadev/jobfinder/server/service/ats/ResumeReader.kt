@@ -31,6 +31,8 @@ object ResumeReader {
   private const val MAX_PAGES = 2
   /** Kept text; far more than a two-page resume. */
   const val MAX_CHARS = 40_000
+  /** Inflated `word/document.xml` of a DOCX; a two-page resume is a few hundred KB. */
+  private const val MAX_DOCX_XML_BYTES = 16 * 1024 * 1024
 
   fun read(fileName: String, bytes: ByteArray): ResumeText {
     val structure =
@@ -74,14 +76,15 @@ object ResumeReader {
     }
 
   private fun readDocx(bytes: ByteArray): Structure {
-    var document: String? = null
+    var document: ByteArray? = null
     var images = false
     try {
       ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
         while (true) {
           val entry = zip.nextEntry ?: break
           when {
-            entry.name == "word/document.xml" -> document = zip.readBytes().decodeToString()
+            // Capped: a small zip can inflate to far more than a resume.
+            entry.name == "word/document.xml" -> document = zip.readNBytes(MAX_DOCX_XML_BYTES + 1)
             entry.name.startsWith("word/media/") -> images = true
           }
         }
@@ -89,7 +92,9 @@ object ResumeReader {
     } catch (_: Exception) {
       unreadable("This DOCX file could not be read.")
     }
-    val xml = document ?: unreadable("This DOCX file has no document in it.")
+    val xmlBytes = document ?: unreadable("This DOCX file has no document in it.")
+    if (xmlBytes.size > MAX_DOCX_XML_BYTES) unreadable("This DOCX file is too large to read.")
+    val xml = xmlBytes.decodeToString()
     val columns = Regex("<w:cols\\b[^>]*w:num=\"([2-9])\"").containsMatchIn(xml)
     return Structure(docxText(xml), null, tables = "<w:tbl>" in xml, images = images, columns)
   }

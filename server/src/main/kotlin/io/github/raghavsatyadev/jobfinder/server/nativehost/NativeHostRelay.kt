@@ -93,7 +93,10 @@ class NativeHostRelay(
         socket.soTimeout = HANDSHAKE_MS
         val connection = AppConnection(socket)
         val token = buildJsonObject { put("token", target.second) }
-        if (!connection.send(NativeProtocol.encode(token))) return@synchronized
+        if (!connection.send(NativeProtocol.encode(token))) {
+          socket.close()
+          return@synchronized
+        }
         val first = NativeFraming.read(connection.input, NativeFraming.HOST_TO_EXTENSION_MAX)
         if (first == null) {
           socket.close()

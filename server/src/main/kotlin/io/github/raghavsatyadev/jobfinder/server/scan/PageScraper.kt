@@ -148,12 +148,23 @@ class PageScraper(
       tab.scrollAll()
       delay(pacing.scrollWait)
       val current = tab.currentUrl()
-      if (AUTH_WALLS.any { current.contains(it) }) {
+      if (isAuthWall(current)) {
         log.debug("Auth wall at {}", current)
         throw AuthWallException(current)
       }
     }
     return status
+  }
+
+  /** A sign-in page has a `login` or `authwall` path segment, not a job slug that contains it. */
+  private fun isAuthWall(url: String): Boolean {
+    val path =
+      url
+        .substringAfter("://", url)
+        .substringAfter('/', "")
+        .substringBefore('?')
+        .substringBefore('#')
+    return path.split('/').any { it.lowercase() in AUTH_WALL_SEGMENTS }
   }
 
   private suspend fun readHtml(tab: BrowserTab): String {
@@ -178,6 +189,6 @@ class PageScraper(
     private const val HTTP_TOO_MANY_REQUESTS = 429
     private const val CLOUDFLARE_TITLE = "just a moment"
     private const val LINKEDIN_HOST = "linkedin.com"
-    private val AUTH_WALLS = listOf("authwall", "login")
+    private val AUTH_WALL_SEGMENTS = setOf("authwall", "login")
   }
 }

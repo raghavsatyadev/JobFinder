@@ -555,7 +555,21 @@ for skill in .agents/skills/*/; do
   name="$(basename "$skill")"
   link=".claude/skills/$name"
   # Git Bash's ln -s copies without Developer Mode, and a copy goes stale. Replace copies with links.
-  [ -e "$link" ] && [ ! -L "$link" ] && rm -rf "$link"
+  # Git Bash's [ -L ] misses junctions, and rm -rf would recurse into one: on Windows, unlink a
+  # junction with rmdir (no /S never enters the target) and send a real copy to the Recycle Bin.
+  if [ -e "$link" ] && [ ! -L "$link" ]; then
+    case "$(uname -s)" in
+      MINGW* | MSYS* | CYGWIN*)
+        win_link="$(cygpath -w "$link")"
+        kind="$(powershell.exe -NoProfile -Command "if ((Get-Item -LiteralPath '$win_link' -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { 'link' } else { 'dir' }" | tr -d '\r')"
+        if [ "$kind" = "link" ]; then
+          MSYS_NO_PATHCONV=1 cmd /c rmdir "$win_link" >/dev/null 2>&1
+        else
+          powershell.exe -NoProfile -Command "Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory('$win_link', 'OnlyErrorDialogs', 'SendToRecycleBin')" >/dev/null
+        fi ;;
+      *) rm -rf "$link" ;;
+    esac
+  fi
   [ -e "$link" ] && continue
   case "$(uname -s)" in
     MINGW* | MSYS* | CYGWIN*) # Junctions need no admin rights or Developer Mode.

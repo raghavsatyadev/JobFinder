@@ -20,6 +20,7 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentSet
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -151,6 +152,9 @@ class LinksViewModel(
   private val _effects = Channel<LinksEffect>(Channel.BUFFERED)
   val effects: Flow<LinksEffect> = _effects.receiveAsFlow()
 
+  /** The latest [load]; an older one still running is cancelled. */
+  private var loadJob: Job? = null
+
   init {
     load()
     viewModelScope.launch {
@@ -197,7 +201,9 @@ class LinksViewModel(
 
   private fun load() {
     _state.update { it.copy(loading = true) }
-    viewModelScope.launch {
+    // An older load may still be waiting; its answer could be older than this one.
+    loadJob?.cancel()
+    loadJob = viewModelScope.launch {
       try {
         // Every time: a new search may have added a custom board.
         val siteList = sites.listSites()
