@@ -140,10 +140,12 @@ Help me install and set up JobFinder: https://github.com/raghavsatyadev/JobFinde
 <details>
 <summary>Build from source &amp; developer notes</summary>
 
-Requires JDK 21 (and the Android SDK for `:androidCMP`). Run the desktop app in one command:
+Requires JDK 21 (and the Android SDK for `:androidCMP`). Run the desktop app:
 
 ```bash
-git clone https://github.com/raghavsatyadev/JobFinder.git && cd JobFinder && ./gradlew :desktopCMP:run
+git clone https://github.com/raghavsatyadev/JobFinder.git
+cd JobFinder
+./gradlew :desktopCMP:run
 ```
 
 To build the Android debug APK instead, run `./gradlew :androidCMP:assembleDevDebug`. See [docs/agent-settings.md](docs/agent-settings.md) for scripted configuration during local testing.
