@@ -49,13 +49,13 @@ enum class ModelTier(
   /** What to add, `null` for [ONLINE] and [UNKNOWN]. */
   val source: ModelSource?
 ) {
-  /** 24 GB+ on the graphics card: the benchmark itself, all of it on the card. */
-  FULL(ModelSource.Library("qwen3.6:35b-a3b")),
+  /** 24 GB+ on the graphics card: the benchmark itself, active layers on the card. */
+  FULL(ModelSource.Library("qwen4")),
   /**
-   * 12–24 GB on the card and 32 GB+ memory: the benchmark runs, but about 9 GB of it on the
-   * processor (2.7 s a job to filter, 26 s an ATS review), so free online AI should take the bulk.
+   * 12–24 GB on the card and 32 GB+ memory: Qwen4 35B-A3B keeps its n-gram lookup table in system
+   * memory while active MoE weights run on the graphics card (~70 tok/s on 16 GB VRAM).
    */
-  SPLIT(ModelSource.Library("qwen3.6:35b-a3b")),
+  SPLIT(ModelSource.Library("qwen4")),
   /** 16 GB and 8 GB: Qwen3 8B agreed on 19 of 22 matching decisions. */
   MEDIUM(ModelSource.HuggingFace("unsloth/Qwen3-8B-GGUF", "Q4_K_M")),
   /** 8 GB and 4 GB: Qwen3 4B Instruct 2507, every answer valid, 17 of 22. */

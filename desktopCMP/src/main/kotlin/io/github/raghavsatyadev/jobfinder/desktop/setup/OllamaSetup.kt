@@ -367,12 +367,12 @@ class PullProgress {
 object AppModel {
   /** The name the server asks for, without the `:latest` tag. */
   val NAME = LlmConfig.DEFAULT_MODEL.substringBefore(':')
-  const val BASE = "qwen3.6:35b-a3b"
+  const val BASE = "qwen4"
   const val CONTEXT_SIZE = 16_384
   /** About how big [BASE] is. */
-  const val BYTES = 22_000_000_000L
+  const val BYTES = 37_000_000_000L
 
   fun isIn(models: List<String>): Boolean = models.any { it.substringBefore(':') == NAME }
 
-  fun baseIsIn(models: List<String>): Boolean = BASE in models
+  fun baseIsIn(models: List<String>): Boolean = BASE in models || "$BASE:latest" in models
 }

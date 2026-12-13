@@ -45,10 +45,10 @@ object ModelNames {
     if (isQwen3Hybrid(appName(source))) put("presence_penalty", QWEN3_PRESENCE_PENALTY)
   }
 
-  /** Qwen3 and 3.x models that think: not the Instruct and Coder ones. */
+  /** Qwen3, 3.x, and 4 hybrid models that think: not the Instruct and Coder ones. */
   fun isQwen3Hybrid(name: String): Boolean {
     val n = name.lowercase()
-    return Regex("""qwen3(\.\d+)?[^a-z]""").containsMatchIn("$n-") &&
+    return Regex("""qwen[34](\.\d+)?[^a-z]""").containsMatchIn("$n-") &&
       "instruct" !in n &&
       "coder" !in n
   }

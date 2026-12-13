@@ -6,8 +6,8 @@
     <string name="models_pc_gpu">%1$s with %2$s GB</string>
     <string name="models_pc_disk">%1$s GB free for models</string>
     <string name="models_pc_unknown">memory unknown</string>
-    <string name="models_tier_full">Suggested: the app’s own model (Qwen3.6 35B). It fits on your graphics card: full accuracy at full speed.</string>
-    <string name="models_tier_split">The app’s own model (22 GB) doesn’t fit on your graphics card, so about 9 GB of it runs on the processor. It is accurate but slow: about 3 seconds to filter a job and 26 seconds for an ATS review. Let free online AI handle job filtering and page reading, and keep this model for resume work.</string>
+    <string name="models_tier_full">Suggested: the app’s own model (Qwen4 35B). Full accuracy at full speed.</string>
+    <string name="models_tier_split">The app’s own model (Qwen4 35B, ~37 GB) keeps its n-gram table in main memory while active weights run on your graphics card. Accurate and fast for resume work, with free online AI available for bulk job filtering.</string>
     <string name="models_tier_medium">Suggested: Qwen3 8B. Agrees with the app’s model on most AI filter answers; some ATS reviews fail.</string>
     <string name="models_tier_small">Suggested: Qwen3 4B Instruct. Every answer usable, but ATS keyword matches run low.</string>
     <string name="models_tier_online">This computer is too small for a good local model. An online model with your own key will do better.</string>
