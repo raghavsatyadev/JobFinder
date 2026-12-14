@@ -54,14 +54,27 @@ android {
       dimension = "isPlayStoreVersion"
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
+      // Google Play updates this build: no self-updater, no install permission.
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
     }
     create("Dev") {
       dimension = "isPlayStoreVersion"
       applicationId = "${libs.versions.appIdProd.get()}.debug"
       resValue("string", "app_name", "${libs.versions.releaseAppName.get()} [D]")
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
+    }
+    // The GitHub Releases APK: same app as Prod, updates itself from the latest GitHub release.
+    create("Git") {
+      dimension = "isPlayStoreVersion"
+      applicationId = libs.versions.appIdProd.get()
+      resValue("string", "app_name", libs.versions.releaseAppName.get())
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
     }
   }
-  buildFeatures { resValues = true }
+  buildFeatures {
+    resValues = true
+    buildConfig = true
+  }
   signingConfigs {
     create("release") {
       signingProps.getProperty("storeFile")?.let { storeFile = file(it) }
@@ -104,11 +117,14 @@ baselineProfile {
   dexLayoutOptimization = true
 }
 
+// Active: DevDebug, ProdRelease (Play Store) and GitRelease (GitHub Releases APK), plus
+// ProdBenchmark for :baselineprofile.
 androidComponents {
   beforeVariants { variant ->
     if (
       (variant.flavorName == "Dev" && variant.buildType != "debug") ||
-        (variant.flavorName == "Prod" && variant.buildType == "debug")
+        (variant.flavorName == "Prod" && variant.buildType == "debug") ||
+        (variant.flavorName == "Git" && variant.buildType != "release")
     ) {
       variant.enable = false
     }

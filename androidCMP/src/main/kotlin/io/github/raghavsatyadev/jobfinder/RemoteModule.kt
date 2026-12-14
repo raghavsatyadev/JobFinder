@@ -25,7 +25,9 @@ import io.github.raghavsatyadev.jobfinder.pairing.PairingStore
 import io.github.raghavsatyadev.jobfinder.pairing.PortResult
 import io.github.raghavsatyadev.jobfinder.pairing.QrCodeScanner
 import io.github.raghavsatyadev.jobfinder.shared.backup.DeviceBackupKeys
+import io.github.raghavsatyadev.jobfinder.ui.platform.AppUpdates
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
+import io.github.raghavsatyadev.jobfinder.update.GitHubUpdater
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.okhttp.OkHttp
@@ -120,4 +122,7 @@ fun androidModule(): Module = module {
     AndroidDeviceBackupKeys(get<Context>().noBackupFilesDir.resolve(BACKUP_KEY_FILE))
   }
   single { NewJobsNotifier(get(), get(), get(APP_SCOPE)) }
+  // GitHub Releases self-updater: GitRelease and DevDebug only. In ProdRelease (Google Play) the
+  // flag is a constant false, so nothing is bound, no update UI shows and GitHub is never called.
+  if (BuildConfig.SELF_UPDATE_ENABLED) single<AppUpdates> { GitHubUpdater(get(), get()) }
 }

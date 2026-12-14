@@ -44,6 +44,7 @@ import io.github.raghavsatyadev.jobfinder.ui.pairing.ConnectionBanner
 import io.github.raghavsatyadev.jobfinder.ui.pairing.ConnectionDoctorDialog
 import io.github.raghavsatyadev.jobfinder.ui.pairing.PairingScreen
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiProblems
+import io.github.raghavsatyadev.jobfinder.ui.platform.AppUpdates
 import io.github.raghavsatyadev.jobfinder.ui.platform.ConnectionDoctor
 import io.github.raghavsatyadev.jobfinder.ui.platform.PhoneCopy
 import io.github.raghavsatyadev.jobfinder.ui.platform.PhonePairing
@@ -55,6 +56,7 @@ import io.github.raghavsatyadev.jobfinder.ui.setup.SetupDialog
 import io.github.raghavsatyadev.jobfinder.ui.theme.AppTheme
 import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeRevealHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.savedDarkTheme
+import io.github.raghavsatyadev.jobfinder.ui.update.AppUpdatePrompt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -77,6 +79,8 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
   val doctor = remember(koin) { koin.getOrNull<ConnectionDoctor>() }
   val copy = remember(koin) { koin.getOrNull<PhoneCopy>() }
   val setup = remember(koin) { koin.getOrNull<SetupAssistant>() }
+  // Bound only in builds that update themselves from GitHub (never the Play Store build).
+  val updates = remember(koin) { koin.getOrNull<AppUpdates>() }
   val dark = savedDarkTheme()
   // Android reports this to the system as "fully drawn" (ReportDrawnWhen in MainActivity).
   LaunchedEffect(Unit) {
@@ -121,6 +125,7 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
           if (paired) PairedApp(pairing, doctor, copy, navigation) else PairingScreen()
         }
       }
+      if (updates != null) AppUpdatePrompt(updates)
     }
   }
 }

@@ -21,11 +21,11 @@ compileSdkMinor = "2"
 buildTools = "36.1.0"
 
 # App version
-versionCode = "63"
-versionName = "0.0.63"
+versionCode = "64"
+versionName = "0.0.64"
 
 # Plugin versions
-agp = "9.6.0-alpha08"
+agp = "9.6.0-alpha09"
 kotlin = "2.5.0"
 hotswan = "2.4.1"
 ksp = "2.3.15"

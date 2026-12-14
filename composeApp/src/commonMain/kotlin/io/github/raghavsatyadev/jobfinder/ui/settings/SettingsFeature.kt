@@ -67,6 +67,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
 import io.github.raghavsatyadev.jobfinder.ui.platform.AgentAccess
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiChoice
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeys
+import io.github.raghavsatyadev.jobfinder.ui.platform.AppUpdates
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.resume.ResumePdfViewModel
@@ -170,6 +171,7 @@ fun SettingsScreen(
       if (koin.getOrNull<FormAnswersRepository>() != null) ({ FormAnswersSettings() }) else null,
     agents = if (koin.getOrNull<AgentAccess>() != null) ({ AgentAccessSettings() }) else null,
     onOpenSetup = setup?.let { { it.show(true) } },
+    updates = if (koin.getOrNull<AppUpdates>() != null) ({ UpdateSettings() }) else null,
     section = section,
     onOpenSection = onOpenSection,
     onBack = onBack,
@@ -202,6 +204,10 @@ fun SettingsContent(
   agents: (@Composable () -> Unit)? = null,
   /** Opens the setup assistant from the Login section when the browser extension is missing. */
   onOpenSetup: (() -> Unit)? = null,
+  /**
+   * Checking for a newer GitHub release, in builds that update themselves; `null` leaves it out.
+   */
+  updates: (@Composable () -> Unit)? = null,
   /** The section whose page shows; `null` shows the menu. */
   section: SettingsSection? = null,
   /** The menu's search at first; empty in the app. */
@@ -217,7 +223,19 @@ fun SettingsContent(
   backArrow: Boolean = true,
 ) {
   val entries =
-    settingsEntries(state, onEvent, resume, backup, layout, ai, keys, answers, agents, onOpenSetup)
+    settingsEntries(
+      state,
+      onEvent,
+      resume,
+      backup,
+      layout,
+      ai,
+      keys,
+      answers,
+      agents,
+      onOpenSetup,
+      updates,
+    )
   val page = section?.let { wanted -> entries.firstOrNull { it.section == wanted } }
   // A paired computer forgotten, say, takes its section away: leave that page.
   val missing = section != null && page == null && !state.loading

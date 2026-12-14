@@ -2,7 +2,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- The self-updater (SELF_UPDATE_ENABLED, DevDebug): installs the APK of a newer GitHub
+         release. Same as src/Git; GitDebug is disabled, so no variant merges both. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application>
+        <provider
+            android:name="io.github.raghavsatyadev.jobfinder.update.UpdateFileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
+
         <!-- Debug only: f2a-debug://pair?code=... pairs without the camera, for Maestro. -->
         <activity
             android:name=".MainActivity"

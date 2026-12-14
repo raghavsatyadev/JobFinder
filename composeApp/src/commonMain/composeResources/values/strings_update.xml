@@ -1,0 +1,23 @@
+<resources>
+    <!-- Self-updater of the GitHub Releases APK (AppUpdates); the Play Store build has none -->
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_summary_updates">Check GitHub for a newer version</string>
+    <string name="settings_keywords_updates">update, upgrade, version, new version, github, release, apk, download, install</string>
+    <string name="update_current_version">Installed version: %1$s</string>
+    <string name="update_hint">This copy of JobFinder came from GitHub, so it updates itself from GitHub Releases. It checks once a day when it opens; you can also check now.</string>
+    <string name="update_check_now">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_available_title">Update to %1$s</string>
+    <string name="update_available_text">A new version of JobFinder is ready to download.</string>
+    <string name="update_notes_title">What’s new</string>
+    <string name="update_install">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading JobFinder %1$s…</string>
+    <string name="update_permission_title">Allow installing updates</string>
+    <string name="update_permission_text">Android asks you to let JobFinder install apps. Turn on “Allow from this source”, come back, then tap Install.</string>
+    <string name="update_permission_install">Install</string>
+    <string name="update_up_to_date_title">You’re up to date</string>
+    <string name="update_up_to_date_text">JobFinder %1$s is the newest version.</string>
+    <string name="update_failed_title">Update failed</string>
+    <string name="update_failed_text">GitHub could not be reached, the download stopped, or the release has no app to install. Check your connection and try again.</string>
+</resources>

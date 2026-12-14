@@ -49,6 +49,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_computer_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_contrast_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_description_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_download_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_edit_note_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_keyboard_arrow_right_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_login_filled
@@ -69,6 +70,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_login
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_pairing
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_resume
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_scanning
+import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_updates
 import io.github.raghavsatyadev.jobfinder.resources.settings_pick_hint
 import io.github.raghavsatyadev.jobfinder.resources.settings_pick_title
 import io.github.raghavsatyadev.jobfinder.resources.settings_search
@@ -85,6 +87,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_section_login
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_pairing
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_resume
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_scanning
+import io.github.raghavsatyadev.jobfinder.resources.settings_section_updates
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_agents
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_ai
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_appearance
@@ -96,6 +99,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_summary_login
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_pairing
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_resume
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_scanning
+import io.github.raghavsatyadev.jobfinder.resources.settings_summary_updates
 import io.github.raghavsatyadev.jobfinder.shared.model.ScannerSettings
 import io.github.raghavsatyadev.jobfinder.ui.components.EmptyState
 import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
@@ -181,6 +185,12 @@ enum class SettingsSection(
     Res.string.settings_keywords_login,
     Res.drawable.ic_login_filled,
   ),
+  UPDATES(
+    Res.string.settings_section_updates,
+    Res.string.settings_summary_updates,
+    Res.string.settings_keywords_updates,
+    Res.drawable.ic_download_filled,
+  ),
 }
 
 internal class SectionEntry(val section: SettingsSection, val content: @Composable () -> Unit)
@@ -197,6 +207,7 @@ internal fun settingsEntries(
   answers: (@Composable () -> Unit)?,
   agents: (@Composable () -> Unit)?,
   onOpenSetup: (() -> Unit)? = null,
+  updates: (@Composable () -> Unit)? = null,
 ): List<SectionEntry> = buildList {
   val scanner: ScannerSettings? = state.scanner
   add(SectionEntry(SettingsSection.SCANNING) { ScanningSection(scanner, onEvent) })
@@ -214,6 +225,7 @@ internal fun settingsEntries(
     add(SectionEntry(SettingsSection.PAIRING) { PairingSection(state, onEvent) })
     add(SectionEntry(SettingsSection.LOGIN) { LoginSection(state, onEvent, onOpenSetup) })
   }
+  updates?.let { add(SectionEntry(SettingsSection.UPDATES, it)) }
 }
 
 /** The settings menu: a search over the sections, then one row per section that opens its page. */

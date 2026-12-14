@@ -1,7 +1,8 @@
 name: Android .apk
 
-# Manual, or called by release.yml on a version tag. Builds the signed release APK only; the Play
-# Store .aab is built locally. Signing comes from repository secrets, written to the untracked
+# Manual, or called by release.yml on a version tag. Builds the signed GitRelease APK (the Git
+# flavor, which updates itself from GitHub Releases); the Play Store .aab (ProdRelease) is built
+# locally. Signing comes from repository secrets, written to the untracked
 # secret.properties that androidCMP/build.gradle.kts reads.
 on:
   workflow_dispatch:
@@ -57,11 +58,11 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build the .apk
-        run: ./gradlew :androidCMP:assembleProdRelease --console=plain
+        run: ./gradlew :androidCMP:assembleGitRelease --console=plain
 
       - name: Upload the .apk
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: jobfinder-apk
-          path: androidCMP/build/outputs/apk/Prod/release/*.apk
+          path: androidCMP/build/outputs/apk/Git/release/*.apk
           if-no-files-found: error

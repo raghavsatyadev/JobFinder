@@ -48,6 +48,7 @@ android {
   productFlavors {
     create("Prod") { dimension = "isPlayStoreVersion" }
     create("Dev") { dimension = "isPlayStoreVersion" }
+    create("Git") { dimension = "isPlayStoreVersion" }
   }
 }
 
