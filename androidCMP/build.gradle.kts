@@ -62,6 +62,7 @@ android {
       applicationId = "${libs.versions.appIdProd.get()}.debug"
       resValue("string", "app_name", "${libs.versions.releaseAppName.get()} [D]")
       buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
+      matchingFallbacks += "Prod"
     }
     // The GitHub Releases APK: same app as Prod, updates itself from the latest GitHub release.
     create("Git") {
@@ -69,6 +70,7 @@ android {
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
       buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
+      matchingFallbacks += "Prod"
     }
   }
   buildFeatures {
