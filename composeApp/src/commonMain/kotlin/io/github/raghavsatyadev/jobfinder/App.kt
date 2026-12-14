@@ -35,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsHost
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_loading
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
@@ -126,6 +127,7 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
         }
       }
       if (updates != null) AppUpdatePrompt(updates)
+      DiagnosticsHost()
     }
   }
 }

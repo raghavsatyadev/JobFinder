@@ -59,11 +59,13 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_smart_toy_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_touch_app_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_travel_explore_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_view_agenda_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_warning_filled
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_agents
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_ai
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_appearance
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_backup
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_computers
+import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_diagnostics
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_form_answers
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_layout
 import io.github.raghavsatyadev.jobfinder.resources.settings_keywords_login
@@ -81,6 +83,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_section_ai
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_appearance
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_backup
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_desktop
+import io.github.raghavsatyadev.jobfinder.resources.settings_section_diagnostics
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_form_answers
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_layout
 import io.github.raghavsatyadev.jobfinder.resources.settings_section_login
@@ -93,6 +96,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_summary_ai
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_appearance
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_backup
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_computers
+import io.github.raghavsatyadev.jobfinder.resources.settings_summary_diagnostics
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_form_answers
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_layout
 import io.github.raghavsatyadev.jobfinder.resources.settings_summary_login
@@ -191,6 +195,12 @@ enum class SettingsSection(
     Res.string.settings_keywords_updates,
     Res.drawable.ic_download_filled,
   ),
+  DIAGNOSTICS(
+    Res.string.settings_section_diagnostics,
+    Res.string.settings_summary_diagnostics,
+    Res.string.settings_keywords_diagnostics,
+    Res.drawable.ic_warning_filled,
+  ),
 }
 
 internal class SectionEntry(val section: SettingsSection, val content: @Composable () -> Unit)
@@ -208,6 +218,7 @@ internal fun settingsEntries(
   agents: (@Composable () -> Unit)?,
   onOpenSetup: (() -> Unit)? = null,
   updates: (@Composable () -> Unit)? = null,
+  diagnostics: (@Composable () -> Unit)? = null,
 ): List<SectionEntry> = buildList {
   val scanner: ScannerSettings? = state.scanner
   add(SectionEntry(SettingsSection.SCANNING) { ScanningSection(scanner, onEvent) })
@@ -226,6 +237,7 @@ internal fun settingsEntries(
     add(SectionEntry(SettingsSection.LOGIN) { LoginSection(state, onEvent, onOpenSetup) })
   }
   updates?.let { add(SectionEntry(SettingsSection.UPDATES, it)) }
+  diagnostics?.let { add(SectionEntry(SettingsSection.DIAGNOSTICS, it)) }
 }
 
 /** The settings menu: a search over the sections, then one row per section that opens its page. */

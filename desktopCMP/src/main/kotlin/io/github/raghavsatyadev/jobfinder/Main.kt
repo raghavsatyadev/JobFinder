@@ -22,6 +22,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sun.jna.Platform
+import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.jobfinder.desktop.browser.AppPaths
 import io.github.raghavsatyadev.jobfinder.desktop.browser.CefBrowserPool
 import io.github.raghavsatyadev.jobfinder.desktop.browser.CefRuntime
@@ -158,6 +159,7 @@ fun main(args: Array<String>) {
           scanCommand(args.getOrNull(1)?.toLongOrNull())
         }
         else -> {
+          initDiagnostics()
           startCefBeforeDatabase(runtime)
           initKoin(
             extraModules =
@@ -239,6 +241,7 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
       val crashes = WindowExceptionHandlerFactory { _ ->
         WindowExceptionHandler { error ->
           log.error("A window failed; quitting", error)
+          DiagnosticsManager.recordNonFatal("window", "A window failed", error)
           exitApplication()
         }
       }

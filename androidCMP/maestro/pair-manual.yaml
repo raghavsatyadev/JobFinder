@@ -7,6 +7,12 @@ name: Pair by pasting the code
     clearState: true
     permissions:
       all: allow # notifications, and nearby devices for finding computers on the Wi-Fi
+# First launch asks to keep local crash logs; decline so the flow can go on.
+- runFlow:
+    when:
+      visible: "Not now"
+    commands:
+      - tapOn: "Not now"
 - assertVisible: "Pair with your computer"
 - tapOn: "Pairing code"
 - inputText: ${PAIR_CODE}

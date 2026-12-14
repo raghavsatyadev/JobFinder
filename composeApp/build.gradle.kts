@@ -48,6 +48,9 @@ kotlin {
 
     commonMain.dependencies {
       api(projects.shared)
+      // Local, opt-in crash and bug reports; api so the app modules can initialize and host it.
+      api(libs.diagnostics.core)
+      api(libs.diagnostics.ui)
       implementation(libs.bundles.compose.mp)
       implementation(libs.bundles.koin.mp)
       implementation(libs.bundles.lifecycle.mp)

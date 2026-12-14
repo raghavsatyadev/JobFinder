@@ -22,7 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.help_title
 import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
@@ -172,6 +175,12 @@ fun SettingsScreen(
     agents = if (koin.getOrNull<AgentAccess>() != null) ({ AgentAccessSettings() }) else null,
     onOpenSetup = setup?.let { { it.show(true) } },
     updates = if (koin.getOrNull<AppUpdates>() != null) ({ UpdateSettings() }) else null,
+    diagnostics =
+      if (DiagnosticsManager.currentConfig() != null) {
+        { DiagnosticsSettingsSection(Modifier.padding(horizontal = 8.dp)) }
+      } else {
+        null
+      },
     section = section,
     onOpenSection = onOpenSection,
     onBack = onBack,
@@ -221,6 +230,8 @@ fun SettingsContent(
   selected: SettingsSection? = null,
   /** `false` hides the back arrow, when the menu sits beside the page. */
   backArrow: Boolean = true,
+  /** Local crash logs and bug reports; `null` where diagnostics aren't set up (iOS, previews). */
+  diagnostics: (@Composable () -> Unit)? = null,
 ) {
   val entries =
     settingsEntries(
@@ -235,6 +246,7 @@ fun SettingsContent(
       agents,
       onOpenSetup,
       updates,
+      diagnostics,
     )
   val page = section?.let { wanted -> entries.firstOrNull { it.section == wanted } }
   // A paired computer forgotten, say, takes its section away: leave that page.
