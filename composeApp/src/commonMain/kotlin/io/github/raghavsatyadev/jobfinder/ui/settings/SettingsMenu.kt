@@ -99,6 +99,7 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_summary_scanning
 import io.github.raghavsatyadev.jobfinder.shared.model.ScannerSettings
 import io.github.raghavsatyadev.jobfinder.ui.components.EmptyState
 import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
+import io.github.raghavsatyadev.jobfinder.ui.components.PrivacyPolicyLink
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
 import io.github.raghavsatyadev.jobfinder.ui.components.settingsSectionKey
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
@@ -257,6 +258,7 @@ internal fun SettingsMenu(
       shown.forEach { entry ->
         key(entry.section.name) { MenuRow(entry.section, entry.section == selected, onOpen) }
       }
+      PrivacyPolicyLink()
     }
   }
 }

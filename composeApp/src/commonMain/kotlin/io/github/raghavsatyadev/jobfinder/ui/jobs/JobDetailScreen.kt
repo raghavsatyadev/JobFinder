@@ -317,6 +317,7 @@ private fun DetailBody(
         if (state.canReport && job.status == JobStatus.NEW) {
           ReportButton(onClick = { onEvent(JobDetailEvent.OpenReport) })
         }
+        JobAiReportButton(state, job)
         for (section in state.layout.shown) {
           key(section) {
             MovableSection(

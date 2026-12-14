@@ -43,6 +43,7 @@ import io.github.raghavsatyadev.jobfinder.resources.pairing_close
 import io.github.raghavsatyadev.jobfinder.resources.pairing_intro
 import io.github.raghavsatyadev.jobfinder.resources.pairing_title
 import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
+import io.github.raghavsatyadev.jobfinder.ui.components.PrivacyPolicyLink
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingError
 import io.github.raghavsatyadev.jobfinder.ui.sample.SampleMode
 import io.github.raghavsatyadev.jobfinder.ui.sample.SampleModeEntry
@@ -140,6 +141,7 @@ fun PairingContent(
           ScanButton(state, onEvent)
           if (onStartSample != null && !state.canClose) SampleModeEntry(onStart = onStartSample)
         }
+        PrivacyPolicyLink(Modifier.align(Alignment.CenterHorizontally))
       }
     }
   }

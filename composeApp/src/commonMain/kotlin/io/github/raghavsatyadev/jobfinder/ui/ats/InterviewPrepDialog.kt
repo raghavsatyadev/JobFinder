@@ -45,6 +45,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrep
 import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepState
 import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepStatus
 import io.github.raghavsatyadev.jobfinder.shared.repository.InterviewPrepRepository
+import io.github.raghavsatyadev.jobfinder.ui.components.AiReportButton
 import io.github.raghavsatyadev.jobfinder.ui.components.LuminousReasoningStrip
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
@@ -116,7 +117,13 @@ fun InterviewPrepContent(
               onEvent(InterviewPrepEvent.Write)
             }
           status.state == InterviewPrepState.READY ->
-            status.prep?.let { PrepBody(it) } ?: LuminousReasoningStrip()
+            status.prep?.let { prep ->
+              PrepBody(prep)
+              AiReportButton(
+                source = "Interview prep",
+                excerpt = prep.talkingPoints.joinToString("\n"),
+              )
+            } ?: LuminousReasoningStrip()
         }
       }
     },

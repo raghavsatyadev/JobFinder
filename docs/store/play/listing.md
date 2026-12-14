@@ -10,6 +10,13 @@ Paste each block into the matching Play Console field. Checked 2026-11-27.
 - Phone screenshots (2–8, 9:16 to 16:9): `screenshots/`, taken in sample mode on a real phone, so no
   real jobs or personal data show. The sample banner stays in the shots; it is accurate.
 
+## Brand names
+
+Keep other companies' names and logos (job boards included) out of the app name, both descriptions
+and the graphics. The text below has none. **Open:** `screenshots/01-jobs.png` and `02-job.png` show
+a job board's name and logo, which come from the sample sites in `SampleData.kt`. Rename those (this
+also changes what reviewers see in sample mode) or crop the board line, then retake before upload.
+
 ## App name (≤ 30)
 
 JobFinder
@@ -51,8 +58,8 @@ Needs the JobFinder desktop app (free) on a computer on the same Wi-Fi network.
 - App category: **Business**. Tags: Job search, Productivity.
 - Email: the developer email (required by Play; shown publicly on the listing).
 - Website: https://github.com/raghavsatyadev/JobFinder
-- Privacy policy: https://raghavsatyadev.github.io/projects/jobfinder/privacy/ (live only after the
-  site repo is pushed; see `../listing.md`).
+- Privacy policy: https://raghavsatyadev.github.io/projects/jobfinder/privacy/ (live 2026-12-14).
+  In the app: bottom of the pairing screen and of the Settings menu.
 
 ## App content answers
 
@@ -66,6 +73,7 @@ Needs the JobFinder desktop app (free) on a computer on the same Wi-Fi network.
 - **Data safety**: see `data-safety.md`.
 - **App access**: see "Instructions for reviewers" below.
 - **Generative AI**: see `policy-notes.md`.
+- **Local network permission declaration**: see `policy-notes.md`.
 
 ## Instructions for reviewers (App access → "All or some functionality is restricted")
 
@@ -76,5 +84,9 @@ Name: Sample mode (no computer needed)
 > pairing screen and tap "Try with sample jobs". The app restarts with sample jobs and a banner
 > "Sample jobs: nothing here is real". Every screen works on the sample data. Tap "Pair a computer"
 > in the banner to leave sample mode.
+>
+> AI text (written by the AI on the user's computer; fixed examples in sample mode): open the first
+> job; "Report AI content" is above the job's sections. The privacy policy link is at the bottom of
+> the pairing screen and of the Settings menu.
 
 No username or password is needed.

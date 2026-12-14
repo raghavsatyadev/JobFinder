@@ -1,18 +1,44 @@
 # JobFinder Android: Play policy and release notes
 
-Checked 2026-11-27.
+Checked 2026-11-27; AI content and local network sections 2026-12-14.
 
 ## Generative AI content (answer/13985936, overview answer/14094294)
 
-The phone app does not run or call any AI model. It shows ATS reviews and filter reasons that the
-user's own desktop app wrote, for the user's own resume. Play's AI-generated content policy does not
-cover apps that "merely host AI-generated content and are unable to create content using AI", so the
-in-app AI reporting feature is not required. If a reviewer asks: the phone app has no prompt box and
-starts no AI task; AI work happens only in the desktop app, which the user runs themselves.
+The phone app runs no AI model, but it does ask the user's own computer to start AI work: ATS
+review, tips, translation, resume edits, interview prep and "Shouldn't be in New". So do not rely on
+the "merely hosts AI content" exemption. The overview also leaves out "productivity apps that use AI
+to improve an existing feature", which fits JobFinder (job tracking). The app has a flag anyway:
 
-Revisit this if the phone app ever gets a button that starts an AI task (for example "Run ATS
-review" or "Improve my resume"). Then it needs an in-app "Report this result" action that reaches
-the developer without leaving the app.
+- **Report AI content** on a job with AI text (filter reason, ATS review, tips, translation), in the
+  resume edits dialog and in the interview prep dialog (`AiContentReport.kt`).
+- The user picks a reason and adds a note. The app then opens the email app with the report and the
+  start of the AI text, addressed to the developer. The user can edit it; nothing is sent until they
+  send it.
+- "Shouldn't be in New" is a different thing: it corrects the job filter on the user's own computer
+  and reaches nobody else.
+
+Limit: the policy says users report "without needing to exit the app". The report starts in the app
+but ends in the email app, because there is no developer server. If Play review rejects this, post
+the report from the app to a form or endpoint and update `data-safety.md` and the privacy policy.
+
+## Local network permission declaration (`ACCESS_LOCAL_NETWORK`)
+
+Apps that target API 37+ must declare it in Play Console (App content, permission declaration).
+Play allows it only for core functions that the system device picker does not cover.
+
+Paste:
+
+> JobFinder for Android is a companion to the user's own JobFinder desktop app. Its core function is
+> to show that computer's jobs over the local network: there is no server and no internet route.
+> The permission is used to find the computer (DNS-SD through NsdManager, one JobFinder service
+> type), to connect to it over HTTP to sync jobs and receive new-job events, to find it again
+> without user action when its IP address changes, and to connect to an address that the user typed
+> or scanned from the computer's QR code. The system device picker covers only a device chosen in
+> the picker at that moment. It does not cover a typed or scanned address, or the automatic
+> reconnect. The app talks only to the paired computer.
+
+If Play rejects it, the fallback is to remove the permission and use the system picker: discovery
+already opens it when the permission is missing, but test manual, QR and reconnect paths first.
 
 ## Release format
 

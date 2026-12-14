@@ -136,4 +136,5 @@
     <string name="pairing_request_deny">Deny</string>
     <string name="pairing_request_notify_title">A phone wants to connect</string>
     <string name="pairing_request_notify_text">%1$s is asking to connect. Open JobFinder to allow or deny it.</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
 </resources>
