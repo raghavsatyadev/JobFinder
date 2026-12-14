@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ai_keys_unavailable
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
@@ -72,7 +73,6 @@ import io.github.raghavsatyadev.jobfinder.shared.model.AiRouting
 import io.github.raghavsatyadev.jobfinder.shared.model.AiTask
 import io.github.raghavsatyadev.jobfinder.shared.model.FreeAiCatalog
 import io.github.raghavsatyadev.jobfinder.shared.model.OpenCodeChoice
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeysState

@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GitRelease: the APK on GitHub Releases, which updates itself (SELF_UPDATE_ENABLED). It downloads
-     the newer release's APK to the cache and hands it to the package installer. -->
+<!-- GitRelease: the APK on GitHub Releases, which updates itself through AppKit's
+     :updater-android-installer (GitImplementation only), which brings its own FileProvider. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
-    <application>
-        <provider
-            android:name="io.github.raghavsatyadev.jobfinder.update.UpdateFileProvider"
-            android:authorities="${applicationId}.updates"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/update_paths" />
-        </provider>
-    </application>
 </manifest>

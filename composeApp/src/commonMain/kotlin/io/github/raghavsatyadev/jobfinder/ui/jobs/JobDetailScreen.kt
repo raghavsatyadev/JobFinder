@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_section_title
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
@@ -67,7 +68,6 @@ import io.github.raghavsatyadev.jobfinder.ui.ats.resumeImproveAvailable
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
 import io.github.raghavsatyadev.jobfinder.ui.components.EmptyState
 import io.github.raghavsatyadev.jobfinder.ui.components.ErrorState
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
 import io.github.raghavsatyadev.jobfinder.ui.components.detailBodyFade
 import io.github.raghavsatyadev.jobfinder.ui.components.jobContainerKey

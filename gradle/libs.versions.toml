@@ -5,7 +5,6 @@
 # Gradle wrapper: 9.9.0-milestone-2 (newest non-snapshot on services.gradle.org/versions/all).
 
 [versions]
-localdiagnostics = "0.1.1"
 
 # App identity
 releaseAppName = "JobFinder"
@@ -91,8 +90,6 @@ uiautomator = "2.4.1"
 androidx-junit = "1.4.0-alpha04"
 
 [libraries]
-diagnostics-core = { module = "com.github.raghavsatyadev.LocalDiagnostics:diagnostics-core", version.ref = "localdiagnostics" }
-diagnostics-ui = { module = "com.github.raghavsatyadev.LocalDiagnostics:diagnostics-ui", version.ref = "localdiagnostics" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "baselineprofile" }

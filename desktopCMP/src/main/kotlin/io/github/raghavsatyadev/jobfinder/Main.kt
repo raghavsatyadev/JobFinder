@@ -22,7 +22,14 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sun.jna.Platform
-import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.desktop.tray.TrayFlyoutWindow
+import io.github.raghavsatyadev.appkit.desktop.tray.TrayIcon
+import io.github.raghavsatyadev.appkit.desktop.window.AppWindowFrame
+import io.github.raghavsatyadev.appkit.desktop.window.LogStartupTime
+import io.github.raghavsatyadev.appkit.desktop.window.ProcessPriority
+import io.github.raghavsatyadev.appkit.desktop.window.SleepBlocker
+import io.github.raghavsatyadev.appkit.desktop.window.WindowMotion
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.jobfinder.desktop.browser.AppPaths
 import io.github.raghavsatyadev.jobfinder.desktop.browser.CefBrowserPool
 import io.github.raghavsatyadev.jobfinder.desktop.browser.CefRuntime
@@ -47,18 +54,11 @@ import io.github.raghavsatyadev.jobfinder.desktop.setup.DesktopSetupAssistant
 import io.github.raghavsatyadev.jobfinder.desktop.setup.NetworkSetup
 import io.github.raghavsatyadev.jobfinder.desktop.setup.PowerShell
 import io.github.raghavsatyadev.jobfinder.desktop.setup.SetupMemory
-import io.github.raghavsatyadev.jobfinder.desktop.system.LogStartupTime
-import io.github.raghavsatyadev.jobfinder.desktop.system.ProcessPriority
-import io.github.raghavsatyadev.jobfinder.desktop.system.SleepBlocker
-import io.github.raghavsatyadev.jobfinder.desktop.system.TrayIcon
-import io.github.raghavsatyadev.jobfinder.desktop.system.WindowMotion
-import io.github.raghavsatyadev.jobfinder.desktop.ui.AppWindowFrame
 import io.github.raghavsatyadev.jobfinder.desktop.ui.AppWindowIcon
 import io.github.raghavsatyadev.jobfinder.desktop.ui.DesktopAiProblems
 import io.github.raghavsatyadev.jobfinder.desktop.ui.LoginBrowserState
 import io.github.raghavsatyadev.jobfinder.desktop.ui.LoginBrowserWindow
 import io.github.raghavsatyadev.jobfinder.desktop.ui.MainWindowRequests
-import io.github.raghavsatyadev.jobfinder.desktop.ui.TrayFlyoutWindow
 import io.github.raghavsatyadev.jobfinder.desktop.ui.buildTrayIcon
 import io.github.raghavsatyadev.jobfinder.desktop.ui.desktopUiModule
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -96,6 +96,7 @@ import io.github.raghavsatyadev.jobfinder.ui.platform.AiProblems
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.theme.AppTheme
+import io.github.raghavsatyadev.jobfinder.ui.theme.savedDarkTheme
 import java.awt.EventQueue
 import java.io.File
 import kotlin.system.exitProcess
@@ -281,9 +282,12 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
               visible = true
             }
           }
-          AppWindowFrame(APP_NAME, windowMotion) {
-            App(navigation = windows.destinations)
-            LogStartupTime()
+          // AppKit's frame draws its title bar from the surrounding Material theme.
+          AppTheme {
+            AppWindowFrame(APP_NAME, dark = savedDarkTheme(), motion = windowMotion) {
+              App(navigation = windows.destinations)
+              LogStartupTime()
+            }
           }
           // Outside App(): give the approval dialogs the app's theme, dark included.
           AppTheme {
@@ -296,7 +300,13 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
         loginRequest?.let { LoginBrowserWindow(runtime, it, onDone = login::close) }
         val trayMenuRequest by tray.menuRequests.collectAsState()
         trayMenuRequest?.let { req ->
-          TrayFlyoutWindow(request = req, items = tray.menuItems, onDismiss = tray::dismissMenu)
+          TrayFlyoutWindow(
+            request = req,
+            items = tray.menuItems,
+            onDismiss = tray::dismissMenu,
+            title = APP_NAME,
+            theme = { content -> AppTheme { content() } },
+          )
         }
       }
     }

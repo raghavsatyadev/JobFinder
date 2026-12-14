@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.setup_all_done
@@ -63,7 +64,6 @@ import io.github.raghavsatyadev.jobfinder.resources.setup_finish
 import io.github.raghavsatyadev.jobfinder.resources.setup_intro
 import io.github.raghavsatyadev.jobfinder.resources.setup_next
 import io.github.raghavsatyadev.jobfinder.resources.setup_title
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.platform.ModelTier
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingInfo
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupPage

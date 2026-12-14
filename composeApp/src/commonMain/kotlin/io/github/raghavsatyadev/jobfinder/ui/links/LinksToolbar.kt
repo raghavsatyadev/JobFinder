@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_box_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_box_outline_blank_filled
@@ -83,7 +84,6 @@ import io.github.raghavsatyadev.jobfinder.resources.links_view_sort_name
 import io.github.raghavsatyadev.jobfinder.resources.links_view_sort_newest
 import io.github.raghavsatyadev.jobfinder.resources.links_view_sort_oldest
 import io.github.raghavsatyadev.jobfinder.shared.model.Site
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource

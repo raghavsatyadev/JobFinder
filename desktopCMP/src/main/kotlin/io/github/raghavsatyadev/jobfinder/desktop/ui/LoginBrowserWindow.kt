@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
+import io.github.raghavsatyadev.appkit.desktop.window.AppWindowFrame
 import io.github.raghavsatyadev.jobfinder.desktop.browser.CefRuntime
 import io.github.raghavsatyadev.jobfinder.desktop.browser.EmbeddedBrowser
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -29,6 +30,7 @@ import io.github.raghavsatyadev.jobfinder.resources.login_window_done
 import io.github.raghavsatyadev.jobfinder.resources.login_window_hint
 import io.github.raghavsatyadev.jobfinder.resources.login_window_title
 import io.github.raghavsatyadev.jobfinder.ui.theme.AppTheme
+import io.github.raghavsatyadev.jobfinder.ui.theme.savedDarkTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -89,8 +91,9 @@ fun LoginBrowserWindow(
       if (browser.url.value != request.url) browser.load(request.url)
       window.toFront()
     }
-    AppWindowFrame(title) {
-      AppTheme {
+    // AppKit's frame draws its title bar from the surrounding Material theme.
+    AppTheme {
+      AppWindowFrame(title, dark = savedDarkTheme()) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
           Column(Modifier.fillMaxSize()) {
             BrowserToolbar(browser) {

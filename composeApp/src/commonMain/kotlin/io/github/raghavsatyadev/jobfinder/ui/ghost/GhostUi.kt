@@ -24,6 +24,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ghost_careers_found
 import io.github.raghavsatyadev.jobfinder.resources.ghost_careers_found_as
@@ -58,10 +61,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.GhostCheck
 import io.github.raghavsatyadev.jobfinder.shared.model.GhostSignal
 import io.github.raghavsatyadev.jobfinder.shared.model.GhostStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.InsightsState
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource

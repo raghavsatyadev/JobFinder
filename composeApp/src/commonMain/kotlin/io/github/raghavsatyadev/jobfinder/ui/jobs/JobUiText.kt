@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.runtime.Composable
+import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.allDrawableResources
 import io.github.raghavsatyadev.jobfinder.resources.jobs_apply_easy
@@ -22,7 +23,6 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_work_mode_remote
 import io.github.raghavsatyadev.jobfinder.shared.model.ApplyMethod
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.WorkMode
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource

@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.jobfinder.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -15,7 +14,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
  */
 @Composable
 internal fun PreviewHost(
-  darkTheme: Boolean = isSystemInDarkTheme(),
+  darkTheme: Boolean = false,
   offline: Boolean = false,
   fillMaxSize: Boolean = true,
   content: @Composable () -> Unit,

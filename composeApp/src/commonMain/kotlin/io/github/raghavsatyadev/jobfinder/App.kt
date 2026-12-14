@@ -35,7 +35,9 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsHost
+import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsHost
+import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
+import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_loading
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
@@ -45,7 +47,6 @@ import io.github.raghavsatyadev.jobfinder.ui.pairing.ConnectionBanner
 import io.github.raghavsatyadev.jobfinder.ui.pairing.ConnectionDoctorDialog
 import io.github.raghavsatyadev.jobfinder.ui.pairing.PairingScreen
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiProblems
-import io.github.raghavsatyadev.jobfinder.ui.platform.AppUpdates
 import io.github.raghavsatyadev.jobfinder.ui.platform.ConnectionDoctor
 import io.github.raghavsatyadev.jobfinder.ui.platform.PhoneCopy
 import io.github.raghavsatyadev.jobfinder.ui.platform.PhonePairing
@@ -55,7 +56,6 @@ import io.github.raghavsatyadev.jobfinder.ui.sample.SampleModeBanner
 import io.github.raghavsatyadev.jobfinder.ui.settings.AiProblemsWarning
 import io.github.raghavsatyadev.jobfinder.ui.setup.SetupDialog
 import io.github.raghavsatyadev.jobfinder.ui.theme.AppTheme
-import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeRevealHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.savedDarkTheme
 import io.github.raghavsatyadev.jobfinder.ui.update.AppUpdatePrompt
 import kotlinx.coroutines.delay
@@ -88,7 +88,7 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
     withFrameNanos {}
     onFirstContentLoaded()
   }
-  ThemeRevealHost(themeKey = dark) {
+  ThemeRevealHost(themeKey = io.github.raghavsatyadev.appkit.theme.AppThemeMode.of(dark)) {
     AppTheme(darkTheme = dark) {
       if (pairing == null) {
         // "Open settings" in the AI warning switches tabs the way a notification does.

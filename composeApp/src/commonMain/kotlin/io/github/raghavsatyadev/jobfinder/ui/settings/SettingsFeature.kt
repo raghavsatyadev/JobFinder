@@ -24,8 +24,10 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
-import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsSettingsSection
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
+import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.help_title
 import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
@@ -61,7 +63,6 @@ import io.github.raghavsatyadev.jobfinder.shared.repository.FormAnswersRepositor
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
 import io.github.raghavsatyadev.jobfinder.ui.components.HELP_KEY
 import io.github.raghavsatyadev.jobfinder.ui.components.HelpButtonCorner
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
 import io.github.raghavsatyadev.jobfinder.ui.components.detailBodyFade
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
@@ -70,7 +71,6 @@ import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
 import io.github.raghavsatyadev.jobfinder.ui.platform.AgentAccess
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiChoice
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeys
-import io.github.raghavsatyadev.jobfinder.ui.platform.AppUpdates
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.resume.ResumePdfViewModel

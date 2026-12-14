@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import com.russhwolf.settings.SharedPreferencesSettings
+import io.github.raghavsatyadev.appkit.lan.LocalNetworkAccess
 import io.github.raghavsatyadev.jobfinder.cache.PhoneCacheDatabase
 import io.github.raghavsatyadev.jobfinder.client.APP_SCOPE
 import io.github.raghavsatyadev.jobfinder.client.ClientPlatform
@@ -17,7 +18,6 @@ import io.github.raghavsatyadev.jobfinder.pairing.CurrentActivity
 import io.github.raghavsatyadev.jobfinder.pairing.LanDiscovery
 import io.github.raghavsatyadev.jobfinder.pairing.LanIp
 import io.github.raghavsatyadev.jobfinder.pairing.LocalLink
-import io.github.raghavsatyadev.jobfinder.pairing.LocalNetworkAccess
 import io.github.raghavsatyadev.jobfinder.pairing.NsdDiscovery
 import io.github.raghavsatyadev.jobfinder.pairing.PairedHostDns
 import io.github.raghavsatyadev.jobfinder.pairing.PairingStorage
@@ -25,9 +25,8 @@ import io.github.raghavsatyadev.jobfinder.pairing.PairingStore
 import io.github.raghavsatyadev.jobfinder.pairing.PortResult
 import io.github.raghavsatyadev.jobfinder.pairing.QrCodeScanner
 import io.github.raghavsatyadev.jobfinder.shared.backup.DeviceBackupKeys
-import io.github.raghavsatyadev.jobfinder.ui.platform.AppUpdates
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
-import io.github.raghavsatyadev.jobfinder.update.GitHubUpdater
+import io.github.raghavsatyadev.jobfinder.update.bindSelfUpdater
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.okhttp.OkHttp
@@ -122,7 +121,7 @@ fun androidModule(): Module = module {
     AndroidDeviceBackupKeys(get<Context>().noBackupFilesDir.resolve(BACKUP_KEY_FILE))
   }
   single { NewJobsNotifier(get(), get(), get(APP_SCOPE)) }
-  // GitHub Releases self-updater: GitRelease and DevDebug only. In ProdRelease (Google Play) the
-  // flag is a constant false, so nothing is bound, no update UI shows and GitHub is never called.
-  if (BuildConfig.SELF_UPDATE_ENABLED) single<AppUpdates> { GitHubUpdater(get(), get()) }
+  // GitHub Releases self-updater (AppKit): src/Dev and src/Git bind it; src/Prod (Google Play)
+  // binds nothing, so no update UI shows and GitHub is never called.
+  bindSelfUpdater()
 }

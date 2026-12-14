@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_bento_blockers_count
 import io.github.raghavsatyadev.jobfinder.resources.ats_bento_coverage_title
@@ -35,7 +36,6 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_overall
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsReview
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordMatch
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.ui.components.luminousLayeredBackdrop
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost

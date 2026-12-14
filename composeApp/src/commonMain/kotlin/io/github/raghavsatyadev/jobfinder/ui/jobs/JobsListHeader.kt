@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_archive
 import io.github.raghavsatyadev.jobfinder.resources.ic_clear_filled
@@ -79,7 +80,6 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_search_hint
 import io.github.raghavsatyadev.jobfinder.resources.jobs_tab_count
 import io.github.raghavsatyadev.jobfinder.resources.jobs_tab_starred
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.JobTabs
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress

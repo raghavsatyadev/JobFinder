@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
 import io.github.raghavsatyadev.jobfinder.resources.common_delete
@@ -60,7 +61,6 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_refresh_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_search_filled
 import io.github.raghavsatyadev.jobfinder.shared.model.FormAnswer
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource

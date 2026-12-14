@@ -49,8 +49,12 @@ kotlin {
     commonMain.dependencies {
       api(projects.shared)
       // Local, opt-in crash and bug reports; api so the app modules can initialize and host it.
-      api(libs.diagnostics.core)
-      api(libs.diagnostics.ui)
+      api(appkit.bundles.appkit.diagnostics)
+      implementation(appkit.bundles.appkit.theme)
+      // Self-updater API + dialog (Play-clean); the APK installer is androidCMP Dev/Git only.
+      api(appkit.bundles.appkit.updater.play.clean)
+      // IconTooltip, seekable shared elements, motion; api so desktopCMP's toolbar sees them too.
+      api(appkit.bundles.appkit.ui)
       implementation(libs.bundles.compose.mp)
       implementation(libs.bundles.koin.mp)
       implementation(libs.bundles.lifecycle.mp)
@@ -68,7 +72,11 @@ kotlin {
     }
   }
 
-  compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
+  compilerOptions {
+    freeCompilerArgs.add("-Xexpect-actual-classes")
+    // AppKit's IconTooltip (TooltipBox) is experimental Material 3 API.
+    optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
+  }
 }
 
 compose.resources {

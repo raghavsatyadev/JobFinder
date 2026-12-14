@@ -49,6 +49,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_archive
 import io.github.raghavsatyadev.jobfinder.resources.ic_delete_outline
@@ -66,8 +68,6 @@ import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.ats.AtsPill
 import io.github.raghavsatyadev.jobfinder.ui.components.CardCorner
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.ui.components.jobAtsKey
 import io.github.raghavsatyadev.jobfinder.ui.components.jobCompanyKey
 import io.github.raghavsatyadev.jobfinder.ui.components.jobContainerKey

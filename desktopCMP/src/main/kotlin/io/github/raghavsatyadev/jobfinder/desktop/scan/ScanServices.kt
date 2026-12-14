@@ -1,8 +1,8 @@
 package io.github.raghavsatyadev.jobfinder.desktop.scan
 
+import io.github.raghavsatyadev.appkit.desktop.tray.TrayIcon
+import io.github.raghavsatyadev.appkit.desktop.window.SleepBlocker
 import io.github.raghavsatyadev.jobfinder.desktop.browser.CefBrowserPool
-import io.github.raghavsatyadev.jobfinder.desktop.system.SleepBlocker
-import io.github.raghavsatyadev.jobfinder.desktop.system.TrayIcon
 import io.github.raghavsatyadev.jobfinder.server.db.ServerDatabase
 import io.github.raghavsatyadev.jobfinder.server.db.toModel
 import io.github.raghavsatyadev.jobfinder.server.repository.LocalSettingsRepository

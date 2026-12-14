@@ -38,6 +38,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_download_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_memory_filled
@@ -75,8 +77,6 @@ import io.github.raghavsatyadev.jobfinder.resources.models_tiers_title
 import io.github.raghavsatyadev.jobfinder.resources.models_use
 import io.github.raghavsatyadev.jobfinder.shared.model.ModelCheck
 import io.github.raghavsatyadev.jobfinder.shared.model.ModelCheckState
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.platform.LocalModel
 import io.github.raghavsatyadev.jobfinder.ui.platform.ModelProgress

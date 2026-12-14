@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_category_experience
 import io.github.raghavsatyadev.jobfinder.resources.ats_category_hard_skill
@@ -95,8 +97,6 @@ import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumeFlag
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.LuminousReasoningStrip
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import kotlin.math.roundToInt

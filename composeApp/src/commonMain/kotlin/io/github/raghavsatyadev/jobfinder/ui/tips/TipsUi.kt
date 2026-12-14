@@ -20,6 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.offline_later
@@ -38,8 +40,6 @@ import io.github.raghavsatyadev.jobfinder.shared.model.NegotiationTips
 import io.github.raghavsatyadev.jobfinder.shared.model.TipsState
 import io.github.raghavsatyadev.jobfinder.shared.model.TipsStatus
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusPill
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource

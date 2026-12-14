@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_checked_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_unchecked_filled
@@ -32,7 +33,6 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_ats_lowest
 import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_latest
 import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_oldest
 import io.github.raghavsatyadev.jobfinder.shared.model.JobSort
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource

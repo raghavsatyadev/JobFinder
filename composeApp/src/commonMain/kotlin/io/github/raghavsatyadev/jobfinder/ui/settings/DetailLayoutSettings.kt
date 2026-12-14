@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_section_title
 import io.github.raghavsatyadev.jobfinder.resources.common_retry
@@ -59,7 +60,6 @@ import io.github.raghavsatyadev.jobfinder.resources.tips_section_title
 import io.github.raghavsatyadev.jobfinder.shared.model.DetailLayout
 import io.github.raghavsatyadev.jobfinder.shared.model.DetailSection
 import io.github.raghavsatyadev.jobfinder.shared.repository.SettingsRepository
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow

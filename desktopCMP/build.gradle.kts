@@ -6,7 +6,11 @@ plugins {
   alias(libs.plugins.compose.compiler)
 }
 
-kotlin { jvmToolchain(21) }
+kotlin {
+  jvmToolchain(21)
+  // AppKit's IconTooltip (TooltipBox) is experimental Material 3 API.
+  compilerOptions { optIn.add("androidx.compose.material3.ExperimentalMaterial3Api") }
+}
 
 /** ProGuard for `packageRelease*`; the plugin's default (7.8) is older. */
 val PROGUARD_VERSION = "7.10.0"
@@ -28,6 +32,8 @@ dependencies {
   implementation(libs.jcefmaven)
   // Windows calls: keep the PC awake during scans, and the notification-area icon.
   implementation(libs.jna.platform)
+  // AppKit desktop chrome (title bar, window motion, startup log, sleep/priority) and tray.
+  implementation(appkit.bundles.appkit.desktop)
   implementation(libs.filekit.dialogs)
   // Announces the API server on the LAN so phones find it without typing an address.
   implementation(libs.jmdns)

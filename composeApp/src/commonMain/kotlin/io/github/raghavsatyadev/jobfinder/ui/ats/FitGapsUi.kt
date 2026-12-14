@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_gap_credential
 import io.github.raghavsatyadev.jobfinder.resources.ats_gap_experience
@@ -27,7 +28,6 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_verdict_yes
 import io.github.raghavsatyadev.jobfinder.shared.model.FitGap
 import io.github.raghavsatyadev.jobfinder.shared.model.FitRecommendation
 import io.github.raghavsatyadev.jobfinder.shared.model.GapCategory
-import io.github.raghavsatyadev.jobfinder.ui.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource

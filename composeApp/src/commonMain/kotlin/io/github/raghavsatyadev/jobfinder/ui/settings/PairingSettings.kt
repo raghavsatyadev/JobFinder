@@ -44,6 +44,7 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_link_off_filled
@@ -64,7 +65,6 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_port_label
 import io.github.raghavsatyadev.jobfinder.resources.settings_port_save
 import io.github.raghavsatyadev.jobfinder.resources.settings_rotate_button
 import io.github.raghavsatyadev.jobfinder.resources.settings_unpair_description
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingInfo
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource

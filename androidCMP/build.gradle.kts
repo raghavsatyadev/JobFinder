@@ -55,13 +55,11 @@ android {
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
       // Google Play updates this build: no self-updater, no install permission.
-      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
     }
     create("Dev") {
       dimension = "isPlayStoreVersion"
       applicationId = "${libs.versions.appIdProd.get()}.debug"
       resValue("string", "app_name", "${libs.versions.releaseAppName.get()} [D]")
-      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
       matchingFallbacks += "Prod"
     }
     // The GitHub Releases APK: same app as Prod, updates itself from the latest GitHub release.
@@ -69,7 +67,6 @@ android {
       dimension = "isPlayStoreVersion"
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
-      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
       matchingFallbacks += "Prod"
     }
   }
@@ -148,6 +145,11 @@ dependencies {
   implementation(libs.androidx.appfunctions)
   implementation(libs.androidx.profileinstaller)
   implementation(libs.androidx.core.splashscreen)
+  // AppKit LAN helpers (Android 17+ local network permission).
+  implementation(appkit.appkit.lan.discovery)
+  // AppKit self-updater installer: sideloaded builds only, never Prod (Google Play).
+  "DevImplementation"(appkit.appkit.updater.android.installer)
+  "GitImplementation"(appkit.appkit.updater.android.installer)
   "baselineProfile"(projects.baselineprofile)
   ksp(libs.androidx.appfunctions.compiler)
   debugImplementation(libs.compose.ui.tooling)

@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_retry
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
@@ -66,7 +67,6 @@ import io.github.raghavsatyadev.jobfinder.resources.settings_prevent_sleep_title
 import io.github.raghavsatyadev.jobfinder.resources.settings_sound_hint
 import io.github.raghavsatyadev.jobfinder.resources.settings_sound_title
 import io.github.raghavsatyadev.jobfinder.shared.model.ScannerSettings
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost

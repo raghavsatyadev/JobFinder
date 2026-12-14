@@ -36,13 +36,13 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_devices_filled
 import io.github.raghavsatyadev.jobfinder.resources.pairing_close
 import io.github.raghavsatyadev.jobfinder.resources.pairing_intro
 import io.github.raghavsatyadev.jobfinder.resources.pairing_title
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.components.PrivacyPolicyLink
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingError
 import io.github.raghavsatyadev.jobfinder.ui.sample.SampleMode

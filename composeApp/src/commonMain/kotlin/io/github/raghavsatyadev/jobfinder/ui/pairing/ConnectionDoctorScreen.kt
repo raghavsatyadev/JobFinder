@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.connection_banner_fix
 import io.github.raghavsatyadev.jobfinder.resources.connection_banner_title
@@ -86,7 +87,6 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_unchecked_fi
 import io.github.raghavsatyadev.jobfinder.resources.ic_remove_circle_outline_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_warning_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_wifi_off_filled
-import io.github.raghavsatyadev.jobfinder.ui.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheck
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheckKind
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheckState

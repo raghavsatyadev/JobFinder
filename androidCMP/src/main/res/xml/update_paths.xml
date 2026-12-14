@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The self-updater's downloaded APK (cache/updates), shared with the package installer through
-     the FileProvider in src/Git and src/debug. Unused (and shrunk away) in ProdRelease. -->
-<paths>
-    <cache-path
-        name="updates"
-        path="updates/" />
-</paths>

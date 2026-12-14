@@ -1,9 +1,9 @@
 package io.github.raghavsatyadev.jobfinder
 
 import android.app.Application
-import io.github.raghavsatyadev.diagnostics.AndroidDiagnosticsPlatform
-import io.github.raghavsatyadev.diagnostics.DiagnosticsConfig
-import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.AndroidDiagnosticsPlatform
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsConfig
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.jobfinder.cache.PhoneSync
 import io.github.raghavsatyadev.jobfinder.client.APP_SCOPE
 import io.github.raghavsatyadev.jobfinder.client.clientModule
