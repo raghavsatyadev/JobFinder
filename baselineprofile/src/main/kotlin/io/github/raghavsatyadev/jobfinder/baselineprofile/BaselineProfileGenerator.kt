@@ -22,8 +22,8 @@ class BaselineProfileGenerator {
     rule.collect(
       packageName = targetPackage,
       includeInStartupProfile = true,
-      maxIterations = 5,
-      stableIterations = 3,
+      maxIterations = 1,
+      stableIterations = 1,
     ) {
       startInSampleMode()
     }
@@ -41,8 +41,8 @@ class BaselineProfileGenerator {
     rule.collect(
       packageName = targetPackage,
       includeInStartupProfile = false,
-      maxIterations = 5,
-      stableIterations = 3,
+      maxIterations = 1,
+      stableIterations = 1,
     ) {
       startInSampleMode()
       block()
