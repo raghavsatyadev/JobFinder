@@ -1,9 +1,9 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
-  alias(libs.plugins.kotlin.jvm)
-  alias(libs.plugins.compose.multiplatform)
-  alias(libs.plugins.compose.compiler)
+  alias(appkit.plugins.kotlin.jvm)
+  alias(appkit.plugins.compose.multiplatform)
+  alias(appkit.plugins.compose.compiler)
 }
 
 kotlin {
@@ -22,21 +22,21 @@ dependencies {
   implementation(compose.desktop.currentOs)
   implementation(projects.composeApp)
   // Material 3 and resources for the desktop-only composables (the add-search browser).
-  implementation(libs.bundles.compose.mp)
+  implementation(appkit.bundles.compose.mp)
   implementation(projects.server)
   // The demo tour (dev) hosts the screens without a window.
-  implementation(libs.bundles.lifecycle.mp)
-  implementation(libs.kotlinx.coroutines.swing)
-  implementation(libs.koin.core)
+  implementation(appkit.bundles.lifecycle.mp)
+  implementation(appkit.kotlinx.coroutines.swing)
+  implementation(appkit.koin.core)
   implementation(libs.logback.classic)
   implementation(libs.jcefmaven)
   // Windows calls: keep the PC awake during scans, and the notification-area icon.
-  implementation(libs.jna.platform)
+  implementation(appkit.jna.platform)
   // AppKit desktop chrome (title bar, window motion, startup log, sleep/priority) and tray.
   implementation(appkit.bundles.appkit.desktop)
-  implementation(libs.filekit.dialogs)
+  implementation(appkit.filekit.dialogs)
   // Announces the API server on the LAN so phones find it without typing an address.
-  implementation(libs.jmdns)
+  implementation(appkit.jmdns)
   // Bundled CEF natives for the OS that builds the package: jcefmaven extracts them from the
   // classpath, so there is no download. jpackage builds only for its own OS anyway.
   when {

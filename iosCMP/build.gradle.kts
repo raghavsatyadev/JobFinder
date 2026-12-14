@@ -1,7 +1,7 @@
 plugins {
-  alias(libs.plugins.kotlin.multiplatform)
-  alias(libs.plugins.compose.multiplatform)
-  alias(libs.plugins.compose.compiler)
+  alias(appkit.plugins.kotlin.multiplatform)
+  alias(appkit.plugins.compose.multiplatform)
+  alias(appkit.plugins.compose.compiler)
 }
 
 // The iOS app's Kotlin half: the iOS implementations of the platform interfaces and the entry
@@ -17,13 +17,13 @@ kotlin {
   sourceSets {
     iosMain.dependencies {
       implementation(projects.composeApp)
-      implementation(libs.bundles.compose.mp)
-      implementation(libs.bundles.koin.mp)
-      implementation(libs.bundles.lifecycle.mp)
-      implementation(libs.ktor.client.darwin)
+      implementation(appkit.bundles.compose.mp)
+      implementation(appkit.bundles.koin.mp)
+      implementation(appkit.bundles.lifecycle.mp)
+      implementation(appkit.ktor.client.darwin)
       implementation(libs.ktor.network)
-      implementation(libs.multiplatform.settings)
-      implementation(libs.androidx.room3.runtime)
+      implementation(appkit.multiplatform.settings)
+      implementation(appkit.room3.runtime.mp)
     }
   }
 }

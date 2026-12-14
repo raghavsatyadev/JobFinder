@@ -1,12 +1,12 @@
 import java.util.Properties
 
 plugins {
-  alias(libs.plugins.android.application)
-  alias(libs.plugins.compose.multiplatform)
-  alias(libs.plugins.compose.compiler)
-  alias(libs.plugins.kotlin.serialization)
-  alias(libs.plugins.ksp)
-  alias(libs.plugins.baselineprofile)
+  alias(appkit.plugins.android.application)
+  alias(appkit.plugins.compose.multiplatform)
+  alias(appkit.plugins.compose.compiler)
+  alias(appkit.plugins.kotlin.serialization)
+  alias(appkit.plugins.ksp)
+  alias(appkit.plugins.baselineprofile)
   alias(libs.plugins.screenshot)
 }
 
@@ -132,43 +132,43 @@ androidComponents {
 
 dependencies {
   implementation(projects.composeApp)
-  implementation(libs.compose.activity)
-  implementation(libs.compose.foundation.mp)
-  implementation("androidx.compose.foundation:foundation:${libs.versions.compose.ui.get()}")
-  implementation(libs.compose.ui.preview)
-  implementation(libs.koin.android)
-  implementation(libs.ktor.client.okhttp)
-  implementation(libs.multiplatform.settings)
-  implementation(libs.play.services.code.scanner)
-  implementation(libs.compose.components.resources.mp)
-  implementation(libs.androidx.room3.runtime)
-  implementation(libs.androidx.appfunctions)
-  implementation(libs.androidx.profileinstaller)
-  implementation(libs.androidx.core.splashscreen)
+  implementation(appkit.androidx.activity.compose)
+  implementation(appkit.compose.foundation)
+  // Keep androidx foundation on the same version as androidx.compose.ui (compose-ui).
+  implementation(appkit.androidx.compose.foundation)
+  implementation(appkit.androidx.compose.ui.tooling.preview)
+  implementation(appkit.koin.android)
+  implementation(appkit.ktor.client.okhttp)
+  implementation(appkit.multiplatform.settings)
+  implementation(appkit.play.services.code.scanner)
+  implementation(appkit.compose.components.resources)
+  implementation(appkit.room3.runtime.mp)
+  implementation(appkit.androidx.appfunctions)
+  implementation(appkit.androidx.profileinstaller)
+  implementation(appkit.androidx.splashscreen)
   // AppKit LAN helpers (Android 17+ local network permission).
   implementation(appkit.appkit.lan.discovery)
   // AppKit self-updater installer: sideloaded builds only, never Prod (Google Play).
   "DevImplementation"(appkit.appkit.updater.android.installer)
   "GitImplementation"(appkit.appkit.updater.android.installer)
   "baselineProfile"(projects.baselineprofile)
-  ksp(libs.androidx.appfunctions.compiler)
-  debugImplementation(libs.compose.ui.tooling)
+  ksp(appkit.androidx.appfunctions.compiler)
 
   // Testing
-  androidTestImplementation(libs.junit)
-  androidTestImplementation(libs.androidx.test.ext)
-  androidTestImplementation(libs.compose.ui.test.junit4)
-  debugImplementation(libs.compose.ui.test.manifest)
+  androidTestImplementation(appkit.junit)
+  androidTestImplementation(appkit.androidx.junit)
+  androidTestImplementation(appkit.androidx.compose.ui.test.junit4)
+  debugImplementation(appkit.bundles.debug)
 
-  screenshotTestImplementation(libs.screenshot.validation.api)
-  screenshotTestImplementation(libs.compose.ui.tooling)
-  screenshotTestImplementation(libs.bundles.compose.mp)
-  screenshotTestImplementation(libs.koin.compose.mp)
+  screenshotTestImplementation(appkit.screenshot.validation.api)
+  screenshotTestImplementation(appkit.androidx.compose.ui.tooling)
+  screenshotTestImplementation(appkit.bundles.compose.mp)
+  screenshotTestImplementation(appkit.koin.compose.mp)
 }
 
 // Align every androidx.compose artifact (incl. those CMP 1.13 pulls transitively) to the Android
 // Compose alpha, matching :composeApp's Android-only alignment. This module is Android-only.
-val androidComposeVersion = libs.versions.compose.ui.get()
+val androidComposeVersion = appkit.versions.compose.ui.get()
 
 configurations.configureEach {
   resolutionStrategy.eachDependency {

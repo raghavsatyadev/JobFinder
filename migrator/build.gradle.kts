@@ -1,5 +1,5 @@
 plugins {
-  alias(libs.plugins.kotlin.jvm)
+  alias(appkit.plugins.kotlin.jvm)
   application
 }
 

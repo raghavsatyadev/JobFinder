@@ -1,9 +1,9 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-  alias(libs.plugins.kotlin.multiplatform)
-  alias(libs.plugins.kotlin.multiplatform.library)
-  alias(libs.plugins.kotlin.serialization)
+  alias(appkit.plugins.kotlin.multiplatform)
+  alias(appkit.plugins.kotlin.multiplatform.library)
+  alias(appkit.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -28,25 +28,25 @@ kotlin {
 
   sourceSets {
     commonMain.dependencies {
-      api(libs.kotlinx.serialization.json)
-      api(libs.kotlinx.coroutines.core)
-      api(libs.ktor.client.core)
-      implementation(libs.ktor.client.content.negotiation)
+      api(appkit.kotlinx.serialization.json)
+      api(appkit.kotlinx.coroutines.core)
+      api(appkit.ktor.client.core)
+      implementation(appkit.ktor.client.content.negotiation)
       implementation(libs.ktor.client.auth)
-      implementation(libs.ktor.serialization.kotlinx.json)
-      implementation(libs.cryptography.core)
+      implementation(appkit.ktor.serialization.kotlinx.json)
+      implementation(appkit.cryptography.core)
     }
     jvmMain.dependencies {
-      implementation(libs.ktor.client.okhttp)
-      implementation(libs.cryptography.provider.jdk)
+      implementation(appkit.ktor.client.okhttp)
+      implementation(appkit.cryptography.provider.jdk)
     }
     androidMain.dependencies {
-      implementation(libs.ktor.client.okhttp)
-      implementation(libs.cryptography.provider.jdk)
+      implementation(appkit.ktor.client.okhttp)
+      implementation(appkit.cryptography.provider.jdk)
     }
     iosMain.dependencies {
-      implementation(libs.ktor.client.darwin)
-      implementation(libs.cryptography.provider.optimal)
+      implementation(appkit.ktor.client.darwin)
+      implementation(appkit.cryptography.provider.optimal)
     }
   }
 
