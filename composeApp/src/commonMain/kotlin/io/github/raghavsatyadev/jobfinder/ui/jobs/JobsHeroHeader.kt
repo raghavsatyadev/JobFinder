@@ -315,7 +315,7 @@ private fun HeroOverflowMenu(
   var open by remember { mutableStateOf(false) }
   val online = !LocalComputerOffline.current
   val archivedCount = state.counts[JobStatus.ARCHIVED] ?: 0
-  val excludedCount = state.counts[JobStatus.EXCLUDED] ?: 0
+  val excludedCount = state.counts[JobStatus.EXCLUDED_BY_ADVANCED_MATCHING] ?: 0
 
   val sorts =
     listOf(
@@ -349,7 +349,7 @@ private fun HeroOverflowMenu(
         leadingIcon = { Icon(vectorResource(Res.drawable.ic_filter_alt_filled), null) },
         onClick = {
           open = false
-          onEvent(JobsListEvent.SelectTab(JobStatus.EXCLUDED))
+          onEvent(JobsListEvent.SelectTab(JobStatus.EXCLUDED_BY_ADVANCED_MATCHING))
         },
       )
 
