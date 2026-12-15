@@ -183,10 +183,7 @@ fun SettingsScreen(
         null
       },
     section = section,
-    onOpenSection = { chosen ->
-      if (chosen == SettingsSection.SETUP_GUIDE) OnboardingStore.requestReplay()
-      else onOpenSection(chosen)
-    },
+    onOpenSection = onOpenSection,
     onBack = onBack,
     onOpenHelp = onOpenHelp,
     selected = selected,
@@ -308,7 +305,16 @@ fun SettingsContent(
       when {
         state.loading && state.scanner == null -> LoadingState()
         page != null -> SettingsPage(page)
-        section == null -> SettingsMenu(entries, initialQuery, onOpenSection, selected)
+        section == null ->
+          SettingsMenu(
+            entries = entries,
+            initialQuery = initialQuery,
+            onOpen = { chosen ->
+              if (chosen == SettingsSection.SETUP_GUIDE) onReplayOnboarding?.invoke()
+              else onOpenSection(chosen)
+            },
+            selected = selected,
+          )
       }
     }
   }

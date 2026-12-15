@@ -365,11 +365,7 @@ fun JobsListContent(
 @Composable
 private fun JobsListLightPreview() {
   PreviewHost(darkTheme = false) {
-    JobsListContent(
-      state = JobsPreviewData.list(),
-      selectedJobId = null,
-      now = JobsPreviewData.NOW,
-    )
+    JobsListContent(state = JobsPreviewData.list(), selectedJobId = null, now = JobsPreviewData.NOW)
   }
 }
 
@@ -383,11 +379,7 @@ private fun JobsListLightPreview() {
 @Composable
 private fun JobsListDarkPreview() {
   PreviewHost(darkTheme = true) {
-    JobsListContent(
-      state = JobsPreviewData.list(),
-      selectedJobId = null,
-      now = JobsPreviewData.NOW,
-    )
+    JobsListContent(state = JobsPreviewData.list(), selectedJobId = null, now = JobsPreviewData.NOW)
   }
 }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_section_diagnostics">Diagnostics &amp; feedback</string>
+    <string name="settings_section_diagnostics">Diagnostics &amp; Logs</string>
     <string name="settings_summary_diagnostics">Local crash logs and bug reports</string>
     <string name="settings_keywords_diagnostics">diagnostics, crash, log, bug, report, feedback, issue, github, privacy</string>
 </resources>

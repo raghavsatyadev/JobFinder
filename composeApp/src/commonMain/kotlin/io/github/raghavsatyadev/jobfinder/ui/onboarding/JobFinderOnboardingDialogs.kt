@@ -161,9 +161,7 @@ internal fun ManualServerUrlDialog(
         Text(if (busy) "Connecting…" else "Connect")
       }
     },
-    dismissButton = {
-      TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancel") }
-    },
+    dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancel") } },
   )
 }
 

@@ -199,17 +199,17 @@ enum class SettingsSection(
     Res.string.settings_keywords_updates,
     Res.drawable.ic_download_filled,
   ),
-  DIAGNOSTICS(
-    Res.string.settings_section_diagnostics,
-    Res.string.settings_summary_diagnostics,
-    Res.string.settings_keywords_diagnostics,
-    Res.drawable.ic_warning_filled,
-  ),
   SETUP_GUIDE(
     Res.string.settings_section_setup_guide,
     Res.string.settings_summary_setup_guide,
     Res.string.settings_keywords_setup_guide,
     Res.drawable.ic_radar_filled,
+  ),
+  DIAGNOSTICS(
+    Res.string.settings_section_diagnostics,
+    Res.string.settings_summary_diagnostics,
+    Res.string.settings_keywords_diagnostics,
+    Res.drawable.ic_warning_filled,
   ),
 }
 
@@ -248,10 +248,10 @@ internal fun settingsEntries(
     add(SectionEntry(SettingsSection.LOGIN) { LoginSection(state, onEvent, onOpenSetup) })
   }
   updates?.let { add(SectionEntry(SettingsSection.UPDATES, it)) }
-  diagnostics?.let { add(SectionEntry(SettingsSection.DIAGNOSTICS, it)) }
   if (onReplayOnboarding != null) {
     add(SectionEntry(SettingsSection.SETUP_GUIDE) {})
   }
+  diagnostics?.let { add(SectionEntry(SettingsSection.DIAGNOSTICS, it)) }
 }
 
 /** The settings menu: a search over the sections, then one row per section that opens its page. */
@@ -387,11 +387,7 @@ private fun MenuRow(section: SettingsSection, chosen: Boolean, onOpen: (Settings
       },
       colors = ListItemDefaults.colors(containerColor = Color.Transparent),
       modifier =
-        Modifier.clickable(
-          interactionSource = interaction,
-          indication = null,
-          role = Role.Button,
-        ) {
+        Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button) {
           onOpen(section)
         },
     )
