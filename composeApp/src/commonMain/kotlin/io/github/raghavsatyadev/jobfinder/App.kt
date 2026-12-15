@@ -43,6 +43,8 @@ import io.github.raghavsatyadev.jobfinder.resources.common_loading
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.navigation.AppShell
 import io.github.raghavsatyadev.jobfinder.ui.navigation.TopLevel
+import io.github.raghavsatyadev.jobfinder.ui.onboarding.JobFinderOnboardingScreen
+import io.github.raghavsatyadev.jobfinder.ui.onboarding.OnboardingStore
 import io.github.raghavsatyadev.jobfinder.ui.pairing.ConnectionBanner
 import io.github.raghavsatyadev.jobfinder.ui.pairing.ConnectionDoctorDialog
 import io.github.raghavsatyadev.jobfinder.ui.pairing.PairingScreen
@@ -83,6 +85,7 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
   // Bound only in builds that update themselves from GitHub (never the Play Store build).
   val updates = remember(koin) { koin.getOrNull<AppUpdates>() }
   val dark = savedDarkTheme()
+  val showOnboarding by OnboardingStore.showOnboarding.collectAsStateWithLifecycle()
   // Android reports this to the system as "fully drawn" (ReportDrawnWhen in MainActivity).
   LaunchedEffect(Unit) {
     withFrameNanos {}
@@ -90,7 +93,16 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
   }
   ThemeRevealHost(themeKey = io.github.raghavsatyadev.appkit.theme.AppThemeMode.of(dark)) {
     AppTheme(darkTheme = dark) {
-      if (pairing == null) {
+      if (showOnboarding) {
+        JobFinderOnboardingScreen(
+          onFinished = { OnboardingStore.complete(it) },
+          onSkip = { OnboardingStore.dismissReplay() },
+        )
+        if (setup != null) {
+          val setupVisible by setup.visible.collectAsStateWithLifecycle()
+          if (setupVisible) SetupDialog()
+        }
+      } else if (pairing == null) {
         // "Open settings" in the AI warning switches tabs the way a notification does.
         val local = remember { MutableSharedFlow<TopLevel>(extraBufferCapacity = 1) }
         val tabs = remember(navigation) { merge(navigation, local) }

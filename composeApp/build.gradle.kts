@@ -54,6 +54,7 @@ kotlin {
       api(appkit.bundles.appkit.updater.play.clean)
       // IconTooltip, seekable shared elements, motion; api so desktopCMP's toolbar sees them too.
       api(appkit.bundles.appkit.ui)
+      implementation(appkit.appkit.onboarding)
       implementation(appkit.bundles.compose.mp)
       implementation(appkit.bundles.koin.mp)
       implementation(appkit.bundles.lifecycle.mp)

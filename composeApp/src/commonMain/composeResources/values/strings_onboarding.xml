@@ -1,0 +1,16 @@
+<resources>
+    <!-- Hero Home -->
+    <string name="jobs_hero_title">Top Matches</string>
+    <string name="jobs_hero_tab_matches">Top Matches</string>
+    <string name="jobs_hero_tab_saved">Saved</string>
+    <string name="jobs_hero_tab_applied">Applied</string>
+    <string name="jobs_hero_search_toggle">Search jobs</string>
+    <string name="jobs_hero_view_archived">Archived (%1$d)</string>
+    <string name="jobs_hero_view_excluded">Filtered out (%1$d)</string>
+    <string name="jobs_hero_subtitle_count">%1$d new</string>
+
+    <!-- Settings: Setup Guide -->
+    <string name="settings_section_setup_guide">Setup guide</string>
+    <string name="settings_summary_setup_guide">Re-run the adaptive onboarding &amp; match setup</string>
+    <string name="settings_keywords_setup_guide">onboarding, setup, guide, wizard, welcome, tour, tutorial, pair, role, profile</string>
+</resources>

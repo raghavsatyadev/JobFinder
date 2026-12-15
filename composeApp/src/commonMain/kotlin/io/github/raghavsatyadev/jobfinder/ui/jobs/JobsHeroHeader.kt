@@ -1,0 +1,453 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package io.github.raghavsatyadev.jobfinder.ui.jobs
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.jobfinder.resources.Res
+import io.github.raghavsatyadev.jobfinder.resources.ic_archive
+import io.github.raghavsatyadev.jobfinder.resources.ic_clear_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_delete_outline
+import io.github.raghavsatyadev.jobfinder.resources.ic_filter_alt_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_filter_list_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_more_vert_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_checked_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_unchecked_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_refresh
+import io.github.raghavsatyadev.jobfinder.resources.ic_search_filled
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_archive_all
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_delete_all
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_refresh
+import io.github.raghavsatyadev.jobfinder.resources.jobs_filters
+import io.github.raghavsatyadev.jobfinder.resources.jobs_filters_active
+import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_search_toggle
+import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_subtitle_count
+import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_applied
+import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_matches
+import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_saved
+import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_title
+import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_view_archived
+import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_view_excluded
+import io.github.raghavsatyadev.jobfinder.resources.jobs_more_actions
+import io.github.raghavsatyadev.jobfinder.resources.jobs_search_clear
+import io.github.raghavsatyadev.jobfinder.resources.jobs_search_hint
+import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_ats
+import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_ats_lowest
+import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_latest
+import io.github.raghavsatyadev.jobfinder.resources.jobs_sort_oldest
+import io.github.raghavsatyadev.jobfinder.shared.model.JobSort
+import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
+import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
+import io.github.raghavsatyadev.jobfinder.ui.components.label
+import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
+import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeToggleButton
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
+
+/**
+ * Calm, hero-focused header for the Home screen: keeps Today's Top Matched Jobs + 1-tap Refresh &
+ * Search front and center, while tucking Sort, Archived/Filtered views, and bulk actions cleanly
+ * into the overflow menu and filter sheet.
+ */
+@Composable
+internal fun JobsHeroHeader(
+  state: JobsListUiState,
+  onEvent: (JobsListEvent) -> Unit,
+  onOpenFilters: () -> Unit,
+  onConfirmBulk: (JobStatus) -> Unit,
+  onSearchFocus: (Boolean) -> Unit,
+  focusSubtitle: String? = null,
+  modifier: Modifier = Modifier,
+) {
+  var searchExpanded by rememberSaveable { mutableStateOf(state.searchText.isNotEmpty()) }
+  val showSearch = searchExpanded || state.searchText.isNotEmpty()
+  val offline = LocalComputerOffline.current
+
+  val heroTitle =
+    when {
+      state.starred -> stringResource(Res.string.jobs_hero_tab_saved)
+      state.status == JobStatus.NEW -> stringResource(Res.string.jobs_hero_title)
+      else -> stringResource(state.status.label)
+    }
+
+  val newCount = state.counts[JobStatus.NEW] ?: 0
+  val countText = stringResource(Res.string.jobs_hero_subtitle_count, newCount)
+  val subtitle = if (!focusSubtitle.isNullOrBlank()) "$countText • $focusSubtitle" else countText
+
+  Column(
+    modifier =
+      modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    // Row 1: Calm hero title + 1-tap Refresh, Search, Filter, Theme, Overflow
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = heroTitle,
+          style = MaterialTheme.typography.headlineSmall,
+          fontWeight = FontWeight.SemiBold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.semantics { heading() },
+        )
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+
+      IconTooltip(stringResource(Res.string.jobs_action_refresh)) {
+        FilledTonalIconButton(
+          onClick = { onEvent(JobsListEvent.Refresh) },
+          enabled = !offline && !state.refreshing,
+          shapes = IconButtonDefaults.shapes(),
+        ) {
+          Icon(
+            vectorResource(Res.drawable.ic_refresh),
+            contentDescription = stringResource(Res.string.jobs_action_refresh),
+          )
+        }
+      }
+
+      val searchLabel = stringResource(Res.string.jobs_hero_search_toggle)
+      IconTooltip(searchLabel) {
+        IconButton(
+          onClick = {
+            if (showSearch) {
+              searchExpanded = false
+              if (state.searchText.isNotEmpty()) onEvent(JobsListEvent.Search(""))
+              onSearchFocus(false)
+            } else {
+              searchExpanded = true
+            }
+          },
+          shapes = IconButtonDefaults.shapes(),
+        ) {
+          Icon(
+            vectorResource(
+              if (showSearch) Res.drawable.ic_close_filled else Res.drawable.ic_search_filled
+            ),
+            contentDescription = searchLabel,
+          )
+        }
+      }
+
+      val filterLabel =
+        if (state.activeFilterCount > 0)
+          stringResource(Res.string.jobs_filters_active, state.activeFilterCount)
+        else stringResource(Res.string.jobs_filters)
+      IconTooltip(filterLabel) {
+        IconButton(
+          onClick = onOpenFilters,
+          shapes = IconButtonDefaults.shapes(),
+          modifier = Modifier.semantics { contentDescription = filterLabel },
+        ) {
+          BadgedBox(
+            badge = {
+              if (state.activeFilterCount > 0) Badge { Text("${state.activeFilterCount}") }
+            }
+          ) {
+            Icon(vectorResource(Res.drawable.ic_filter_list_filled), contentDescription = null)
+          }
+        }
+      }
+
+      ThemeToggleButton()
+      HeroOverflowMenu(state = state, onEvent = onEvent, onConfirmBulk = onConfirmBulk)
+    }
+
+    // Expandable Search bar (on-demand so the hero feed stays calm)
+    AnimatedVisibility(
+      visible = showSearch,
+      enter = expandVertically() + fadeIn(),
+      exit = shrinkVertically() + fadeOut(),
+    ) {
+      OutlinedTextField(
+        value = state.searchText,
+        onValueChange = { onEvent(JobsListEvent.Search(it)) },
+        placeholder = { Text(stringResource(Res.string.jobs_search_hint), maxLines = 1) },
+        leadingIcon = {
+          Icon(vectorResource(Res.drawable.ic_search_filled), contentDescription = null)
+        },
+        trailingIcon =
+          if (state.searchText.isNotEmpty()) {
+            {
+              IconTooltip(stringResource(Res.string.jobs_search_clear)) {
+                IconButton(onClick = { onEvent(JobsListEvent.Search("")) }) {
+                  Icon(
+                    vectorResource(Res.drawable.ic_clear_filled),
+                    contentDescription = stringResource(Res.string.jobs_search_clear),
+                  )
+                }
+              }
+            }
+          } else null,
+        singleLine = true,
+        shape = CircleShape,
+        modifier =
+          Modifier.fillMaxWidth().padding(end = 8.dp).onFocusChanged {
+            onSearchFocus(it.isFocused)
+          },
+      )
+    }
+
+    // Row 2: Focused 3-chip primary workflow strip (Top Matches / Saved / Applied)
+    HeroFocusStrip(state = state, onSelect = { onEvent(it.select()) })
+  }
+}
+
+@Composable
+private fun HeroFocusStrip(state: JobsListUiState, onSelect: (JobStatus?) -> Unit) {
+  val newCount = state.counts[JobStatus.NEW] ?: 0
+  val appliedCount = state.counts[JobStatus.APPLIED] ?: 0
+  val isSecondaryView =
+    !state.starred && state.status != JobStatus.NEW && state.status != JobStatus.APPLIED
+
+  Row(
+    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(end = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    FilterChip(
+      selected = !state.starred && state.status == JobStatus.NEW,
+      onClick = { onSelect(JobStatus.NEW) },
+      label = {
+        val base = stringResource(Res.string.jobs_hero_tab_matches)
+        Text(if (newCount > 0) "$base ($newCount)" else base)
+      },
+    )
+    FilterChip(
+      selected = state.starred,
+      onClick = { onSelect(null) },
+      label = {
+        val base = stringResource(Res.string.jobs_hero_tab_saved)
+        Text(if (state.starredCount > 0) "$base (${state.starredCount})" else base)
+      },
+    )
+    FilterChip(
+      selected = !state.starred && state.status == JobStatus.APPLIED,
+      onClick = { onSelect(JobStatus.APPLIED) },
+      label = {
+        val base = stringResource(Res.string.jobs_hero_tab_applied)
+        Text(if (appliedCount > 0) "$base ($appliedCount)" else base)
+      },
+    )
+    if (isSecondaryView) {
+      val secondaryCount = state.counts[state.status] ?: 0
+      FilterChip(
+        selected = true,
+        onClick = { onSelect(JobStatus.NEW) },
+        label = {
+          val base = stringResource(state.status.label)
+          Text(if (secondaryCount > 0) "$base ($secondaryCount)" else base)
+        },
+        trailingIcon = {
+          Icon(
+            vectorResource(Res.drawable.ic_close_filled),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+          )
+        },
+      )
+    }
+  }
+}
+
+@Composable
+private fun HeroOverflowMenu(
+  state: JobsListUiState,
+  onEvent: (JobsListEvent) -> Unit,
+  onConfirmBulk: (JobStatus) -> Unit,
+) {
+  var open by remember { mutableStateOf(false) }
+  val online = !LocalComputerOffline.current
+  val archivedCount = state.counts[JobStatus.ARCHIVED] ?: 0
+  val excludedCount = state.counts[JobStatus.EXCLUDED] ?: 0
+
+  val sorts =
+    listOf(
+      JobSort.LATEST to Res.string.jobs_sort_latest,
+      JobSort.OLDEST to Res.string.jobs_sort_oldest,
+      JobSort.ATS to Res.string.jobs_sort_ats,
+      JobSort.ATS_LOWEST to Res.string.jobs_sort_ats_lowest,
+    )
+
+  Box {
+    IconTooltip(stringResource(Res.string.jobs_more_actions)) {
+      IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
+        Icon(
+          vectorResource(Res.drawable.ic_more_vert_filled),
+          contentDescription = stringResource(Res.string.jobs_more_actions),
+        )
+      }
+    }
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+      // Secondary views tucked away cleanly
+      DropdownMenuItem(
+        text = { Text(stringResource(Res.string.jobs_hero_view_archived, archivedCount)) },
+        leadingIcon = { Icon(vectorResource(Res.drawable.ic_archive), null) },
+        onClick = {
+          open = false
+          onEvent(JobsListEvent.SelectTab(JobStatus.ARCHIVED))
+        },
+      )
+      DropdownMenuItem(
+        text = { Text(stringResource(Res.string.jobs_hero_view_excluded, excludedCount)) },
+        leadingIcon = { Icon(vectorResource(Res.drawable.ic_filter_alt_filled), null) },
+        onClick = {
+          open = false
+          onEvent(JobsListEvent.SelectTab(JobStatus.EXCLUDED))
+        },
+      )
+
+      HorizontalDivider()
+
+      // Sort options
+      sorts.forEach { (choice, labelRes) ->
+        val selected = state.filter.sort == choice
+        DropdownMenuItem(
+          text = { Text(stringResource(labelRes)) },
+          leadingIcon = {
+            Icon(
+              vectorResource(
+                if (selected) Res.drawable.ic_radio_button_checked_filled
+                else Res.drawable.ic_radio_button_unchecked_filled
+              ),
+              contentDescription = null,
+              tint =
+                if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          },
+          onClick = {
+            open = false
+            onEvent(JobsListEvent.SetSort(choice))
+          },
+        )
+      }
+
+      if (!state.starred) {
+        HorizontalDivider()
+        if (state.status != JobStatus.ARCHIVED) {
+          DropdownMenuItem(
+            text = { Text(stringResource(Res.string.jobs_action_archive_all)) },
+            leadingIcon = { Icon(vectorResource(Res.drawable.ic_archive), null) },
+            enabled = online && (state.counts[state.status] ?: 0) > 0,
+            onClick = {
+              open = false
+              onConfirmBulk(JobStatus.ARCHIVED)
+            },
+          )
+        }
+        DropdownMenuItem(
+          text = {
+            Text(
+              stringResource(Res.string.jobs_action_delete_all),
+              color = MaterialTheme.colorScheme.error,
+            )
+          },
+          leadingIcon = {
+            Icon(
+              vectorResource(Res.drawable.ic_delete_outline),
+              null,
+              tint = MaterialTheme.colorScheme.error,
+            )
+          },
+          enabled = online && (state.counts[state.status] ?: 0) > 0,
+          onClick = {
+            open = false
+            onConfirmBulk(JobStatus.DELETED)
+          },
+        )
+      }
+    }
+  }
+}
+
+@Preview(name = "Hero Header Light", widthDp = 412, showBackground = true)
+@Composable
+private fun JobsHeroHeaderLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    JobsHeroHeader(
+      state = JobsPreviewData.list(),
+      onEvent = {},
+      onOpenFilters = {},
+      onConfirmBulk = {},
+      onSearchFocus = {},
+      focusSubtitle = "Android Engineer • Remote",
+    )
+  }
+}
+
+@Preview(
+  name = "Hero Header Dark",
+  widthDp = 412,
+  showBackground = true,
+  uiMode = AndroidUiModes.UI_MODE_NIGHT_YES or AndroidUiModes.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun JobsHeroHeaderDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    JobsHeroHeader(
+      state = JobsPreviewData.list(),
+      onEvent = {},
+      onOpenFilters = {},
+      onConfirmBulk = {},
+      onSearchFocus = {},
+      focusSubtitle = "Android Engineer • Remote",
+    )
+  }
+}

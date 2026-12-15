@@ -68,6 +68,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.detailBodyFade
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
+import io.github.raghavsatyadev.jobfinder.ui.onboarding.OnboardingStore
 import io.github.raghavsatyadev.jobfinder.ui.platform.AgentAccess
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiChoice
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiKeys
@@ -182,11 +183,15 @@ fun SettingsScreen(
         null
       },
     section = section,
-    onOpenSection = onOpenSection,
+    onOpenSection = { chosen ->
+      if (chosen == SettingsSection.SETUP_GUIDE) OnboardingStore.requestReplay()
+      else onOpenSection(chosen)
+    },
     onBack = onBack,
     onOpenHelp = onOpenHelp,
     selected = selected,
     backArrow = backArrow,
+    onReplayOnboarding = { OnboardingStore.requestReplay() },
   )
 }
 
@@ -232,6 +237,8 @@ fun SettingsContent(
   backArrow: Boolean = true,
   /** Local crash logs and bug reports; `null` where diagnostics aren't set up (iOS, previews). */
   diagnostics: (@Composable () -> Unit)? = null,
+  /** Re-runs the adaptive onboarding setup guide; `null` leaves the row out in previews. */
+  onReplayOnboarding: (() -> Unit)? = null,
 ) {
   val entries =
     settingsEntries(
@@ -247,6 +254,7 @@ fun SettingsContent(
       onOpenSetup,
       updates,
       diagnostics,
+      onReplayOnboarding,
     )
   val page = section?.let { wanted -> entries.firstOrNull { it.section == wanted } }
   // A paired computer forgotten, say, takes its section away: leave that page.
