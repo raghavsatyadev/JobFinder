@@ -2,6 +2,9 @@ package io.github.raghavsatyadev.jobfinder.ui.pairing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -15,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_phone_android_filled
 import io.github.raghavsatyadev.jobfinder.resources.pairing_request_allow
@@ -42,6 +46,8 @@ fun PairingApprovalDialog(
   val codeLabel = stringResource(Res.string.pairing_request_code_label)
   val spaced = code.chunked(3).joinToString(" ")
   AlertDialog(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = {},
     icon = {
       Icon(vectorResource(Res.drawable.ic_phone_android_filled), contentDescription = null)

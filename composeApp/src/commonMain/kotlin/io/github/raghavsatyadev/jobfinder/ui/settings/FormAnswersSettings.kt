@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -334,6 +336,8 @@ private fun AnswerRow(answer: FormAnswer, onEvent: (FormAnswersEvent) -> Unit) {
 @Composable
 private fun EditDialog(answer: FormAnswer, draft: String, onEvent: (FormAnswersEvent) -> Unit) {
   AlertDialog(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(FormAnswersEvent.CancelEdit) },
     icon = { Icon(vectorResource(Res.drawable.ic_edit_filled), contentDescription = null) },
     title = { Text(answer.question, maxLines = 3, overflow = TextOverflow.Ellipsis) },

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.backup_auto_hint
@@ -342,6 +344,8 @@ internal fun PartsDialog(
   onDismiss: () -> Unit,
 ) {
   AlertDialog(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text(title) },
     text = {
@@ -383,6 +387,8 @@ internal fun FullImportDialog(
 ) {
   val m = chosen.manifest
   AlertDialog(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(BackupUiEvent.Dismiss) },
     title = { Text(stringResource(Res.string.backup_import_full_title)) },
     text = {

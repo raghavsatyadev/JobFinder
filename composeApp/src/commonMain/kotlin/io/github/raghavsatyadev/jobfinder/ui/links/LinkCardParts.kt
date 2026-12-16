@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
@@ -207,6 +209,8 @@ internal fun Dialogs(state: LinksUiState, onEvent: (LinksEvent) -> Unit) {
   }
   state.explaining?.let { link ->
     AlertDialog(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      properties = DialogProperties(usePlatformDefaultWidth = false),
       onDismissRequest = { onEvent(LinksEvent.CloseExplain) },
       icon = {
         Icon(vectorResource(Res.drawable.ic_warning_amber_filled), contentDescription = null)
@@ -239,6 +243,8 @@ internal fun Dialogs(state: LinksUiState, onEvent: (LinksEvent) -> Unit) {
 @Composable
 internal fun EditLinkDialog(edit: LinkEditState, onEvent: (LinksEvent) -> Unit) {
   AlertDialog(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { if (!edit.saving) onEvent(LinksEvent.CancelEdit) },
     icon = { Icon(vectorResource(Res.drawable.ic_edit_filled), contentDescription = null) },
     title = { Text(stringResource(Res.string.links_edit_title)) },

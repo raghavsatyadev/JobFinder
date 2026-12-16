@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_download_filled
@@ -215,6 +217,8 @@ internal fun Result(
 @Composable
 internal fun AddDialog(add: AddModelState, onEvent: (LocalModelsEvent) -> Unit) {
   AlertDialog(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(LocalModelsEvent.CloseAdd) },
     icon = { Icon(vectorResource(Res.drawable.ic_add_filled), contentDescription = null) },
     title = { Text(stringResource(Res.string.models_add_title)) },

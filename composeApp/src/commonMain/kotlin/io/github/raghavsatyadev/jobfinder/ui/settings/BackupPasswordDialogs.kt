@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.backup_password
 import io.github.raghavsatyadev.jobfinder.resources.backup_password_again
@@ -87,6 +89,8 @@ fun ExportPasswordDialog(
   onEvent: (BackupUiEvent) -> Unit,
 ) {
   AlertDialog(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(BackupUiEvent.Dismiss) },
     title = { Text(stringResource(Res.string.backup_password_title)) },
     text = {
@@ -147,6 +151,8 @@ fun ExportPasswordDialog(
 @Composable
 fun ImportPasswordDialog(unlock: ImportUnlock, onEvent: (BackupUiEvent) -> Unit) {
   AlertDialog(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(BackupUiEvent.Dismiss) },
     title = { Text(stringResource(Res.string.backup_unlock_title)) },
     text = {
