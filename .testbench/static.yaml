@@ -1,0 +1,41 @@
+# Fast read-only source guards, no Gradle.
+
+- id: jobfinder_static_string_parity
+  project_id: jobfinder
+  name: "Static - unique string names and valid format placeholders"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: "python .testbench/static_guard.py strings"
+  timeout_sec: 60
+
+- id: jobfinder_static_play_safe_manifest
+  project_id: jobfinder
+  name: "Static - Play build has no install/delete permission or self-update installer"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: "python .testbench/static_guard.py play"
+  timeout_sec: 60
+
+- id: jobfinder_static_no_follow_system_theme
+  project_id: jobfinder
+  name: "Static - no Follow System theme regression"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: "python .testbench/static_guard.py theme"
+  timeout_sec: 60
+
+- id: jobfinder_static_no_personal_data
+  project_id: jobfinder
+  name: "Static - no personal email or resume file in tracked sources"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: "python .testbench/static_guard.py privacy"
+  timeout_sec: 90

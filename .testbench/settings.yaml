@@ -1,0 +1,168 @@
+# Settings. The app is dark by default and has no Follow System option: the home toggle's
+# content-description is "Light" while dark and "Dark" while light.
+
+- id: jobfinder_settings_theme_persists
+  project_id: jobfinder
+  name: "Settings - home theme toggle persists across relaunch"
+  journey: settings
+  driver: androidworld
+  tier: smoke
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["JobFinder", "AppKit"]
+  timeout_sec: 220
+  steps:
+    - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
+    - {action: launch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: tap_text, target: "Skip"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Try with sample jobs"}
+    - {action: tap_text, target: "Try with sample jobs"}
+    - {action: wait, value: "4"}
+    - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
+    - {action: tap_text, target: "Light"}
+    - {action: wait, value: "1.5"}
+    - {action: relaunch}
+    - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
+    - {action: wait, value: "1.5"}
+    # "Dark" only exists if the light choice was saved.
+    - {action: tap_text, target: "Dark"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Top Matches"}
+  visual_expectations:
+    - "The app starts dark, turns light on the toggle, stays light after relaunch, then turns dark again"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "A 'Follow system' theme option"
+
+- id: jobfinder_settings_appearance_help_back
+  project_id: jobfinder
+  name: "Settings - Appearance switch, system and in-app Back, Help"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["JobFinder", "AppKit"]
+  timeout_sec: 240
+  steps:
+    - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
+    - {action: launch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: tap_text, target: "Skip"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Try with sample jobs"}
+    - {action: tap_text, target: "Try with sample jobs"}
+    - {action: wait, value: "4"}
+    - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
+    - {action: tap_text, target: "Settings"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Appearance"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Dark theme"}
+    - {action: tap_text, target: "Dark theme"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Dark theme"}
+    - {action: wait, value: "1.5"}
+    - {action: press_back}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Light or dark"}
+    - {action: tap_text, target: "Appearance"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Back"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Light or dark"}
+    - {action: tap_text, target: "Help"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Questions and answers"}
+    - {action: press_back}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Light or dark"}
+  visual_expectations:
+    - "The Dark theme switch changes the whole app to light and back with a circular reveal"
+    - "System Back and the toolbar arrow return to the same Settings menu"
+  forbidden_visuals: *forbidden
+
+- id: jobfinder_settings_diagnostics_and_backup_menu
+  project_id: jobfinder
+  name: "Settings - Diagnostics & Logs report dialog and Backup page"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["JobFinder", "AppKit"]
+  timeout_sec: 240
+  steps:
+    - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
+    - {action: launch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: tap_text, target: "Skip"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Try with sample jobs"}
+    - {action: tap_text, target: "Try with sample jobs"}
+    - {action: wait, value: "4"}
+    - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
+    - {action: tap_text, target: "Settings"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Backup and move"}
+    - {action: tap_text, target: "Backup and move"}
+    - {action: wait, value: "1.5"}
+    # Sample mode has no backup repository, so only the explanation shows.
+    - {action: assert_ui_text, value: "Save your settings, or everything"}
+    - {action: press_back}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Diagnostics & Logs"}
+    - {action: tap_text, target: "Diagnostics & Logs"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Local crash & diagnostic logs"}
+    - {action: tap_text, target: "Report Bug / Feedback"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Report Bug or Feedback"}
+    - {action: scroll_to_text, target: "Cancel"}
+    - {action: tap_text, target: "Cancel"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Local crash & diagnostic logs"}
+  visual_expectations:
+    - "The Diagnostics page shows the opt-in switch and report button; the report dialog closes on Cancel"
+  forbidden_visuals: *forbidden
+
+- id: jobfinder_settings_backup_export_dialog
+  project_id: jobfinder
+  name: "Settings - export dialog opens and cancels on a paired phone (no file written)"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: logged_in
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["JobFinder", "PhoneSync"]
+  timeout_sec: 180
+  steps:
+    - {action: relaunch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "Top Matches"}
+    - {action: tap_text, target: "Settings"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Backup and move"}
+    - {action: tap_text, target: "Backup and move"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Import a backup"}
+    - {action: tap_text, target: "Export settings"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Choose what to save"}
+    - {action: tap_text, target: "Cancel"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Export everything"}
+  visual_expectations:
+    - "The export dialog lists selectable parts and closes without opening a file picker"
+  forbidden_visuals: *forbidden

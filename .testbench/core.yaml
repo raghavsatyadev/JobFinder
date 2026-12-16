@@ -1,0 +1,177 @@
+# Core job hunting. Emulator flows use the built-in sample mode (in-memory fake jobs); it is
+# entered from the pairing screen and restarts the process. The last flow reads a paired device.
+
+- id: jobfinder_core_feed_detail_status_tabs
+  project_id: jobfinder
+  name: "Core - sample feed, job detail, system and in-app Back, Applied tab"
+  journey: core
+  driver: androidworld
+  tier: smoke
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["JobFinder", "AndroidRuntime"]
+  timeout_sec: 240
+  steps:
+    - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
+    - {action: launch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: tap_text, target: "Skip"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Try with sample jobs"}
+    - {action: tap_text, target: "Try with sample jobs"}
+    - {action: wait, value: "4"}
+    - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
+    - {action: assert_ui_text, value: "Top Matches"}
+    - {action: assert_ui_text, value: "Senior Android Engineer"}
+    - {action: scroll_to_text, target: "Senior Android Engineer"}
+    - {action: tap_text, target: "Senior Android Engineer"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Close job"}
+    - {action: press_back}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Top Matches"}
+    - {action: scroll_to_text, target: "Senior Android Engineer"}
+    - {action: tap_text, target: "Senior Android Engineer"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Close job"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Top Matches"}
+    - {action: tap_text, target: "Applied ("}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Staff Engineer, Apps"}
+  visual_expectations:
+    - "Home shows a sample banner, the Top Matches header, three status chips and readable job cards"
+    - "A job card opens a detail page; both Back paths return to the same list"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Untranslated resource keys or literal %1$s placeholders on screen"
+
+- id: jobfinder_core_filter_save_archived
+  project_id: jobfinder
+  name: "Core - work mode filter, star to Saved, Archived view"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["JobFinder", "AndroidRuntime"]
+  timeout_sec: 240
+  steps:
+    - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
+    - {action: launch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: tap_text, target: "Skip"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Try with sample jobs"}
+    - {action: tap_text, target: "Try with sample jobs"}
+    - {action: wait, value: "4"}
+    - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
+    - {action: tap_text, target: "Filters"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Filter jobs"}
+    - {action: tap_text, target: "Remote"}
+    - {action: scroll_to_text, target: "Show jobs"}
+    - {action: tap_text, target: "Show jobs"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Filters, 1 active"}
+    - {action: assert_ui_not_text, value: "Kotlin Multiplatform Developer"}
+    - {action: tap_text, target: "Filters, 1 active"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Clear all"}
+    - {action: tap_text_optional, target: "Show jobs"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_not_text, value: "Filters, 1 active"}
+    - {action: scroll_to_text, target: "Senior Android Engineer"}
+    - {action: tap_text, target: "Senior Android Engineer"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Star"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Remove the star"}
+    - {action: tap_text, target: "Close job"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Saved"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Saved (1)"}
+    - {action: assert_ui_not_text, value: "No starred jobs"}
+    - {action: tap_text, target: "More actions"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Archived (1)"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Android Developer"}
+  visual_expectations:
+    - "The Remote filter shows a badge and removes hybrid jobs; clearing restores them"
+    - "A starred job appears under Saved, and the Archived view opens from the overflow menu"
+  forbidden_visuals: *forbidden
+
+- id: jobfinder_core_searches_filters_exit_sample
+  project_id: jobfinder
+  name: "Core - Searches and AI filters tabs, then leave sample mode"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["JobFinder", "AndroidRuntime"]
+  timeout_sec: 220
+  steps:
+    - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
+    - {action: launch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: tap_text, target: "Skip"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Try with sample jobs"}
+    - {action: tap_text, target: "Try with sample jobs"}
+    - {action: wait, value: "4"}
+    - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
+    - {action: tap_text, target: "Searches"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Kotlin on Indeed"}
+    - {action: tap_text, target: "AI filters"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "What to filter out"}
+    - {action: tap_text, target: "Pair a computer"}
+    - {action: wait, value: "4"}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "Pair with your computer"}
+    - {action: assert_ui_not_text, value: "Sample jobs: nothing here is real"}
+  visual_expectations:
+    - "Saved searches and AI filter settings render with sample content"
+    - "Leaving sample mode lands on the pairing screen"
+  forbidden_visuals: *forbidden
+
+- id: jobfinder_core_paired_feed_readonly
+  project_id: jobfinder
+  name: "Core - paired phone reads its real feed, Saved and Applied (read-only)"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: logged_in
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["JobFinder", "PhoneSync"]
+  timeout_sec: 180
+  steps:
+    - {action: relaunch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "More actions"}
+    - {action: assert_ui_not_text, value: "Pair with your computer|Sample jobs: nothing here is real"}
+    - {action: tap_text, target: "Saved"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Applied"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Top Matches"}
+    - {action: wait, value: "1.5"}
+    - {action: swipe_up}
+    - {action: swipe_down}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "Each status chip shows either job cards or a clear empty state"
+  forbidden_visuals: *forbidden

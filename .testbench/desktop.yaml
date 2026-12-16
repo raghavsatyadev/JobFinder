@@ -1,0 +1,22 @@
+# Compose Desktop server + client. Attach to the running window only: Compose on Windows may
+# expose no UIA children, so the video auditor judges the content.
+
+- id: jobfinder_desktop_window_ready
+  project_id: jobfinder
+  name: "Desktop - JobFinder server+client window is open and rendered"
+  journey: core
+  driver: desktop_cua
+  tier: smoke
+  precondition: logged_in
+  target_surface: desktop
+  privacy_blur: true
+  component_tags: ["JobFinder", "EmbeddedServer", "LanAnnouncer"]
+  steps:
+    - {action: assert_window, target: "JobFinder"}
+    - {action: wait, value: "1.5"}
+  visual_expectations:
+    - "The JobFinder window shows its navigation rail and a rendered jobs or settings pane"
+  forbidden_visuals:
+    - "Blank white or black window"
+    - "Java exception or crash dialog"
+    - "Unhandled error banner or stacktrace visible on screen"

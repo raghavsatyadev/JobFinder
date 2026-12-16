@@ -1,0 +1,36 @@
+# "Login" for JobFinder is the phone's pairing with the desktop server. These flows only read:
+# never sign out, Forget a computer, Pair again or clear data. Run on an already paired device.
+
+- id: jobfinder_auth_paired_session_persists
+  project_id: jobfinder
+  name: "Auth - paired session survives a relaunch"
+  journey: auth
+  driver: androidworld
+  tier: nightly
+  precondition: logged_in
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["JobFinder", "PhoneSync"]
+  steps:
+    - {action: relaunch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "Top Matches"}
+    - {action: assert_ui_not_text, value: "Pair with your computer|How will you use JobFinder?|Sample jobs: nothing here is real"}
+    - {action: tap_text, target: "Settings"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Your computers"}
+    - {action: tap_text, target: "Your computers"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Add a computer"}
+    - {action: assert_ui_text, value: "Check the connection"}
+    - {action: press_back}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Appearance"}
+  visual_expectations:
+    - "The job feed opens directly, with no pairing screen or setup guide"
+    - "Settings lists the paired computer with its connection state"
+  forbidden_visuals:
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Pairing screen or setup guide on a paired device"

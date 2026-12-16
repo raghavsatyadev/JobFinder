@@ -1,0 +1,98 @@
+# Pairing UI and live server sync. No driver can complete a real pairing: it needs an Allow click
+# on the desktop or a token-bearing code. The emulator's NAT also hides the host from discovery.
+
+- id: jobfinder_pairing_unpaired_screen
+  project_id: jobfinder
+  name: "Pairing - unpaired phone shows discovery, manual, QR and sample options"
+  journey: pairing
+  driver: androidworld
+  tier: smoke
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  privacy_blur: true
+  component_tags: ["JobFinder", "PhoneSync"]
+  timeout_sec: 180
+  steps:
+    - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
+    - {action: launch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: tap_text, target: "Skip"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Pair with your computer"}
+    - {action: assert_ui_text, value: "Computers on this Wi-Fi"}
+    - {action: scroll_to_text, target: "Or type its address"}
+    - {action: scroll_to_text, target: "Scan the pairing code"}
+    - {action: scroll_to_text, target: "Try with sample jobs"}
+  visual_expectations:
+    - "Pairing screen lists the Wi-Fi search, a manual address field with Connect, a scan button and the sample jobs entry"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+
+- id: jobfinder_pairing_rejects_public_address
+  project_id: jobfinder
+  name: "Pairing - an address outside the local network is refused"
+  journey: pairing
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  privacy_blur: true
+  component_tags: ["JobFinder", "PhoneSync"]
+  timeout_sec: 180
+  steps:
+    - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
+    - {action: launch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: tap_text, target: "Skip"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Address or pairing code"}
+    - {action: tap_text, target: "Address or pairing code"}
+    # RFC 5737 documentation address: never a real host.
+    - {action: type, value: "192.0.2.1"}
+    - {action: scroll_to_text, target: "Connect"}
+    - {action: tap_text, target: "Connect"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "outside your home or office network"}
+    - {action: assert_ui_text, value: "Or type its address"}
+  visual_expectations:
+    - "A readable error explains only computers on the local Wi-Fi can be paired"
+    - "The phone stays on the pairing screen"
+  forbidden_visuals: *forbidden
+
+- id: jobfinder_pairing_live_connection_check
+  project_id: jobfinder
+  name: "Pairing - paired phone passes the connection check against the desktop server"
+  journey: pairing
+  driver: androidworld
+  tier: nightly
+  precondition: desktop_server_ready
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["JobFinder", "PhoneSync"]
+  timeout_sec: 180
+  steps:
+    - {action: relaunch}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "Top Matches"}
+    - {action: tap_text, target: "Settings"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Your computers"}
+    - {action: tap_text, target: "Your computers"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Check the connection"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Connection check"}
+    - {action: wait_for_ui_text, value: "Everything works", timeout_sec: 45}
+    - {action: assert_ui_text, value: "JobFinder answers"}
+    - {action: tap_text, target: "Close"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Check the connection"}
+  visual_expectations:
+    - "Every connection check step reports OK and the all-good message appears"
+  forbidden_visuals: *forbidden
