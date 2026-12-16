@@ -41,6 +41,8 @@
     - {action: tap_text, target: "Applied ("}
     - {action: wait, value: "1.5"}
     - {action: assert_ui_text, value: "Staff Engineer, Apps"}
+    - {action: assert_ui_text, value: "1 job"}
+    - {action: assert_ui_not_text, value: "9 new"}
   visual_expectations:
     - "Home shows a sample banner, the Top Matches header, three status chips and readable job cards"
     - "A job card opens a detail page; both Back paths return to the same list"

@@ -9,6 +9,7 @@ import io.github.raghavsatyadev.jobfinder.client.APP_SCOPE
 import io.github.raghavsatyadev.jobfinder.client.clientModule
 import io.github.raghavsatyadev.jobfinder.pairing.AddressKeeper
 import io.github.raghavsatyadev.jobfinder.pairing.CurrentActivity
+import io.github.raghavsatyadev.jobfinder.ui.onboarding.closeUnfinishedSetupGuide
 import io.github.raghavsatyadev.jobfinder.ui.sample.SampleMode
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
@@ -18,6 +19,9 @@ class JobFinderApplication : Application() {
   override fun onCreate() {
     super.onCreate()
     val sample = AndroidSampleMode(this)
+    // Choosing sample jobs inside the setup guide restarts the process, which can drop the guide's
+    // still-pending "done" write. Being in sample mode means the guide is behind the user.
+    if (sample.active) closeUnfinishedSetupGuide()
     // Early, so an opted-in crash in the start-up below is kept. Sample mode never prompts, nor do
     // the profile and benchmark builds, whose UI journeys the dialog would block.
     val automated = listOf("benchmark", "nonMinified").any { BuildConfig.BUILD_TYPE.startsWith(it) }

@@ -1,12 +1,12 @@
 # Change a job's status and undo it: archive the first new job, then restore it from Archived.
-# Needs a paired app (pair.yaml) and at least one job in the New tab. Leaves the data as it was,
+# Needs a paired app (pair.yaml) and at least one job under Top Matches. Leaves the data as it was,
 # except the job's update time.
 appId: io.github.raghavsatyadev.jobfinder
 name: Status change
 ---
 - launchApp:
     stopApp: false
-- tapOn: "New.*"
+- tapOn: "Top Matches.*"
 - extendedWaitUntil:
     visible:
       id: "job_card"
@@ -26,10 +26,8 @@ name: Status change
       notVisible: "Search jobs"
     commands:
       - back
-# The tab row scrolls: Archived sits past the right edge on a phone.
-- swipe:
-    from: "Starred.*"
-    direction: LEFT
+# Archived lives in the header's overflow menu.
+- tapOn: "More actions"
 - tapOn: "Archived.*"
 - extendedWaitUntil:
     visible:
@@ -50,7 +48,4 @@ name: Status change
       notVisible: "Search jobs"
     commands:
       - back
-- swipe:
-    from: "Archived.*"
-    direction: RIGHT
-- tapOn: "New.*"
+- tapOn: "Top Matches.*"

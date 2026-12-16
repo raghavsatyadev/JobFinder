@@ -32,6 +32,14 @@ object JobFinderOnboardingKeys {
 }
 
 /**
+ * Marks a setup guide that was never finished as done. A function, so app modules can call it
+ * without AppKit's onboarding types on their classpath.
+ */
+fun closeUnfinishedSetupGuide() {
+  if (!OnboardingStore.summary.value.hasCompletedOnboarding) OnboardingStore.skip()
+}
+
+/**
  * Persists JobFinder's onboarding completion, chosen device/role path, and initial match profile
  * locally on this device via Multiplatform Settings, and drives first-launch & Settings replay.
  */

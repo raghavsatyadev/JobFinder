@@ -209,7 +209,8 @@ fun JobFinderOnboardingScreen(
       resumeWords = resumeWords,
       resumeUploading = resumeUploading,
       resumeError = resumeError,
-      canPickResume = filePicker != null && ats != null,
+      // An unpaired phone has no computer to read the resume, so the upload could only fail.
+      canPickResume = filePicker != null && ats != null && (!isPhone || pairedAddress != null),
       canStartSampleMode = sampleMode != null && !sampleMode.active,
       targetRole = targetRole,
       targetLocation = targetLocation,
@@ -247,9 +248,10 @@ fun JobFinderOnboardingScreen(
         showManualUrlDialog = true
       },
       onStartSampleMode = {
-        sampleMode?.start()
+        // start() restarts the process and never returns, so the guide is closed first.
         OnboardingStore.skip()
         onSkip()
+        sampleMode?.start()
       },
       onCheckDesktopServer = { setupAssistant?.check() },
       onOpenDesktopSetupAssistant = { setupAssistant?.show(true) },

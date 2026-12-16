@@ -68,6 +68,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_filters
 import io.github.raghavsatyadev.jobfinder.resources.jobs_filters_active
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_search_toggle
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_subtitle_count
+import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_subtitle_jobs
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_applied
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_matches
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_saved
@@ -87,6 +88,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.label
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeToggleButton
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -116,8 +118,14 @@ internal fun JobsHeroHeader(
       else -> stringResource(state.status.label)
     }
 
-  val newCount = state.counts[JobStatus.NEW] ?: 0
-  val countText = stringResource(Res.string.jobs_hero_subtitle_count, newCount)
+  // The count under the title belongs to the list on show, not always to the new jobs.
+  val viewCount = if (state.starred) state.starredCount else state.counts[state.status] ?: 0
+  val countText =
+    if (!state.starred && state.status == JobStatus.NEW) {
+      stringResource(Res.string.jobs_hero_subtitle_count, viewCount)
+    } else {
+      pluralStringResource(Res.plurals.jobs_hero_subtitle_jobs, viewCount, viewCount)
+    }
   val subtitle = if (!focusSubtitle.isNullOrBlank()) "$countText • $focusSubtitle" else countText
 
   Column(

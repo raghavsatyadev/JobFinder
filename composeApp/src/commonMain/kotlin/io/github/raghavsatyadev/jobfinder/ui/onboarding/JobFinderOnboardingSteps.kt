@@ -9,7 +9,6 @@ import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupItem
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupStatus
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSummaryHighlight
-import io.github.raghavsatyadev.appkit.onboarding.OnboardingVideoSource
 import io.github.raghavsatyadev.appkit.onboarding.SparkFocusGraphic
 import io.github.raghavsatyadev.jobfinder.ui.platform.FoundComputer
 
@@ -298,18 +297,7 @@ private fun discoverTourStep(): OnboardingStep.WalkthroughStep =
     eyebrow = "Focused Daily Feed",
     title = "Today's Top Matches, Zero Clutter",
     subtitle = "Your home screen stays laser-focused on your best matches and one-tap actions.",
-    media =
-      OnboardingMedia.Video(
-        source =
-          OnboardingVideoSource(
-            uri = "",
-            title = "Daily Match Radar",
-            subtitle = "Refresh, star favorites, and apply from one calm feed.",
-            durationLabel = "0:10",
-          ),
-        caption = "Top matches ranked against your resume",
-        fallbackGraphic = { ResumeMatchRadarGraphic(it) },
-      ),
+    media = OnboardingMedia.Graphic { ResumeMatchRadarGraphic(it) },
     highlights =
       listOf(
         "Today's top matched jobs front and center with one-tap Refresh & Search",
@@ -373,18 +361,13 @@ private fun matchProfileStep(
     id = JobFinderOnboardingKeys.STEP_MATCH_PROFILE,
     eyebrow = "Match Profile",
     title = "Personalize Your Matches",
-    subtitle = "Add your resume or target role so your very first Home screen is already relevant.",
-    media =
-      OnboardingMedia.Video(
-        source =
-          OnboardingVideoSource(
-            uri = "",
-            title = "Resume ↔ Match Scoring",
-            subtitle = "Every job is compared against your skills & preferences automatically.",
-            durationLabel = "0:08",
-          ),
-        fallbackGraphic = { ResumeMatchRadarGraphic(it) },
-      ),
+    subtitle =
+      if (live.canPickResume) {
+        "Add your resume or target role so your very first Home screen is already relevant."
+      } else {
+        "Set your target role now. You can add your resume after pairing."
+      },
+    media = OnboardingMedia.Graphic { ResumeMatchRadarGraphic(it) },
     items = items,
   )
 }
@@ -400,11 +383,13 @@ private fun readyStep(
       JobFinderOnboardingKeys.GOAL_DESKTOP_SERVER -> "Desktop Server + Auto-Scraper"
       else -> "Discover on this Device"
     }
+  // The guide ends on the pairing screen for a phone with no computer yet, so say so.
+  val needsPairing = live.isPhone && !live.isPaired
   val serverValue =
     when {
       live.isPaired -> "Connected to ${live.pairedComputerLabel ?: live.pairedAddress}"
       !live.desktopServerUrl.isNullOrBlank() -> "Desktop server active (${live.desktopServerUrl})"
-      live.isPhone -> "Pair anytime or explore sample jobs"
+      needsPairing -> "Pair next, or explore with sample jobs"
       else -> "Ready on this device"
     }
   val profileValue =
@@ -416,11 +401,11 @@ private fun readyStep(
 
   return OnboardingStep.ReadyStep(
     id = JobFinderOnboardingKeys.STEP_READY,
-    eyebrow = "All Set",
-    title = "Your Top Matches Are Ready",
-    subtitle = "You can re-run this setup guide anytime from Settings → Setup Guide.",
+    eyebrow = if (needsPairing) "One Step Left" else "All Set",
+    title = if (needsPairing) "Pair to See Your Matches" else "Your Top Matches Are Ready",
+    subtitle = "You can re-run this setup guide anytime from Settings → Re-run Setup Guide.",
     media = OnboardingMedia.Graphic { SparkFocusGraphic(it) },
-    primaryActionLabel = "Open Top Matches",
+    primaryActionLabel = if (needsPairing) "Pair with computer" else "Open Top Matches",
     summaryItems =
       listOf(
         OnboardingSummaryHighlight("Journey Mode", modeValue, icons.sparkle),

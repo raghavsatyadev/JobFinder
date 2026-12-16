@@ -21,6 +21,7 @@
     - {action: tap_text_optional, target: "Not now"}
     - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
     - {action: assert_ui_text, value: "Step 1 of 4"}
+    - {action: assert_ui_text, value: "Recommended"}
     - {action: scroll_to_text, target: "Connect Phone to my Desktop Server"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
@@ -31,8 +32,8 @@
     - {action: scroll_to_text, target: "Personalize Your Matches"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Your Top Matches Are Ready"}
-    - {action: tap_text, target: "Open Top Matches"}
+    - {action: scroll_to_text, target: "Pair to See Your Matches"}
+    - {action: tap_text, target: "Pair with computer"}
     - {action: wait, value: "1.5"}
     - {action: wait_for_ui_text, value: "Pair with your computer"}
     - {action: relaunch}
@@ -41,6 +42,7 @@
     - {action: assert_ui_not_text, value: "How will you use JobFinder?"}
   visual_expectations:
     - "Each step shows a progress indicator, a title and a bottom primary button with no clipped text"
+    - "The selected goal card shows its Recommended badge and is only as tall as its text"
     - "Finishing opens the 'Pair with your computer' screen and the guide does not return after relaunch"
   forbidden_visuals: &forbidden
     - "Blank white or black screen after launch"
@@ -117,7 +119,7 @@
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Desktop Server + Auto-Scraper"}
-    - {action: tap_text, target: "Open Top Matches"}
+    - {action: tap_text, target: "Pair with computer"}
     - {action: wait, value: "1.5"}
     - {action: assert_ui_text, value: "Pair with your computer"}
   visual_expectations:
@@ -125,8 +127,7 @@
     - "Saving a Remote preference marks the profile item done and the summary names it"
   forbidden_visuals: *forbidden
 
-# Expected to FAIL until fixed: AndroidSampleMode.start() ends the process before
-# OnboardingStore.skip() runs, so the guide comes back after the restart.
+# Sample mode restarts the process; the guide must stay closed across it and a later cold start.
 - id: jobfinder_onboarding_sample_jobs_item
   project_id: jobfinder
   name: "Onboarding - 'Try sample jobs' item lands on the sample feed"
@@ -151,12 +152,14 @@
     - {action: wait, value: "4"}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
     - {action: assert_ui_not_text, value: "How will you use JobFinder?"}
+    - {action: relaunch}
+    - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
+    - {action: assert_ui_not_text, value: "How will you use JobFinder?"}
   visual_expectations:
     - "After the restart the sample job feed shows under a sample-data banner"
   forbidden_visuals: *forbidden
 
-# Expected to FAIL until fixed: the guide has no system Back handler, so hardware Back leaves the
-# app instead of returning to the previous step like the in-app arrow does.
+# Needs AppKit 0.2.1+: its scaffold handles system Back like the in-app arrow.
 - id: jobfinder_onboarding_system_back_parity
   project_id: jobfinder
   name: "Onboarding - system Back returns to the previous step"

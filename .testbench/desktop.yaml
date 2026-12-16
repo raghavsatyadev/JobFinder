@@ -16,6 +16,7 @@
     - {action: wait, value: "1.5"}
   visual_expectations:
     - "The JobFinder window shows its navigation rail and a rendered jobs or settings pane"
+    - "A jobs pane has Top Matches / Saved / Applied chips; a New / Starred tab row means an old build is running"
   forbidden_visuals:
     - "Blank white or black window"
     - "Java exception or crash dialog"

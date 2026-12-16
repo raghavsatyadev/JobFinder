@@ -5,7 +5,7 @@
     <string name="ai_problem_refused">%1$s refused the key. Make a new key on the site and add it again.</string>
     <string name="ai_problem_expired">%1$s: the key expired. Make a new key and add it.</string>
     <string name="ai_problem_failing">%1$s: %2$s, %3$d times in a row.</string>
-    <string name="ai_problem_paused">Paused for all work for the next %1$d h.</string>
+    <string name="ai_problem_paused">Paused for all work for the next %1$d&#160;h.</string>
     <string name="ai_problems_open_settings">Open settings</string>
     <string name="ai_problems_dismiss">Dismiss</string>
     <string name="ai_problems_mute">Mute for a day</string>

@@ -1,11 +1,11 @@
 # Pull the job feed down to reload it from the desktop. Needs a paired app (pair.yaml) and at least
-# one job in the New tab.
+# one job under Top Matches.
 appId: io.github.raghavsatyadev.jobfinder
 name: Pull to refresh
 ---
 - launchApp:
     stopApp: false
-- tapOn: "New.*"
+- tapOn: "Top Matches.*"
 - extendedWaitUntil:
     visible:
       id: "job_card"
