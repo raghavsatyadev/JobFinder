@@ -54,10 +54,13 @@ Help me install and set up JobFinder: https://github.com/raghavsatyadev/JobFinde
 ### Manual install
 
 1. Open **[Releases](../../releases)** and download the installer for your device:
-   - **Windows 10 / 11:** `.msi` installer
+   - **Windows 10 / 11:** `.msi` installer (runs the local Desktop Server and job watcher)
    - **Linux (preview):** `.deb` package
-   - **Android 8+:** `.apk` package (pairs with your PC over Wi-Fi)
-2. Follow the **[Get Started Guide](docs/guides/getting-started.md)** to add your first search and pick a local or online AI model (takes about 5 minutes).
+   - **Android 8+:** `.apk` package (companion Phone Client that pairs with your Desktop Server over Wi-Fi; GitHub Release APKs include in-app update checks)
+2. First launch walks you through adaptive onboarding tailored to your device: configure searches and local/online AI on your computer, or pair your phone over LAN discovery / QR code (or explore with sample jobs first).
+3. Follow the **[Get Started Guide](docs/guides/getting-started.md)** for details (takes about 5 minutes).
+
+**Permissions:** Android uses local network access to discover and sync with your Desktop Server over Wi-Fi, optional camera access if you scan the pairing QR code, and optional notifications for new matches. Opt-in local crash/bug diagnostics stay on-device unless you choose to attach them to a GitHub issue.
 
 ---
 
@@ -121,12 +124,19 @@ Help me install and set up JobFinder: https://github.com/raghavsatyadev/JobFinde
 
 ## On Your Phone
 
-The Android app keeps its own copy of the jobs on your computer, so you can read them away from home:
+The Android companion app pairs with your Desktop Server over local Wi-Fi (auto-discovery, manual `ip:port`, or QR code) and keeps an offline copy of your jobs so you can review them away from home:
 
-- Every job in New, Applied, Archived and Filtered out is listed. Scroll down to load older ones.
-- ATS scores show on the job cards. The full review of the newest scored jobs in New and Applied is saved during sync.
-- Opening a job shows its review on its own. A review that is not written yet needs the computer.
-- Status and label changes made offline are sent when the phone reaches the computer again.
+- **Focused Top Matches feed:** Switch between **Top Matches**, **Saved**, and **Applied** tabs with live counts, search, and filters.
+- **ATS scores & full reviews:** ATS match percentages and scores appear on every card; opening a job shows its full review, keyword coverage, and status labels (`Considering`, `Submitted`, `Interviewing`, `Offer`, `Rejected`, `Ghosted`).
+- **Offline sync & sample mode:** Status and label changes made offline sync back when your phone reconnects to your PC. You can also explore the app with built-in sample jobs before pairing.
+- **Light & dark themes:** Toggle light or dark mode directly from the top bar with a circular reveal.
+
+<p align="center">
+  <img src="docs/screenshots/phone/jobs-dark.png" width="23%" alt="JobFinder Android Top Matches feed in dark mode">
+  <img src="docs/screenshots/phone/jobs-light.png" width="23%" alt="JobFinder Android Top Matches feed in light mode">
+  <img src="docs/screenshots/phone/ats-dark.png" width="23%" alt="JobFinder Android job details and ATS review">
+  <img src="docs/screenshots/phone/pairing-dark.png" width="23%" alt="JobFinder Android desktop pairing screen">
+</p>
 
 ---
 
