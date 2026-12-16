@@ -112,30 +112,57 @@ private fun goalChoiceStep(
     subtitle = "Your choice tailors the setup steps right here so your first feed is ready fast.",
     media = OnboardingMedia.Graphic { ResumeMatchRadarGraphic(it) },
     options =
-      listOf(
-        OnboardingOption(
-          id = JobFinderOnboardingKeys.GOAL_DISCOVER,
-          title = "Discover & Match Jobs on this Device",
-          subtitle =
-            "Jump straight into today's top matched roles, star favorites, and apply fast.",
-          icon = icons.radar,
-          badge = if (!live.isPhone && !live.isDesktop) "Quick start" else null,
-        ),
-        OnboardingOption(
-          id = JobFinderOnboardingKeys.GOAL_PHONE_DESKTOP,
-          title = "Connect Phone to my Desktop Server",
-          subtitle = "Pair over Wi-Fi via LAN discovery or QR code to sync jobs & ATS scores.",
-          icon = icons.devices,
-          badge = if (live.isPhone) "Recommended" else null,
-        ),
-        OnboardingOption(
-          id = JobFinderOnboardingKeys.GOAL_DESKTOP_SERVER,
-          title = "Set Up Desktop Server + Auto-Scraper",
-          subtitle = "Verify local LAN server, AI matching prerequisites, and search preferences.",
-          icon = icons.computer,
-          badge = if (live.isDesktop) "Recommended" else null,
-        ),
-      ),
+      buildList {
+        if (live.isPhone) {
+          add(
+            OnboardingOption(
+              id = JobFinderOnboardingKeys.GOAL_PHONE_DESKTOP,
+              title = "Connect Phone to my Desktop Server",
+              subtitle = "Pair over Wi-Fi via LAN discovery or QR code to sync jobs & ATS scores.",
+              icon = icons.devices,
+              badge = "Recommended",
+            )
+          )
+          add(
+            OnboardingOption(
+              id = JobFinderOnboardingKeys.GOAL_DISCOVER,
+              title = "Take a Quick Tour First",
+              subtitle =
+                "See how daily matches, ATS scores, and filters work before pairing with your computer.",
+              icon = icons.radar,
+            )
+          )
+        } else {
+          add(
+            OnboardingOption(
+              id = JobFinderOnboardingKeys.GOAL_DISCOVER,
+              title = "Discover & Match Jobs on this Device",
+              subtitle =
+                "Jump straight into today's top matched roles, star favorites, and apply fast.",
+              icon = icons.radar,
+              badge = if (!live.isDesktop) "Quick start" else null,
+            )
+          )
+          add(
+            OnboardingOption(
+              id = JobFinderOnboardingKeys.GOAL_PHONE_DESKTOP,
+              title = "Connect Phone to my Desktop Server",
+              subtitle = "Pair over Wi-Fi via LAN discovery or QR code to sync jobs & ATS scores.",
+              icon = icons.devices,
+            )
+          )
+          add(
+            OnboardingOption(
+              id = JobFinderOnboardingKeys.GOAL_DESKTOP_SERVER,
+              title = "Set Up Desktop Server + Auto-Scraper",
+              subtitle =
+                "Verify local LAN server, AI matching prerequisites, and search preferences.",
+              icon = icons.computer,
+              badge = if (live.isDesktop) "Recommended" else null,
+            )
+          )
+        }
+      },
   )
 
 private fun phonePairingStep(
