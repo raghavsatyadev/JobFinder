@@ -1,5 +1,6 @@
 # Adaptive setup guide (ui/onboarding/). Emulator only: every flow clears app data.
-# Steps: tour (information only) -> phone pairing (or server check on a computer) -> match profile -> ready.
+# Phone: what the app does -> connect to the computer -> notifications -> ready.
+# Computer: what the app does -> resume -> live checks (server, Ollama, model) -> link phone -> ready.
 # An unpaired phone leaves the guide on the pairing screen, not on Home.
 # "Not now" declines the DevDebug diagnostics consent dialog.
 
@@ -19,25 +20,24 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
+    - {action: wait_for_ui_text, value: "Read your job matches on your phone"}
     - {action: assert_ui_text, value: "Step 1 of 4"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Connect to your Desktop Server"}
-    - {action: scroll_to_text, target: "Pair via Wi-Fi LAN"}
+    - {action: scroll_to_text, target: "Connect to your computer"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Personalize Your Matches"}
-    - {action: tap_text, target: "Continue"}
+    - {action: scroll_to_text, target: "Allow new job notifications"}
+    - {action: tap_text, target: "Not now"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Pair to See Your Matches"}
-    - {action: tap_text, target: "Pair with computer"}
+    - {action: scroll_to_text, target: "Pair with your computer next"}
+    - {action: tap_text, target: "Go to pairing"}
     - {action: wait, value: "1.5"}
     - {action: wait_for_ui_text, value: "Pair with your computer"}
     - {action: relaunch}
     - {action: tap_text_optional, target: "Not now"}
     - {action: wait_for_ui_text, value: "Pair with your computer"}
-    - {action: assert_ui_not_text, value: "Your best job matches, every day"}
+    - {action: assert_ui_not_text, value: "Read your job matches on your phone"}
   visual_expectations:
     - "Each step shows a progress indicator, a title and a bottom primary button with no clipped text"
     - "The first step explains the features and asks nothing"
@@ -64,13 +64,13 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
+    - {action: wait_for_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Connect to your Desktop Server"}
+    - {action: scroll_to_text, target: "Connect to your computer"}
     - {action: tap_text, target: "Back"}
     - {action: wait, value: "1.5"}
-    - {action: assert_ui_text, value: "Your best job matches, every day"}
+    - {action: assert_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
     - {action: assert_ui_text, value: "Pair with your computer"}
@@ -78,51 +78,10 @@
     - "Back returns to the first page and Skip opens the pairing screen"
   forbidden_visuals: *forbidden
 
-- id: jobfinder_onboarding_match_profile
-  project_id: jobfinder
-  name: "Onboarding - match profile dialog"
-  journey: onboarding
-  driver: androidworld
-  tier: nightly
-  precondition: fresh_install
-  target_surface: android
-  destructive: true
-  privacy_blur: true
-  component_tags: ["JobFinder", "AppKit"]
-  timeout_sec: 240
-  steps:
-    - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
-    - {action: launch}
-    - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Connect to your Desktop Server"}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Personalize Your Matches"}
-    - {action: scroll_to_text, target: "Set target role"}
-    - {action: tap_text, target: "Set target role"}
-    - {action: wait, value: "1.5"}
-    - {action: assert_ui_text, value: "Target role & work mode"}
-    - {action: tap_text, target: "Remote"}
-    - {action: tap_text, target: "Save profile"}
-    - {action: wait, value: "1.5"}
-    - {action: assert_ui_text, value: "Edit target role"}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Remote"}
-    - {action: tap_text, target: "Pair with computer"}
-    - {action: wait, value: "1.5"}
-    - {action: assert_ui_text, value: "Pair with your computer"}
-  visual_expectations:
-    - "Saving a Remote preference marks the profile item done and the summary names it"
-  forbidden_visuals: *forbidden
-
 # Sample mode restarts the process; the guide must stay closed across it and a later cold start.
 - id: jobfinder_onboarding_sample_jobs_item
   project_id: jobfinder
-  name: "Onboarding - 'Try sample jobs' item lands on the sample feed"
+  name: "Onboarding - 'Try with sample jobs' on the connect step lands on the sample feed"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -136,17 +95,17 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
+    - {action: wait_for_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Try sample jobs"}
-    - {action: tap_text, target: "Try sample jobs"}
+    - {action: scroll_to_text, target: "Try with sample jobs"}
+    - {action: tap_text, target: "Try with sample jobs"}
     - {action: wait, value: "4"}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
-    - {action: assert_ui_not_text, value: "Your best job matches, every day"}
+    - {action: assert_ui_not_text, value: "Read your job matches on your phone"}
     - {action: relaunch}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
-    - {action: assert_ui_not_text, value: "Your best job matches, every day"}
+    - {action: assert_ui_not_text, value: "Read your job matches on your phone"}
   visual_expectations:
     - "After the restart the sample job feed shows under a sample-data banner"
   forbidden_visuals: *forbidden
@@ -168,14 +127,14 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
+    - {action: wait_for_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Connect to your Desktop Server"}
+    - {action: scroll_to_text, target: "Connect to your computer"}
     - {action: press_back}
     - {action: wait, value: "1.5"}
     - {action: assert_foreground}
-    - {action: assert_ui_text, value: "Your best job matches, every day"}
+    - {action: assert_ui_text, value: "Read your job matches on your phone"}
   visual_expectations:
     - "System Back moves to the first page and the app stays open"
   forbidden_visuals: *forbidden
@@ -196,7 +155,7 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
+    - {action: wait_for_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Try with sample jobs"}
@@ -208,14 +167,14 @@
     - {action: scroll_to_text, target: "Re-run Setup Guide"}
     - {action: tap_text, target: "Re-run Setup Guide"}
     - {action: wait, value: "1.5"}
-    - {action: assert_ui_text, value: "Your best job matches, every day"}
+    - {action: assert_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Personalize Your Matches"}
+    - {action: scroll_to_text, target: "Connect to your computer"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
     - {action: assert_ui_text, value: "Top Matches"}
-    - {action: assert_ui_not_text, value: "Your best job matches, every day"}
+    - {action: assert_ui_not_text, value: "Read your job matches on your phone"}
   visual_expectations:
     - "The guide opens full screen from Settings without the tab bar"
     - "Skip closes it and returns to the app (Jobs tab)"

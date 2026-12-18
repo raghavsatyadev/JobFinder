@@ -26,6 +26,7 @@ import io.github.raghavsatyadev.jobfinder.pairing.PortResult
 import io.github.raghavsatyadev.jobfinder.pairing.QrCodeScanner
 import io.github.raghavsatyadev.jobfinder.shared.backup.DeviceBackupKeys
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
+import io.github.raghavsatyadev.jobfinder.ui.platform.NotificationPermission
 import io.github.raghavsatyadev.jobfinder.update.bindSelfUpdater
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -120,6 +121,8 @@ fun androidModule(): Module = module {
   single<DeviceBackupKeys> {
     AndroidDeviceBackupKeys(get<Context>().noBackupFilesDir.resolve(BACKUP_KEY_FILE))
   }
+  single { AndroidNotificationPermission(get(), get()) }
+  single<NotificationPermission> { get<AndroidNotificationPermission>() }
   single { NewJobsNotifier(get(), get(), get(APP_SCOPE)) }
   // GitHub Releases self-updater (AppKit): src/Dev and src/Git bind it; src/Prod (Google Play)
   // binds nothing, so no update UI shows and GitHub is never called.

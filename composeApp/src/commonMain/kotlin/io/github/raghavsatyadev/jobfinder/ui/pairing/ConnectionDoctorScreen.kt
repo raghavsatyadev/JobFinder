@@ -328,7 +328,7 @@ private val DoctorCheckKind.label: StringResource
       DoctorCheckKind.TOKEN -> Res.string.doctor_check_token
     }
 
-private val DoctorProblem.text: StringResource
+internal val DoctorProblem.text: StringResource
   get() =
     when (this) {
       DoctorProblem.WIFI_OFF -> Res.string.doctor_problem_wifi_off

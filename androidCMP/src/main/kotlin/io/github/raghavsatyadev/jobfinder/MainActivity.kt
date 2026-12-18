@@ -28,6 +28,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.raghavsatyadev.appkit.lan.LocalNetworkAccess
 import io.github.raghavsatyadev.jobfinder.ui.navigation.TopLevel
+import io.github.raghavsatyadev.jobfinder.ui.onboarding.setupGuideConnectStepShown
+import io.github.raghavsatyadev.jobfinder.ui.onboarding.setupGuideShowing
 import io.github.raghavsatyadev.jobfinder.ui.platform.PhonePairing
 import io.github.raghavsatyadev.jobfinder.ui.theme.savedDarkTheme
 import kotlinx.coroutines.channels.BufferOverflow
@@ -44,8 +46,16 @@ class MainActivity : ComponentActivity() {
   private val navigation =
     MutableSharedFlow<TopLevel>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
   private val localNetwork: LocalNetworkAccess by inject()
+  private val notifications: AndroidNotificationPermission by inject()
+  private val launchNotificationPrompt: () -> Unit = {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+  }
   private val notificationPermission =
-    registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      notifications.onPermissionResult(granted)
+    }
   private val localNetworkPermission =
     registerForActivityResult(ActivityResultContracts.RequestPermission()) {
       localNetwork.onAnswered()
@@ -58,6 +68,7 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     if (savedInstanceState == null) handle(intent)
+    notifications.attach(launchNotificationPrompt)
     setContent {
       // Tells the system (and macrobenchmarks) when the first screen is drawn: TTFD / fully drawn.
       var firstContentLoaded by remember { mutableStateOf(false) }
@@ -77,21 +88,42 @@ class MainActivity : ComponentActivity() {
   }
 
   private fun watchPairing(pairing: PhonePairing) {
-    // On the pairing screen, ask for the local network before looking for computers.
+    // On the pairing screen, ask for the local network before looking for computers. During the
+    // setup guide, wait for the connect step, which explains why.
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
-        combine(pairing.address, pairing.adding) { address, adding -> address == null || adding }
+        combine(
+            pairing.address,
+            pairing.adding,
+            setupGuideShowing(),
+            setupGuideConnectStepShown(),
+          ) { address, adding, onboarding, connectStep ->
+            (address == null || adding) && (!onboarding || connectStep)
+          }
           .first { it }
         askForLocalNetwork()
       }
     }
-    // Once paired, ask to show new-job notifications.
+    // Once paired outside onboarding, ask to show new-job notifications.
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
-        pairing.address.first { it != null }
+        combine(pairing.address, setupGuideShowing()) { address, onboarding ->
+            address != null && !onboarding
+          }
+          .first { it }
         askForNotifications()
       }
     }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    notifications.refresh()
+  }
+
+  override fun onDestroy() {
+    notifications.detach(launchNotificationPrompt)
+    super.onDestroy()
   }
 
   override fun onNewIntent(intent: Intent) {

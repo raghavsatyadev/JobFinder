@@ -136,7 +136,7 @@ private fun AiPromptsDarkPreview() {
 internal fun ConfirmPromptDialog(confirm: PromptConfirm, onEvent: (AiPromptsEvent) -> Unit) {
   val error = MaterialTheme.colorScheme.error
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(AiPromptsEvent.CancelSave) },
     icon = {

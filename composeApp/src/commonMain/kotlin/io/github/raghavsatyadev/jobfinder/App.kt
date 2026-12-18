@@ -98,10 +98,6 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
           onFinished = { OnboardingStore.complete(it) },
           onSkip = { OnboardingStore.dismissReplay() },
         )
-        if (setup != null) {
-          val setupVisible by setup.visible.collectAsStateWithLifecycle()
-          if (setupVisible) SetupDialog()
-        }
       } else if (pairing == null) {
         // "Open settings" in the AI warning switches tabs the way a notification does.
         val local = remember { MutableSharedFlow<TopLevel>(extraBufferCapacity = 1) }

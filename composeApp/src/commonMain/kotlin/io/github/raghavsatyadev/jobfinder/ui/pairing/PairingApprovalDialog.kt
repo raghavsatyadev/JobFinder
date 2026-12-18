@@ -46,7 +46,7 @@ fun PairingApprovalDialog(
   val codeLabel = stringResource(Res.string.pairing_request_code_label)
   val spaced = code.chunked(3).joinToString(" ")
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = {},
     icon = {

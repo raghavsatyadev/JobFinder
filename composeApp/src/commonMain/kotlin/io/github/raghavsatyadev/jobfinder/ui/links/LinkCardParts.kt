@@ -209,7 +209,7 @@ internal fun Dialogs(state: LinksUiState, onEvent: (LinksEvent) -> Unit) {
   }
   state.explaining?.let { link ->
     AlertDialog(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
       properties = DialogProperties(usePlatformDefaultWidth = false),
       onDismissRequest = { onEvent(LinksEvent.CloseExplain) },
       icon = {
@@ -243,7 +243,7 @@ internal fun Dialogs(state: LinksUiState, onEvent: (LinksEvent) -> Unit) {
 @Composable
 internal fun EditLinkDialog(edit: LinkEditState, onEvent: (LinksEvent) -> Unit) {
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { if (!edit.saving) onEvent(LinksEvent.CancelEdit) },
     icon = { Icon(vectorResource(Res.drawable.ic_edit_filled), contentDescription = null) },

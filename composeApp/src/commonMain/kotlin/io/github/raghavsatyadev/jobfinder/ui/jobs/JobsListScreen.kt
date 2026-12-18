@@ -82,9 +82,6 @@ import io.github.raghavsatyadev.jobfinder.ui.components.label
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
-import io.github.raghavsatyadev.jobfinder.ui.onboarding.JobFinderOnboardingKeys
-import io.github.raghavsatyadev.jobfinder.ui.onboarding.OnboardingStore
-import io.github.raghavsatyadev.jobfinder.ui.onboarding.formatWorkModeLabel
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
@@ -110,26 +107,11 @@ internal fun JobsListScreen(
   val clock = koinInject<JobsClock>()
   val koin = getKoin()
   val canPull = remember(koin) { koin.getOrNull<DesktopFeatures>() == null }
-  val onboardingSummary by OnboardingStore.summary.collectAsStateWithLifecycle()
-  val focusSubtitle =
-    remember(onboardingSummary) {
-      val role = onboardingSummary.answers.text(JobFinderOnboardingKeys.TEXT_ROLE).orEmpty()
-      val modeId =
-        onboardingSummary.answers.selectedOption(JobFinderOnboardingKeys.OPTION_WORK_MODE)
-          ?: JobFinderOnboardingKeys.WORK_MODE_ANY
-      buildList {
-          if (role.isNotBlank()) add(role)
-          if (modeId != JobFinderOnboardingKeys.WORK_MODE_ANY) add(formatWorkModeLabel(modeId))
-        }
-        .joinToString(" • ")
-        .ifBlank { null }
-    }
   JobsListContent(
     state = state,
     selectedJobId = selectedJobId,
     now = clock.now(),
     canPull = canPull,
-    focusSubtitle = focusSubtitle,
     snackbar = snackbar,
     onEvent = viewModel::onEvent,
     onOpenJob = onOpenJob,
@@ -146,7 +128,6 @@ fun JobsListContent(
   onEvent: (JobsListEvent) -> Unit = {},
   onOpenJob: (Job) -> Unit = {},
   canPull: Boolean = true,
-  focusSubtitle: String? = null,
 ) {
   var showFilters by rememberSaveable { mutableStateOf(false) }
   var confirmBulk by remember { mutableStateOf<JobStatus?>(null) }
@@ -234,7 +215,6 @@ fun JobsListContent(
           onOpenFilters = { showFilters = true },
           onConfirmBulk = { confirmBulk = it },
           onSearchFocus = { searchFocused = it },
-          focusSubtitle = focusSubtitle,
         )
       }
       ScanProgress(state)

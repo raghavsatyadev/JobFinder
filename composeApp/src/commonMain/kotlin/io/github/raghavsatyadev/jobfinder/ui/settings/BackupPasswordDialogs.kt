@@ -89,7 +89,7 @@ fun ExportPasswordDialog(
   onEvent: (BackupUiEvent) -> Unit,
 ) {
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(BackupUiEvent.Dismiss) },
     title = { Text(stringResource(Res.string.backup_password_title)) },
@@ -151,7 +151,7 @@ fun ExportPasswordDialog(
 @Composable
 fun ImportPasswordDialog(unlock: ImportUnlock, onEvent: (BackupUiEvent) -> Unit) {
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(BackupUiEvent.Dismiss) },
     title = { Text(stringResource(Res.string.backup_unlock_title)) },

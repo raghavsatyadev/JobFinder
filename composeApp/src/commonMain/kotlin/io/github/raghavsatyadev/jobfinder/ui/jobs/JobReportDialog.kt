@@ -83,7 +83,7 @@ fun ReportDialog(report: ReportUi, onEvent: (JobDetailEvent) -> Unit) {
   val result = report.result
   val offline = LocalComputerOffline.current
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { if (!report.checking) onEvent(JobDetailEvent.CloseReport) },
     icon = { Icon(vectorResource(Res.drawable.ic_flag), null) },

@@ -101,7 +101,6 @@ internal fun JobsHeroHeader(
   onOpenFilters: () -> Unit,
   onConfirmBulk: (JobStatus) -> Unit,
   onSearchFocus: (Boolean) -> Unit,
-  focusSubtitle: String? = null,
   modifier: Modifier = Modifier,
 ) {
   var searchExpanded by rememberSaveable { mutableStateOf(state.searchText.isNotEmpty()) }
@@ -122,7 +121,6 @@ internal fun JobsHeroHeader(
     } else {
       pluralStringResource(Res.plurals.jobs_hero_subtitle_jobs, viewCount, viewCount)
     }
-  val subtitle = if (!focusSubtitle.isNullOrBlank()) "$countText • $focusSubtitle" else countText
 
   Column(
     modifier =
@@ -145,7 +143,7 @@ internal fun JobsHeroHeader(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics { heading() },
           )
-          HeroSubtitle(subtitle, maxLines = if (narrow) 2 else 1)
+          HeroSubtitle(countText, maxLines = if (narrow) 2 else 1)
         }
         if (!narrow) HeroRefreshAction(state, onRefresh = { onEvent(JobsListEvent.Refresh) })
         HeroSearchAction(
@@ -414,7 +412,6 @@ private fun JobsHeroHeaderLightPreview() {
       onOpenFilters = {},
       onConfirmBulk = {},
       onSearchFocus = {},
-      focusSubtitle = "Android Engineer • Remote",
     )
   }
 }
@@ -434,7 +431,6 @@ private fun JobsHeroHeaderDarkPreview() {
       onOpenFilters = {},
       onConfirmBulk = {},
       onSearchFocus = {},
-      focusSubtitle = "Android Engineer • Remote",
     )
   }
 }

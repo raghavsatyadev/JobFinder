@@ -14,6 +14,7 @@ import io.github.raghavsatyadev.jobfinder.pairing.PairingStorage
 import io.github.raghavsatyadev.jobfinder.pairing.PairingStore
 import io.github.raghavsatyadev.jobfinder.shared.backup.DeviceBackupKeys
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
+import io.github.raghavsatyadev.jobfinder.ui.platform.NotificationPermission
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
@@ -38,6 +39,7 @@ fun iosModule(): Module = module {
   single<FilePicker> { IosFilePicker() }
   single<LanDiscovery> { BonjourDiscovery() }
   single<DeviceBackupKeys> { KeychainBackupKeys() }
+  single<NotificationPermission> { IosNotificationPermission() }
   single { NewJobsNotifier(get(), get(APP_SCOPE)) }
 }
 

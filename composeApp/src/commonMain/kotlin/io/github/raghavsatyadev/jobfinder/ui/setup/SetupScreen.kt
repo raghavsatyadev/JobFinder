@@ -344,7 +344,7 @@ private fun SetupAllDonePreview() {
 @Composable
 internal fun SetupConfirmDialog(state: SetupUiState, onEvent: (SetupUiEvent) -> Unit) {
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(SetupUiEvent.Cancel) },
     title = { Text(stringResource(Res.string.setup_confirm_title)) },

@@ -40,9 +40,9 @@ import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
 
 /**
- * Translucent "1 + 1 = 3" hue-shifted backdrop derived from the theme's indigo primary and warm
- * ochre tertiary roles (no hardcoded colors). Overlapping radial washes create a subtle warm
- * intermediate glow without chalky linear ramps.
+ * Translucent "1 + 1 = 3" hue-shifted backdrop derived from the theme's blue primary and green
+ * tertiary roles (no hardcoded colors). Overlapping radial washes create a subtle warm intermediate
+ * glow without chalky linear ramps.
  */
 @Composable
 fun Modifier.luminousLayeredBackdrop(

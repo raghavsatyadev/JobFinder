@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Brand teal behind the white icon; values-night swaps in a deep teal. -->
-    <color name="splash_background">#00838F</color>
+    <color name="splash_background">#0854ED</color>
 
     <!-- The app theme after the splash: light here, dark in values-night, so a dark-mode cold start
          never flashes a white window between the splash and the first Compose frame. -->

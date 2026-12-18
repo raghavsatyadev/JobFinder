@@ -336,7 +336,7 @@ private fun AnswerRow(answer: FormAnswer, onEvent: (FormAnswersEvent) -> Unit) {
 @Composable
 private fun EditDialog(answer: FormAnswer, draft: String, onEvent: (FormAnswersEvent) -> Unit) {
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(FormAnswersEvent.CancelEdit) },
     icon = { Icon(vectorResource(Res.drawable.ic_edit_filled), contentDescription = null) },

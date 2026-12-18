@@ -386,7 +386,7 @@ private val SetupStep.action: StringResource?
       else -> Res.string.setup_action_fix
     }
 
-private val SetupProblem.text: StringResource
+internal val SetupProblem.text: StringResource
   get() =
     when (this) {
       SetupProblem.NO_NETWORK -> Res.string.setup_problem_no_network

@@ -5,6 +5,7 @@ import io.github.raghavsatyadev.jobfinder.resources.notification_new_jobs_text
 import io.github.raghavsatyadev.jobfinder.resources.notification_new_jobs_title
 import io.github.raghavsatyadev.jobfinder.shared.api.ServerEvent
 import io.github.raghavsatyadev.jobfinder.shared.repository.ScanRepository
+import io.github.raghavsatyadev.jobfinder.ui.onboarding.setupGuideShowing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filterIsInstance
@@ -29,9 +30,11 @@ class NewJobsNotifier(private val scan: ScanRepository, private val scope: Corou
 
   fun start() {
     if (job != null) return
-    UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
-      UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge
-    ) { _, _ ->
+    if (!setupGuideShowing().value) {
+      UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
+        UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge
+      ) { _, _ ->
+      }
     }
     job = scope.launch {
       scan.events.filterIsInstance<ServerEvent.NewJobs>().collect { event ->
