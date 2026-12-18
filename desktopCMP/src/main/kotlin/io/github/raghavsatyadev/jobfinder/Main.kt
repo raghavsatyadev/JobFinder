@@ -62,6 +62,7 @@ import io.github.raghavsatyadev.jobfinder.desktop.ui.MainWindowRequests
 import io.github.raghavsatyadev.jobfinder.desktop.ui.buildTrayIcon
 import io.github.raghavsatyadev.jobfinder.desktop.ui.desktopUiModule
 import io.github.raghavsatyadev.jobfinder.resources.Res
+import io.github.raghavsatyadev.jobfinder.resources.app_icon
 import io.github.raghavsatyadev.jobfinder.resources.pairing_request_notify_text
 import io.github.raghavsatyadev.jobfinder.resources.pairing_request_notify_title
 import io.github.raghavsatyadev.jobfinder.resources.restore_request_notify_text
@@ -111,6 +112,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
@@ -247,6 +249,7 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
         }
       }
       CompositionLocalProvider(LocalWindowExceptionHandlerFactory provides crashes) {
+        val windowIcon = painterResource(Res.drawable.app_icon)
         Window(
           onCloseRequest = {
             val fader = motion
@@ -271,6 +274,7 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
             ),
           visible = visible,
           title = APP_NAME,
+          icon = windowIcon,
         ) {
           AppWindowIcon()
           val windowMotion = remember(window) { WindowMotion(window).also { motion = it } }
@@ -284,7 +288,12 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
           }
           // AppKit's frame draws its title bar from the surrounding Material theme.
           AppTheme {
-            AppWindowFrame(APP_NAME, dark = savedDarkTheme(), motion = windowMotion) {
+            AppWindowFrame(
+              APP_NAME,
+              icon = windowIcon,
+              dark = savedDarkTheme(),
+              motion = windowMotion,
+            ) {
               App(navigation = windows.destinations)
               LogStartupTime()
             }
