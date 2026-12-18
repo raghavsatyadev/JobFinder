@@ -8,18 +8,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Step and answer keys shared across JobFinder's adaptive onboarding journey. */
+/** Step and answer keys shared across JobFinder's setup guide. */
 object JobFinderOnboardingKeys {
-  const val STEP_GOAL = "goal"
+  const val STEP_TOUR = "tour"
   const val STEP_PHONE_PAIR = "phone_pair"
   const val STEP_DESKTOP_SERVER = "desktop_server"
-  const val STEP_DISCOVER_TOUR = "discover_tour"
   const val STEP_MATCH_PROFILE = "match_profile"
   const val STEP_READY = "ready"
-
-  const val GOAL_DISCOVER = "discover_device"
-  const val GOAL_PHONE_DESKTOP = "phone_desktop"
-  const val GOAL_DESKTOP_SERVER = "desktop_server"
 
   const val TEXT_ROLE = "target_role"
   const val TEXT_LOCATION = "target_location"
@@ -40,12 +35,11 @@ fun closeUnfinishedSetupGuide() {
 }
 
 /**
- * Persists JobFinder's onboarding completion, chosen device/role path, and initial match profile
- * locally on this device via Multiplatform Settings, and drives first-launch & Settings replay.
+ * Persists JobFinder's onboarding completion and initial match profile locally on this device via
+ * Multiplatform Settings, and drives first-launch & Settings replay.
  */
 object OnboardingStore : OnboardingPreferences {
   private const val KEY_COMPLETED = "onboarding.completed"
-  private const val KEY_GOAL = "onboarding.goal"
   private const val KEY_ROLE = "onboarding.targetRole"
   private const val KEY_LOCATION = "onboarding.targetLocation"
   private const val KEY_WORK_MODE = "onboarding.workMode"
@@ -106,7 +100,7 @@ object OnboardingStore : OnboardingPreferences {
     _showOnboarding.value = false
   }
 
-  /** Re-opens the adaptive onboarding journey from Settings ("Re-run Setup Guide"). */
+  /** Re-opens the setup guide from Settings ("Re-run Setup Guide"). */
   fun requestReplay() {
     _showOnboarding.value = true
   }
@@ -123,16 +117,12 @@ object OnboardingStore : OnboardingPreferences {
   private fun loadSummary(): OnboardingSummary {
     val store = settings ?: return OnboardingSummary(hasCompletedOnboarding = true)
     val completed = store.getBoolean(KEY_COMPLETED, false)
-    val goal = store.getStringOrNull(KEY_GOAL)
     val role = store.getStringOrNull(KEY_ROLE).orEmpty()
     val location = store.getStringOrNull(KEY_LOCATION).orEmpty()
     val workMode = store.getStringOrNull(KEY_WORK_MODE) ?: JobFinderOnboardingKeys.WORK_MODE_ANY
     val steps = store.getStringOrNull(KEY_STEPS)?.split(",")?.filter { it.isNotBlank() }.orEmpty()
 
     var answers = OnboardingAnswers()
-    if (!goal.isNullOrBlank()) {
-      answers = answers.withOption(JobFinderOnboardingKeys.STEP_GOAL, goal)
-    }
     if (role.isNotBlank()) {
       answers = answers.withText(JobFinderOnboardingKeys.TEXT_ROLE, role)
     }
@@ -143,7 +133,6 @@ object OnboardingStore : OnboardingPreferences {
 
     return OnboardingSummary(
       hasCompletedOnboarding = completed,
-      primaryGoalId = goal,
       completedStepIds = steps,
       answers = answers,
     )
@@ -152,9 +141,6 @@ object OnboardingStore : OnboardingPreferences {
   private fun persist(summary: OnboardingSummary) {
     val store = settings ?: return
     store.putBoolean(KEY_COMPLETED, summary.hasCompletedOnboarding)
-    val goal =
-      summary.primaryGoalId ?: summary.answers.selectedOption(JobFinderOnboardingKeys.STEP_GOAL)
-    if (!goal.isNullOrBlank()) store.putString(KEY_GOAL, goal)
     val role = summary.answers.text(JobFinderOnboardingKeys.TEXT_ROLE).orEmpty()
     store.putString(KEY_ROLE, role)
     val location = summary.answers.text(JobFinderOnboardingKeys.TEXT_LOCATION).orEmpty()

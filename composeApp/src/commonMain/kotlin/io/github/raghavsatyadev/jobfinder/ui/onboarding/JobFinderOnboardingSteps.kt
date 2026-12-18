@@ -2,9 +2,7 @@ package io.github.raghavsatyadev.jobfinder.ui.onboarding
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
-import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingMedia
-import io.github.raghavsatyadev.appkit.onboarding.OnboardingOption
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupItem
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupStatus
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
@@ -12,7 +10,7 @@ import io.github.raghavsatyadev.appkit.onboarding.OnboardingSummaryHighlight
 import io.github.raghavsatyadev.appkit.onboarding.SparkFocusGraphic
 import io.github.raghavsatyadev.jobfinder.ui.platform.FoundComputer
 
-/** Live platform & setup state observed during JobFinder's adaptive onboarding journey. */
+/** Live platform & setup state observed during JobFinder's setup guide. */
 @Immutable
 data class JobFinderOnboardingLiveState(
   val isPhone: Boolean = false,
@@ -70,99 +68,36 @@ internal data class JobFinderOnboardingActions(
 )
 
 /**
- * Pure adaptive branching journey graph for JobFinder.
- *
- * Step 1 picks the user's primary device/workflow role, which dynamically branches Step 2 into:
- * - Phone → Desktop Server LAN/QR pairing (`SetupStep`),
- * - Desktop Server + Auto-Scraper verification & search keywords (`SetupStep`), or
- * - Focused This-Device daily match walkthrough (`WalkthroughStep`).
- *
- * All paths converge on Step 3 (Resume + Match Profile in-flow setup) and Step 4 (personalized
- * `ReadyStep` launching straight into Today's Top Matched Jobs).
+ * Pure step list for JobFinder. Nothing here asks the user to pick a feature: the first step
+ * explains all of them, and the device decides the setup step (a phone pairs, a computer checks its
+ * server).
  */
 internal fun buildJobFinderOnboardingSteps(
-  answers: OnboardingAnswers,
   live: JobFinderOnboardingLiveState,
   icons: JobFinderOnboardingIcons,
   actions: JobFinderOnboardingActions,
-): List<OnboardingStep> {
-  val goal = answers.selectedOption(JobFinderOnboardingKeys.STEP_GOAL)
-  return buildList {
-    add(goalChoiceStep(live, icons))
-
-    when (goal) {
-      JobFinderOnboardingKeys.GOAL_PHONE_DESKTOP -> add(phonePairingStep(live, icons, actions))
-      JobFinderOnboardingKeys.GOAL_DESKTOP_SERVER -> add(desktopServerStep(live, icons, actions))
-      else -> add(discoverTourStep())
-    }
-
-    add(matchProfileStep(live, icons, actions))
-    add(readyStep(goal, live, icons))
-  }
+): List<OnboardingStep> = buildList {
+  add(tourStep(live))
+  if (live.isPhone) add(phonePairingStep(live, icons, actions))
+  if (live.isDesktop) add(desktopServerStep(live, icons, actions))
+  add(matchProfileStep(live, icons, actions))
+  add(readyStep(live, icons))
 }
 
-private fun goalChoiceStep(
-  live: JobFinderOnboardingLiveState,
-  icons: JobFinderOnboardingIcons,
-): OnboardingStep.ChoiceStep =
-  OnboardingStep.ChoiceStep(
-    id = JobFinderOnboardingKeys.STEP_GOAL,
+private fun tourStep(live: JobFinderOnboardingLiveState): OnboardingStep.WalkthroughStep =
+  OnboardingStep.WalkthroughStep(
+    id = JobFinderOnboardingKeys.STEP_TOUR,
     eyebrow = "Welcome to JobFinder",
-    title = "How will you use JobFinder?",
-    subtitle = "Your choice tailors the setup steps right here so your first feed is ready fast.",
+    title = "Your best job matches, every day",
+    subtitle = "Everything below is included. Next, a short setup for this device.",
     media = OnboardingMedia.Graphic { ResumeMatchRadarGraphic(it) },
-    options =
-      buildList {
-        if (live.isPhone) {
-          add(
-            OnboardingOption(
-              id = JobFinderOnboardingKeys.GOAL_PHONE_DESKTOP,
-              title = "Connect Phone to my Desktop Server",
-              subtitle = "Pair over Wi-Fi via LAN discovery or QR code to sync jobs & ATS scores.",
-              icon = icons.devices,
-              badge = "Recommended",
-            )
-          )
-          add(
-            OnboardingOption(
-              id = JobFinderOnboardingKeys.GOAL_DISCOVER,
-              title = "Take a Quick Tour First",
-              subtitle =
-                "See how daily matches, ATS scores, and filters work before pairing with your computer.",
-              icon = icons.radar,
-            )
-          )
-        } else {
-          add(
-            OnboardingOption(
-              id = JobFinderOnboardingKeys.GOAL_DISCOVER,
-              title = "Discover & Match Jobs on this Device",
-              subtitle =
-                "Jump straight into today's top matched roles, star favorites, and apply fast.",
-              icon = icons.radar,
-              badge = if (!live.isDesktop) "Quick start" else null,
-            )
-          )
-          add(
-            OnboardingOption(
-              id = JobFinderOnboardingKeys.GOAL_PHONE_DESKTOP,
-              title = "Connect Phone to my Desktop Server",
-              subtitle = "Pair over Wi-Fi via LAN discovery or QR code to sync jobs & ATS scores.",
-              icon = icons.devices,
-            )
-          )
-          add(
-            OnboardingOption(
-              id = JobFinderOnboardingKeys.GOAL_DESKTOP_SERVER,
-              title = "Set Up Desktop Server + Auto-Scraper",
-              subtitle =
-                "Verify local LAN server, AI matching prerequisites, and search preferences.",
-              icon = icons.computer,
-              badge = if (live.isDesktop) "Recommended" else null,
-            )
-          )
-        }
-      },
+    highlights =
+      listOf(
+        "Today's top matched jobs come first. Star favorites and apply fast.",
+        "Open any role to see its ATS fit, cover letter and apply links.",
+        if (live.isDesktop) "This computer finds new jobs. Pair your phone to read them anywhere."
+        else "Your computer finds new jobs and keeps this device in sync over Wi-Fi.",
+      ),
   )
 
 private fun phonePairingStep(
@@ -318,21 +253,6 @@ private fun desktopServerStep(
   )
 }
 
-private fun discoverTourStep(): OnboardingStep.WalkthroughStep =
-  OnboardingStep.WalkthroughStep(
-    id = JobFinderOnboardingKeys.STEP_DISCOVER_TOUR,
-    eyebrow = "Focused Daily Feed",
-    title = "Today's Top Matches, Zero Clutter",
-    subtitle = "Your home screen stays laser-focused on your best matches and one-tap actions.",
-    media = OnboardingMedia.Graphic { ResumeMatchRadarGraphic(it) },
-    highlights =
-      listOf(
-        "Today's top matched jobs front and center with one-tap Refresh & Search",
-        "Star favorites or open any role to inspect ATS fit, cover letters & apply links",
-        "Scraper schedules, server controls, and advanced filters stay neatly tucked away",
-      ),
-  )
-
 private fun matchProfileStep(
   live: JobFinderOnboardingLiveState,
   icons: JobFinderOnboardingIcons,
@@ -400,16 +320,9 @@ private fun matchProfileStep(
 }
 
 private fun readyStep(
-  goal: String?,
   live: JobFinderOnboardingLiveState,
   icons: JobFinderOnboardingIcons,
 ): OnboardingStep.ReadyStep {
-  val modeValue =
-    when (goal) {
-      JobFinderOnboardingKeys.GOAL_PHONE_DESKTOP -> "Phone ↔ Desktop Sync"
-      JobFinderOnboardingKeys.GOAL_DESKTOP_SERVER -> "Desktop Server + Auto-Scraper"
-      else -> "Discover on this Device"
-    }
   // The guide ends on the pairing screen for a phone with no computer yet, so say so.
   val needsPairing = live.isPhone && !live.isPaired
   val serverValue =
@@ -435,7 +348,6 @@ private fun readyStep(
     primaryActionLabel = if (needsPairing) "Pair with computer" else "Open Top Matches",
     summaryItems =
       listOf(
-        OnboardingSummaryHighlight("Journey Mode", modeValue, icons.sparkle),
         OnboardingSummaryHighlight("Server & Sync", serverValue, icons.devices),
         OnboardingSummaryHighlight("Target Focus", profileValue, icons.work),
         OnboardingSummaryHighlight("Resume Match", resumeValue, icons.resume),

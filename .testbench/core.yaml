@@ -74,6 +74,7 @@
     - {action: tap_text, target: "Try with sample jobs"}
     - {action: wait, value: "4"}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
+    - {action: tap_text, target: "More actions"}
     - {action: tap_text, target: "Filters"}
     - {action: wait, value: "1.5"}
     - {action: assert_ui_text, value: "Filter jobs"}
@@ -81,6 +82,7 @@
     - {action: scroll_to_text, target: "Show jobs"}
     - {action: tap_text, target: "Show jobs"}
     - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "More actions"}
     - {action: assert_ui_text, value: "Filters, 1 active"}
     - {action: assert_ui_not_text, value: "Kotlin Multiplatform Developer"}
     - {action: tap_text, target: "Filters, 1 active"}

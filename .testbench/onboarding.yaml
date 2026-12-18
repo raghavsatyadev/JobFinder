@@ -1,11 +1,11 @@
 # Adaptive setup guide (ui/onboarding/). Emulator only: every flow clears app data.
-# Steps: goal -> (phone pairing | desktop server | discover tour) -> match profile -> ready.
+# Steps: tour (information only) -> phone pairing (or server check on a computer) -> match profile -> ready.
 # An unpaired phone leaves the guide on the pairing screen, not on Home.
 # "Not now" declines the DevDebug diagnostics consent dialog.
 
-- id: jobfinder_onboarding_phone_branch
+- id: jobfinder_onboarding_phone_walk
   project_id: jobfinder
-  name: "Onboarding - phone pairing branch, all four steps, not shown again"
+  name: "Onboarding - phone, all four steps, not shown again"
   journey: onboarding
   driver: androidworld
   tier: smoke
@@ -19,10 +19,8 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
     - {action: assert_ui_text, value: "Step 1 of 4"}
-    - {action: assert_ui_text, value: "Recommended"}
-    - {action: scroll_to_text, target: "Connect Phone to my Desktop Server"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Connect to your Desktop Server"}
@@ -39,10 +37,10 @@
     - {action: relaunch}
     - {action: tap_text_optional, target: "Not now"}
     - {action: wait_for_ui_text, value: "Pair with your computer"}
-    - {action: assert_ui_not_text, value: "How will you use JobFinder?"}
+    - {action: assert_ui_not_text, value: "Your best job matches, every day"}
   visual_expectations:
     - "Each step shows a progress indicator, a title and a bottom primary button with no clipped text"
-    - "The selected goal card shows its Recommended badge and is only as tall as its text"
+    - "The first step explains the features and asks nothing"
     - "Finishing opens the 'Pair with your computer' screen and the guide does not return after relaunch"
   forbidden_visuals: &forbidden
     - "Blank white or black screen after launch"
@@ -50,9 +48,9 @@
     - "Unhandled error banner or stacktrace visible on screen"
     - "Untranslated resource keys or literal %1$s placeholders on screen"
 
-- id: jobfinder_onboarding_discover_branch_back
+- id: jobfinder_onboarding_back_and_skip
   project_id: jobfinder
-  name: "Onboarding - discover branch, in-app Back, then Skip"
+  name: "Onboarding - in-app Back, then Skip"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -66,26 +64,23 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
-    - {action: scroll_to_text, target: "Discover & Match Jobs on this Device"}
-    - {action: tap_text, target: "Discover & Match Jobs on this Device"}
+    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Today's Top Matches, Zero Clutter"}
+    - {action: scroll_to_text, target: "Connect to your Desktop Server"}
     - {action: tap_text, target: "Back"}
     - {action: wait, value: "1.5"}
-    - {action: assert_ui_text, value: "How will you use JobFinder?"}
+    - {action: assert_ui_text, value: "Your best job matches, every day"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
     - {action: assert_ui_text, value: "Pair with your computer"}
   visual_expectations:
-    - "Choosing 'Discover' changes step 2 to the daily feed walkthrough"
-    - "Back returns to the goal cards and Skip opens the pairing screen"
+    - "Back returns to the first page and Skip opens the pairing screen"
   forbidden_visuals: *forbidden
 
-- id: jobfinder_onboarding_desktop_branch_profile
+- id: jobfinder_onboarding_match_profile
   project_id: jobfinder
-  name: "Onboarding - desktop server branch and match profile dialog"
+  name: "Onboarding - match profile dialog"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -99,12 +94,10 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
-    - {action: scroll_to_text, target: "Set Up Desktop Server + Auto-Scraper"}
-    - {action: tap_text, target: "Set Up Desktop Server + Auto-Scraper"}
+    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Server & Auto-Scraper Ready"}
+    - {action: scroll_to_text, target: "Connect to your Desktop Server"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Personalize Your Matches"}
@@ -118,12 +111,11 @@
     - {action: assert_ui_text, value: "Edit target role"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Desktop Server + Auto-Scraper"}
+    - {action: scroll_to_text, target: "Remote"}
     - {action: tap_text, target: "Pair with computer"}
     - {action: wait, value: "1.5"}
     - {action: assert_ui_text, value: "Pair with your computer"}
   visual_expectations:
-    - "The desktop branch lists server, engine and keyword checks"
     - "Saving a Remote preference marks the profile item done and the summary names it"
   forbidden_visuals: *forbidden
 
@@ -144,17 +136,17 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Try sample jobs"}
     - {action: tap_text, target: "Try sample jobs"}
     - {action: wait, value: "4"}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
-    - {action: assert_ui_not_text, value: "How will you use JobFinder?"}
+    - {action: assert_ui_not_text, value: "Your best job matches, every day"}
     - {action: relaunch}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
-    - {action: assert_ui_not_text, value: "How will you use JobFinder?"}
+    - {action: assert_ui_not_text, value: "Your best job matches, every day"}
   visual_expectations:
     - "After the restart the sample job feed shows under a sample-data banner"
   forbidden_visuals: *forbidden
@@ -176,16 +168,16 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Connect to your Desktop Server"}
     - {action: press_back}
     - {action: wait, value: "1.5"}
     - {action: assert_foreground}
-    - {action: assert_ui_text, value: "How will you use JobFinder?"}
+    - {action: assert_ui_text, value: "Your best job matches, every day"}
   visual_expectations:
-    - "System Back moves to the goal cards and the app stays open"
+    - "System Back moves to the first page and the app stays open"
   forbidden_visuals: *forbidden
 
 - id: jobfinder_onboarding_rerun_from_settings
@@ -204,7 +196,7 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: wait_for_ui_text, value: "Your best job matches, every day"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Try with sample jobs"}
@@ -216,14 +208,14 @@
     - {action: scroll_to_text, target: "Re-run Setup Guide"}
     - {action: tap_text, target: "Re-run Setup Guide"}
     - {action: wait, value: "1.5"}
-    - {action: assert_ui_text, value: "How will you use JobFinder?"}
+    - {action: assert_ui_text, value: "Your best job matches, every day"}
     - {action: tap_text, target: "Continue"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Today's Top Matches, Zero Clutter"}
+    - {action: scroll_to_text, target: "Personalize Your Matches"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
     - {action: assert_ui_text, value: "Top Matches"}
-    - {action: assert_ui_not_text, value: "How will you use JobFinder?"}
+    - {action: assert_ui_not_text, value: "Your best job matches, every day"}
   visual_expectations:
     - "The guide opens full screen from Settings without the tab bar"
     - "Skip closes it and returns to the app (Jobs tab)"

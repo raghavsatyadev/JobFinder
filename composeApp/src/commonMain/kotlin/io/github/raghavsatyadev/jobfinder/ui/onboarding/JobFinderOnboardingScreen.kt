@@ -48,8 +48,8 @@ import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.getKoin
 
 /**
- * Stateful adaptive onboarding screen wired to JobFinder's live platform services (Phone LAN/QR
- * pairing, Desktop server & SetupAssistant, Resume upload, and JobFilterStore).
+ * Stateful onboarding screen wired to JobFinder's live platform services (Phone LAN/QR pairing,
+ * Desktop server & SetupAssistant, Resume upload, and JobFilterStore).
  */
 @Composable
 fun JobFinderOnboardingScreen(
@@ -179,19 +179,6 @@ fun JobFinderOnboardingScreen(
 
   val isPhone = pairing != null
   val isDesktop = desktop != null
-  val defaultGoal =
-    savedSummary.primaryGoalId
-      ?: when {
-        isPhone -> JobFinderOnboardingKeys.GOAL_PHONE_DESKTOP
-        isDesktop -> JobFinderOnboardingKeys.GOAL_DESKTOP_SERVER
-        else -> JobFinderOnboardingKeys.GOAL_DISCOVER
-      }
-
-  val initialAnswers =
-    remember(savedSummary, defaultGoal) {
-      savedSummary.answers.withOption(JobFinderOnboardingKeys.STEP_GOAL, defaultGoal)
-    }
-
   val liveState =
     JobFinderOnboardingLiveState(
       isPhone = isPhone,
@@ -288,7 +275,7 @@ fun JobFinderOnboardingScreen(
 
   JobFinderOnboardingContent(
     liveState = liveState,
-    initialAnswers = initialAnswers,
+    initialAnswers = savedSummary.answers,
     actions = actions,
     onComplete = { finalAnswers ->
       val enriched =
@@ -300,10 +287,9 @@ fun JobFinderOnboardingScreen(
       val summary =
         OnboardingSummary(
           hasCompletedOnboarding = true,
-          primaryGoalId = enriched.selectedOption(JobFinderOnboardingKeys.STEP_GOAL),
           completedStepIds =
             listOf(
-              JobFinderOnboardingKeys.STEP_GOAL,
+              JobFinderOnboardingKeys.STEP_TOUR,
               JobFinderOnboardingKeys.STEP_MATCH_PROFILE,
               JobFinderOnboardingKeys.STEP_READY,
             ),
@@ -342,9 +328,7 @@ fun JobFinderOnboardingScreen(
   }
 }
 
-/**
- * Stateless JobFinder adaptive onboarding scaffold, for [JobFinderOnboardingScreen] and previews.
- */
+/** Stateless JobFinder onboarding scaffold, for [JobFinderOnboardingScreen] and previews. */
 @Composable
 internal fun JobFinderOnboardingContent(
   liveState: JobFinderOnboardingLiveState,
@@ -368,14 +352,8 @@ internal fun JobFinderOnboardingContent(
     )
 
   val flowState =
-    rememberOnboardingFlowState(initialAnswers = initialAnswers, onComplete = onComplete) { answers
-      ->
-      buildJobFinderOnboardingSteps(
-        answers = answers,
-        live = liveState,
-        icons = icons,
-        actions = actions,
-      )
+    rememberOnboardingFlowState(initialAnswers = initialAnswers, onComplete = onComplete) {
+      buildJobFinderOnboardingSteps(live = liveState, icons = icons, actions = actions)
     }
 
   OnboardingFlowScaffold(
@@ -404,12 +382,6 @@ private fun JobFinderOnboardingPhoneLightPreview() {
   PreviewHost(darkTheme = false) {
     JobFinderOnboardingContent(
       liveState = JobFinderOnboardingLiveState(isPhone = true, isDesktop = false),
-      initialAnswers =
-        OnboardingAnswers()
-          .withOption(
-            JobFinderOnboardingKeys.STEP_GOAL,
-            JobFinderOnboardingKeys.GOAL_PHONE_DESKTOP,
-          ),
       onSkip = {},
     )
   }
@@ -436,12 +408,6 @@ private fun JobFinderOnboardingDesktopDarkPreview() {
           targetRole = "Senior Kotlin Engineer",
           workModeId = JobFinderOnboardingKeys.WORK_MODE_REMOTE,
         ),
-      initialAnswers =
-        OnboardingAnswers()
-          .withOption(
-            JobFinderOnboardingKeys.STEP_GOAL,
-            JobFinderOnboardingKeys.GOAL_DESKTOP_SERVER,
-          ),
       onSkip = {},
     )
   }

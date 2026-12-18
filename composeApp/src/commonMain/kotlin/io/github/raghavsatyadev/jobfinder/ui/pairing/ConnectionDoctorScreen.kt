@@ -379,7 +379,7 @@ fun ConnectionBanner(computer: String, onFix: () -> Unit, modifier: Modifier = M
         stringResource(Res.string.connection_banner_title, computer),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onErrorContainer,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f),
       )

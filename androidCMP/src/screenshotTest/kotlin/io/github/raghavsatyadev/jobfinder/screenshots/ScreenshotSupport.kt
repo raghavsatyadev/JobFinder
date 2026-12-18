@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.jobfinder.screenshots
 
 import android.content.res.Configuration
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -79,7 +80,7 @@ fun ScreenshotHost(
   KoinApplicationPreview(
     application = { modules(listOf(appModule, fakeRepositoriesModule(backend)) + extraModules) }
   ) {
-    AppTheme {
+    AppTheme(darkTheme = isSystemInDarkTheme()) {
       Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
     }
   }

@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.animation.AnimatedVisibility
@@ -10,6 +8,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,8 +20,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -64,9 +61,6 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_search_filled
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_archive_all
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_delete_all
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_refresh
-import io.github.raghavsatyadev.jobfinder.resources.jobs_filters
-import io.github.raghavsatyadev.jobfinder.resources.jobs_filters_active
-import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_search_toggle
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_subtitle_count
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_subtitle_jobs
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_applied
@@ -92,6 +86,9 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
+/** Below this Refresh and Filters move into the overflow menu, so the title keeps its room. */
+private val HERO_ONE_ROW_MIN_WIDTH = 480.dp
+
 /**
  * Calm, hero-focused header for the Home screen: keeps Today's Top Matched Jobs + 1-tap Refresh &
  * Search front and center, while tucking Sort, Archived/Filtered views, and bulk actions cleanly
@@ -109,7 +106,6 @@ internal fun JobsHeroHeader(
 ) {
   var searchExpanded by rememberSaveable { mutableStateOf(state.searchText.isNotEmpty()) }
   val showSearch = searchExpanded || state.searchText.isNotEmpty()
-  val offline = LocalComputerOffline.current
 
   val heroTitle =
     when {
@@ -133,47 +129,28 @@ internal fun JobsHeroHeader(
       modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    // Row 1: Calm hero title + 1-tap Refresh, Search, Filter, Theme, Overflow
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = heroTitle,
-          style = MaterialTheme.typography.headlineSmall,
-          fontWeight = FontWeight.SemiBold,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.semantics { heading() },
-        )
-        Text(
-          text = subtitle,
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
-
-      IconTooltip(stringResource(Res.string.jobs_action_refresh)) {
-        FilledTonalIconButton(
-          onClick = { onEvent(JobsListEvent.Refresh) },
-          enabled = !offline && !state.refreshing,
-          shapes = IconButtonDefaults.shapes(),
-        ) {
-          Icon(
-            vectorResource(Res.drawable.ic_refresh),
-            contentDescription = stringResource(Res.string.jobs_action_refresh),
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+      val narrow = maxWidth < HERO_ONE_ROW_MIN_WIDTH
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = heroTitle,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.semantics { heading() },
           )
+          HeroSubtitle(subtitle, maxLines = if (narrow) 2 else 1)
         }
-      }
-
-      val searchLabel = stringResource(Res.string.jobs_hero_search_toggle)
-      IconTooltip(searchLabel) {
-        IconButton(
-          onClick = {
+        if (!narrow) HeroRefreshAction(state, onRefresh = { onEvent(JobsListEvent.Refresh) })
+        HeroSearchAction(
+          showSearch = showSearch,
+          onToggle = {
             if (showSearch) {
               searchExpanded = false
               if (state.searchText.isNotEmpty()) onEvent(JobsListEvent.Search(""))
@@ -182,39 +159,16 @@ internal fun JobsHeroHeader(
               searchExpanded = true
             }
           },
-          shapes = IconButtonDefaults.shapes(),
-        ) {
-          Icon(
-            vectorResource(
-              if (showSearch) Res.drawable.ic_close_filled else Res.drawable.ic_search_filled
-            ),
-            contentDescription = searchLabel,
-          )
-        }
+        )
+        if (!narrow) HeroFilterAction(state, onOpenFilters)
+        ThemeToggleButton()
+        HeroOverflowMenu(
+          state = state,
+          onEvent = onEvent,
+          onConfirmBulk = onConfirmBulk,
+          onOpenFilters = onOpenFilters.takeIf { narrow },
+        )
       }
-
-      val filterLabel =
-        if (state.activeFilterCount > 0)
-          stringResource(Res.string.jobs_filters_active, state.activeFilterCount)
-        else stringResource(Res.string.jobs_filters)
-      IconTooltip(filterLabel) {
-        IconButton(
-          onClick = onOpenFilters,
-          shapes = IconButtonDefaults.shapes(),
-          modifier = Modifier.semantics { contentDescription = filterLabel },
-        ) {
-          BadgedBox(
-            badge = {
-              if (state.activeFilterCount > 0) Badge { Text("${state.activeFilterCount}") }
-            }
-          ) {
-            Icon(vectorResource(Res.drawable.ic_filter_list_filled), contentDescription = null)
-          }
-        }
-      }
-
-      ThemeToggleButton()
-      HeroOverflowMenu(state = state, onEvent = onEvent, onConfirmBulk = onConfirmBulk)
     }
 
     // Expandable Search bar (on-demand so the hero feed stays calm)
@@ -319,6 +273,8 @@ private fun HeroOverflowMenu(
   state: JobsListUiState,
   onEvent: (JobsListEvent) -> Unit,
   onConfirmBulk: (JobStatus) -> Unit,
+  /** Set on narrow screens, where Refresh and Filters live in this menu. */
+  onOpenFilters: (() -> Unit)? = null,
 ) {
   var open by remember { mutableStateOf(false) }
   val online = !LocalComputerOffline.current
@@ -336,13 +292,36 @@ private fun HeroOverflowMenu(
   Box {
     IconTooltip(stringResource(Res.string.jobs_more_actions)) {
       IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
-        Icon(
-          vectorResource(Res.drawable.ic_more_vert_filled),
-          contentDescription = stringResource(Res.string.jobs_more_actions),
-        )
+        BadgedBox(badge = { if (onOpenFilters != null && state.activeFilterCount > 0) Badge() }) {
+          Icon(
+            vectorResource(Res.drawable.ic_more_vert_filled),
+            contentDescription = stringResource(Res.string.jobs_more_actions),
+          )
+        }
       }
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+      if (onOpenFilters != null) {
+        DropdownMenuItem(
+          text = { Text(stringResource(Res.string.jobs_action_refresh)) },
+          leadingIcon = { Icon(vectorResource(Res.drawable.ic_refresh), null) },
+          enabled = online && !state.refreshing,
+          onClick = {
+            open = false
+            onEvent(JobsListEvent.Refresh)
+          },
+        )
+        DropdownMenuItem(
+          text = { Text(filterLabel(state)) },
+          leadingIcon = { Icon(vectorResource(Res.drawable.ic_filter_list_filled), null) },
+          onClick = {
+            open = false
+            onOpenFilters()
+          },
+        )
+        HorizontalDivider()
+      }
+
       // Secondary views tucked away cleanly
       DropdownMenuItem(
         text = { Text(stringResource(Res.string.jobs_hero_view_archived, archivedCount)) },

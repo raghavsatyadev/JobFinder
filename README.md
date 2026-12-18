@@ -57,7 +57,7 @@ Help me install and set up JobFinder: https://github.com/raghavsatyadev/JobFinde
    - **Windows 10 / 11:** `.msi` installer (runs the local Desktop Server and job watcher)
    - **Linux (preview):** `.deb` package
    - **Android 8+:** `.apk` package (companion Phone Client that pairs with your Desktop Server over Wi-Fi; GitHub Release APKs include in-app update checks)
-2. First launch walks you through adaptive onboarding tailored to your device: configure searches and local/online AI on your computer, or pair your phone over LAN discovery / QR code (or explore with sample jobs first).
+2. First launch walks you through a short setup guide for your device: configure searches and local/online AI on your computer, or pair your phone over LAN discovery / QR code (or explore with sample jobs first).
 3. Follow the **[Get Started Guide](docs/guides/getting-started.md)** for details (takes about 5 minutes).
 
 **Permissions:** Android uses local network access to discover and sync with your Desktop Server over Wi-Fi, optional camera access if you scan the pairing QR code, and optional notifications for new matches. Opt-in local crash/bug diagnostics stay on-device unless you choose to attach them to a GitHub issue.
