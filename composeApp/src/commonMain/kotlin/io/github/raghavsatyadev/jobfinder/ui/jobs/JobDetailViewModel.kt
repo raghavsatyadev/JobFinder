@@ -421,19 +421,26 @@ class JobDetailViewModel(
     saveLabels(listOfNotNull(label) + job.labels.filter { it == JobLabel.STARRED })
   }
 
+  private var labelsJob: kotlinx.coroutines.Job? = null
+
   private fun saveLabels(labels: List<JobLabel>) {
     val job = _state.value.job ?: return
     if (job.labels == labels) return
-    // Show the new label at once; put the old one back if saving fails.
+    val previousLabels = job.labels
+    // Show the new label at once; serialize saves so an earlier failure cannot roll back a newer
+    // choice.
     _state.update { it.copy(job = job.copy(labels = labels)) }
-    viewModelScope.launch {
+    labelsJob?.cancel()
+    labelsJob = viewModelScope.launch {
       try {
         val updated = jobs.updateLabels(jobId, labels)
         if (updated != null) changes.publish(JobChange.Updated(updated))
       } catch (e: CancellationException) {
         throw e
       } catch (_: Exception) {
-        _state.update { s -> s.copy(job = s.job?.copy(labels = job.labels)) }
+        _state.update { s ->
+          if (s.job?.labels == labels) s.copy(job = s.job.copy(labels = previousLabels)) else s
+        }
         _effects.trySend(JobDetailEffect.Message(JobsMessage.Failed))
       }
     }

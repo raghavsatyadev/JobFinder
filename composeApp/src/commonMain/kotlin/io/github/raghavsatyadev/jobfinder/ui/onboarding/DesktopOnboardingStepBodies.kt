@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -25,7 +26,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -159,8 +165,29 @@ internal fun ResumeImportStepBody(
         }
       }
       if (resume != null) {
+        var confirmRemove by remember { mutableStateOf(false) }
+        if (confirmRemove) {
+          AlertDialog(
+            onDismissRequest = { confirmRemove = false },
+            title = { Text(stringResource(Res.string.onboarding_resume_remove) + "?") },
+            text = { Text("This removes your saved resume and clears cached ATS reviews.") },
+            confirmButton = {
+              TextButton(
+                onClick = {
+                  confirmRemove = false
+                  actions.onRemoveResume()
+                }
+              ) {
+                Text(stringResource(Res.string.onboarding_resume_remove), color = colors.error)
+              }
+            },
+            dismissButton = {
+              TextButton(onClick = { confirmRemove = false }) { Text("Cancel") }
+            },
+          )
+        }
         OutlinedButton(
-          onClick = actions.onRemoveResume,
+          onClick = { confirmRemove = true },
           enabled = !live.resumeUploading,
           shapes = ButtonDefaults.shapes(),
         ) {

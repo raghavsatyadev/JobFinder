@@ -240,6 +240,7 @@ fun JobFinderOnboardingScreen(
         pairingJob?.cancel()
         pairingBusy = false
         approvalCode = null
+        pairingError = null
       },
       onCheckPhoneConnection = { checkTrigger++ },
       onOpenWifiSettings = { doctor?.openWifiSettings() },

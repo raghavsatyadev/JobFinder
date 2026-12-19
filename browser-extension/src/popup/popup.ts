@@ -22,8 +22,13 @@ async function init(): Promise<void> {
 
   retry.addEventListener('click', async () => {
     retry.disabled = true;
-    renderStatus(status, await reconnect());
-    retry.disabled = false;
+    try {
+      renderStatus(status, await reconnect());
+    } catch {
+      renderStatus(status, { state: 'app_not_running', detail: 'Could not reconnect. Try again.' });
+    } finally {
+      retry.disabled = false;
+    }
   });
   byId('open-options').addEventListener('click', () => void chrome.runtime.openOptionsPage());
 
@@ -37,19 +42,27 @@ async function init(): Promise<void> {
   siteToggle.checked = await isSiteOn(site);
   siteToggle.addEventListener('change', async () => {
     siteToggle.disabled = true;
-    if (siteToggle.checked) siteToggle.checked = await turnSiteOn(site);
-    else await turnSiteOff(site);
-    siteToggle.disabled = false;
-    await showJob(tabId, url, siteToggle.checked);
-    formSection.hidden = !siteToggle.checked;
+    try {
+      if (siteToggle.checked) siteToggle.checked = await turnSiteOn(site);
+      else await turnSiteOff(site);
+      await showJob(tabId, url, siteToggle.checked);
+      formSection.hidden = !siteToggle.checked;
+    } finally {
+      siteToggle.disabled = false;
+    }
   });
 
   formSection.hidden = !siteToggle.checked;
   autofill.addEventListener('click', async () => {
     autofill.disabled = true;
     autofillResult.textContent = 'Filling the form…';
-    autofillResult.textContent = describeAutofill(await autofillTab(tabId));
-    autofill.disabled = false;
+    try {
+      autofillResult.textContent = describeAutofill(await autofillTab(tabId));
+    } catch {
+      autofillResult.textContent = 'Could not fill this page. Refresh and try again.';
+    } finally {
+      autofill.disabled = false;
+    }
   });
 
   onTabJobChange(tabId, (job) => renderJob(job?.url === url ? job : undefined));

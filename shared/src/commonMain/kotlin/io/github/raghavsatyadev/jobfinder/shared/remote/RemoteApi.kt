@@ -51,16 +51,22 @@ class RemoteApi(val http: HttpClient, private val endpoint: () -> RemoteEndpoint
     configure: HttpRequestBuilder.() -> Unit = {},
   ): T {
     val target = requireEndpoint()
+    val httpResponse =
+      try {
+        http.request {
+          this.method = method
+          url("${target.baseUrl.trimEnd('/')}/v1$path")
+          bearerAuth(target.token)
+          configure()
+        }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        throw DesktopUnreachableException(e)
+      }
     val text =
       try {
-        http
-          .request {
-            this.method = method
-            url("${target.baseUrl.trimEnd('/')}/v1$path")
-            bearerAuth(target.token)
-            configure()
-          }
-          .bodyAsText()
+        httpResponse.bodyAsText()
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
@@ -70,17 +76,29 @@ class RemoteApi(val http: HttpClient, private val endpoint: () -> RemoteEndpoint
       try {
         ApiJson.decodeFromString(BaseResponse.serializer(result), text)
       } catch (e: SerializationException) {
-        throw ApiFailure(ApiErrorCode.INTERNAL, "The desktop app sent an unexpected answer.")
+        throw unexpectedOrHttpError(httpResponse.status.value)
       } catch (e: IllegalArgumentException) {
-        throw ApiFailure(ApiErrorCode.INTERNAL, "The desktop app sent an unexpected answer.")
+        throw unexpectedOrHttpError(httpResponse.status.value)
       }
     if (!response.success) {
       val code = response.code ?: ApiErrorCode.INTERNAL
       throw ApiFailure(code, response.message ?: code.defaultMessage)
     }
-    @Suppress("UNCHECKED_CAST")
-    return response.data ?: (Unit as? T) ?: throw ApiFailure(ApiErrorCode.INTERNAL)
+    response.data?.let {
+      return it
+    }
+    @Suppress("UNCHECKED_CAST") if (result == Unit.serializer()) return Unit as T
+    throw ApiFailure(ApiErrorCode.INTERNAL, "The desktop app returned no data.")
   }
+
+  private fun unexpectedOrHttpError(status: Int): ApiFailure =
+    when (status) {
+      401,
+      403 -> ApiFailure(ApiErrorCode.UNAUTHORIZED)
+      in 500..599 ->
+        ApiFailure(ApiErrorCode.UNAVAILABLE, "The desktop app returned an error (HTTP $status).")
+      else -> ApiFailure(ApiErrorCode.INTERNAL, "The desktop app sent an unexpected answer.")
+    }
 
   suspend fun <T> get(
     path: String,
