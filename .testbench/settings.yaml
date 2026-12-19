@@ -26,6 +26,7 @@
     - {action: tap_text, target: "Light"}
     - {action: wait, value: "1.5"}
     - {action: relaunch}
+    - {action: tap_text_optional, target: "Not now"}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
     - {action: wait, value: "1.5"}
     # "Dark" only exists if the light choice was saved.

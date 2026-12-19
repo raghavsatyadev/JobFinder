@@ -104,6 +104,7 @@
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
     - {action: assert_ui_not_text, value: "Read your job matches on your phone"}
     - {action: relaunch}
+    - {action: tap_text_optional, target: "Not now"}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
     - {action: assert_ui_not_text, value: "Read your job matches on your phone"}
   visual_expectations:
