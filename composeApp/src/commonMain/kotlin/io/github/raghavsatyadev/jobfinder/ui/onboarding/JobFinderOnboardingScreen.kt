@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -38,6 +39,8 @@ import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheck
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
 import io.github.raghavsatyadev.jobfinder.ui.platform.FoundComputer
+import io.github.raghavsatyadev.jobfinder.ui.platform.LocalModels
+import io.github.raghavsatyadev.jobfinder.ui.platform.ModelTier
 import io.github.raghavsatyadev.jobfinder.ui.platform.NotificationPermission
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingInfo
 import io.github.raghavsatyadev.jobfinder.ui.platform.PhonePairing
@@ -72,6 +75,7 @@ fun JobFinderOnboardingScreen(
   val notifications = remember(koin) { koin.getOrNull<NotificationPermission>() }
   val desktop = remember(koin) { koin.getOrNull<DesktopFeatures>() }
   val setupAssistant = remember(koin) { koin.getOrNull<SetupAssistant>() }
+  val models = remember(koin) { koin.getOrNull<LocalModels>() }
   val ats = remember(koin) { koin.getOrNull<AtsRepository>() }
   val filePicker = remember(koin) { koin.getOrNull<FilePicker>() }
   val sampleMode = remember(koin) { koin.getOrNull<SampleMode>() }
@@ -136,6 +140,23 @@ fun JobFinderOnboardingScreen(
     (setupAssistant?.steps ?: remember { MutableStateFlow(emptyList()) })
       .collectAsStateWithLifecycle()
 
+  val modelTooBig by
+    produceState(false, models) {
+      value =
+        try {
+          when (models?.profile()?.tier) {
+            ModelTier.MEDIUM,
+            ModelTier.SMALL,
+            ModelTier.ONLINE -> true
+            else -> false
+          }
+        } catch (e: CancellationException) {
+          throw e
+        } catch (_: Exception) {
+          false
+        }
+    }
+
   var resumeInfo by remember { mutableStateOf<ResumeInfo?>(null) }
   var resumeUploading by remember { mutableStateOf(false) }
   var resumeError by remember { mutableStateOf<String?>(null) }
@@ -199,6 +220,8 @@ fun JobFinderOnboardingScreen(
       notificationsPermanentlyDenied = notificationsDenied,
       desktopPairing = desktopPairing,
       setupSteps = setupSteps,
+      modelBytes = setupAssistant?.modelBytes,
+      modelTooBig = modelTooBig,
       resumeInfo = resumeInfo,
       resumeUploading = resumeUploading,
       resumeError = resumeError,

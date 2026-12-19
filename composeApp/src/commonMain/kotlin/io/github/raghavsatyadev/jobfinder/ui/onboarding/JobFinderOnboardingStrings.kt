@@ -12,14 +12,18 @@ import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_ai_online
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_ai_ready
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_ai_start
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_ai_title
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_ai_too_big
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_ai_working
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_after_ollama
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_checking
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_download
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_downloading
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_missing
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_preparing
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_ready
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_size
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_title
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_model_waiting
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_server_checking
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_server_fix_network
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_check_server_listening
@@ -74,6 +78,10 @@ import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_tour_title
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_ready_subtitle
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_resume_subtitle
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_resume_title
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_ai
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_ai_not_ready
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_ai_ready
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_ai_working
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_computer
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_computer_none
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_notifications
@@ -85,9 +93,6 @@ import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_phone_unp
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_resume
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_resume_none
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_resume_value
-import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_server
-import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_server_not_ready
-import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_server_ready
 import io.github.raghavsatyadev.jobfinder.resources.pairing_error_address
 import io.github.raghavsatyadev.jobfinder.resources.pairing_error_busy
 import io.github.raghavsatyadev.jobfinder.resources.pairing_error_code
@@ -142,6 +147,10 @@ internal data class JobFinderOnboardingStrings(
   val checkModelReady: String,
   val checkModelMissing: String,
   val checkModelDownload: String,
+  val checkModelSize: (String) -> String,
+  val checkModelAfterOllama: (String) -> String,
+  val checkModelWaiting: String,
+  val checkAiTooBig: String,
   val checksDoneTitle: String,
   val checksDoneBody: String,
   val desktopPairTitle: String,
@@ -152,9 +161,10 @@ internal data class JobFinderOnboardingStrings(
   val summaryResume: String,
   val summaryResumeValue: (String, Int) -> String,
   val summaryResumeNone: String,
-  val summaryServer: String,
-  val summaryServerReady: String,
-  val summaryServerNotReady: String,
+  val summaryAi: String,
+  val summaryAiReady: String,
+  val summaryAiNotReady: String,
+  val summaryAiWorking: String,
   val summaryPhone: String,
   val summaryPhonePaired: String,
   val summaryPhoneUnpaired: String,
@@ -197,6 +207,9 @@ internal fun rememberOnboardingStrings(): JobFinderOnboardingStrings {
     stringResource(Res.string.onboarding_check_server_listening, "__URL__")
   val modelDownloadingPattern =
     stringResource(Res.string.onboarding_check_model_downloading, "__DONE__", "__TOTAL__")
+  val modelSizePattern = stringResource(Res.string.onboarding_check_model_size, "__TOTAL__")
+  val modelAfterOllamaPattern =
+    stringResource(Res.string.onboarding_check_model_after_ollama, "__TOTAL__")
   val resumeTemplate =
     stringResource(Res.string.onboarding_summary_resume_value, "__NAME__", 987654321)
 
@@ -243,6 +256,10 @@ internal fun rememberOnboardingStrings(): JobFinderOnboardingStrings {
     checkModelReady = stringResource(Res.string.onboarding_check_model_ready),
     checkModelMissing = stringResource(Res.string.onboarding_check_model_missing),
     checkModelDownload = stringResource(Res.string.onboarding_check_model_download),
+    checkModelSize = { total -> modelSizePattern.replace("__TOTAL__", total) },
+    checkModelAfterOllama = { total -> modelAfterOllamaPattern.replace("__TOTAL__", total) },
+    checkModelWaiting = stringResource(Res.string.onboarding_check_model_waiting),
+    checkAiTooBig = stringResource(Res.string.onboarding_check_ai_too_big),
     checksDoneTitle = stringResource(Res.string.onboarding_checks_done_title),
     checksDoneBody = stringResource(Res.string.onboarding_checks_done_body),
     desktopPairTitle = stringResource(Res.string.onboarding_desktop_pair_title),
@@ -255,9 +272,10 @@ internal fun rememberOnboardingStrings(): JobFinderOnboardingStrings {
       resumeTemplate.replace("987654321", words.toString()).replace("__NAME__", name)
     },
     summaryResumeNone = stringResource(Res.string.onboarding_summary_resume_none),
-    summaryServer = stringResource(Res.string.onboarding_summary_server),
-    summaryServerReady = stringResource(Res.string.onboarding_summary_server_ready),
-    summaryServerNotReady = stringResource(Res.string.onboarding_summary_server_not_ready),
+    summaryAi = stringResource(Res.string.onboarding_summary_ai),
+    summaryAiReady = stringResource(Res.string.onboarding_summary_ai_ready),
+    summaryAiNotReady = stringResource(Res.string.onboarding_summary_ai_not_ready),
+    summaryAiWorking = stringResource(Res.string.onboarding_summary_ai_working),
     summaryPhone = stringResource(Res.string.onboarding_summary_phone),
     summaryPhonePaired = stringResource(Res.string.onboarding_summary_phone_paired),
     summaryPhoneUnpaired = stringResource(Res.string.onboarding_summary_phone_unpaired),

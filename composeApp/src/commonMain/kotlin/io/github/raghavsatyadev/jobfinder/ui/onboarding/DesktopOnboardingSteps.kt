@@ -6,6 +6,7 @@ import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSummaryHighlight
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingTask
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupProblem
+import io.github.raghavsatyadev.jobfinder.ui.platform.SetupStep
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupStepKind
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupStepState
 import io.github.raghavsatyadev.jobfinder.ui.setup.gigabytes
@@ -79,10 +80,10 @@ private fun desktopChecksStep(
     required = false,
     onEnter = actions.onCheckDesktopServer,
     tasks =
-      listOf(
+      listOfNotNull(
         buildServerTask(live, actions, strings),
         buildOllamaTask(live, actions, strings),
-        buildModelTask(live, actions, strings),
+        buildModelTask(live, actions, strings).takeUnless { live.skipsLocalModel },
       ),
     completedTitle = strings.checksDoneTitle,
     completedMessage = strings.checksDoneBody,
@@ -150,14 +151,16 @@ private fun buildServerTask(
     (network != null && network.state != SetupStepState.DONE) ||
       (firewall != null && firewall.state != SetupStepState.DONE)
   if (lanBlocked) {
-    val problem =
-      firewall?.takeIf { it.state != SetupStepState.DONE }?.problem
-        ?: network?.takeIf { it.state != SetupStepState.DONE }?.problem
-    val reason = problem?.let { strings.problemMessages[it] } ?: strings.checkServerNetworkBlocked
+    val blocked =
+      firewall?.takeIf { it.state != SetupStepState.DONE }
+        ?: network?.takeIf { it.state != SetupStepState.DONE }
+    val reason =
+      blocked?.problem?.let { strings.problemMessages[it] } ?: strings.checkServerNetworkBlocked
     return OnboardingTask(
       id = "sync_server",
       title = strings.checkServerTitle,
-      status = OnboardingSetupStatus.NeedsAttention(reason),
+      detail = reason,
+      status = blocked.todoStatus(reason),
       actionLabel = strings.checkServerFixNetwork,
       onAction = actions.onFixDesktopNetworkAndFirewall,
     )
@@ -216,6 +219,14 @@ private fun buildOllamaTask(
       )
     SetupStepState.TODO,
     SetupStepState.FAILED -> {
+      if (live.modelTooBig) {
+        return OnboardingTask(
+          id = "ai_reachable",
+          title = strings.checkAiTitle,
+          detail = strings.checkAiTooBig,
+          status = OnboardingSetupStatus.Pending,
+        )
+      }
       val reason = ollama.problem?.let { strings.problemMessages[it] } ?: strings.checkAiChecking
       val label =
         when (ollama.problem) {
@@ -223,10 +234,19 @@ private fun buildOllamaTask(
           SetupProblem.OLLAMA_STOPPED -> strings.checkAiStart
           else -> strings.actionRetry
         }
+      // Both buttons go straight on to the model download, so its size belongs beside them.
+      val download =
+        live.modelBytes
+          ?.takeIf {
+            ollama.problem == SetupProblem.OLLAMA_MISSING ||
+              ollama.problem == SetupProblem.OLLAMA_STOPPED
+          }
+          ?.let { strings.checkModelAfterOllama(wholeGigabytes(it)) }
       OnboardingTask(
         id = "ai_reachable",
         title = strings.checkAiTitle,
-        status = OnboardingSetupStatus.NeedsAttention(reason),
+        detail = listOfNotNull(reason, download).joinToString(" "),
+        status = ollama.todoStatus(reason),
         actionLabel = label,
         onAction = { actions.onActDesktopStep(SetupStepKind.OLLAMA) },
       )
@@ -286,20 +306,51 @@ private fun buildModelTask(
     }
     SetupStepState.TODO,
     SetupStepState.FAILED -> {
-      val reason = model.problem?.let { strings.problemMessages[it] } ?: strings.checkModelMissing
+      val size = live.modelBytes?.let(::wholeGigabytes)
+      val ollama = live.setupSteps.firstOrNull { it.kind == SetupStepKind.OLLAMA }
+      if (model.state == SetupStepState.TODO && ollama?.state != SetupStepState.DONE) {
+        return OnboardingTask(
+          id = "ai_model",
+          title = strings.checkModelTitle,
+          detail = strings.checkModelWaiting,
+          status = OnboardingSetupStatus.Pending,
+        )
+      }
+      val reason =
+        model.problem?.let { strings.problemMessages[it] }
+          ?: size?.let(strings.checkModelSize)
+          ?: strings.checkModelMissing
       val label =
         if (model.state == SetupStepState.FAILED) strings.actionRetry
         else strings.checkModelDownload
       OnboardingTask(
         id = "ai_model",
         title = strings.checkModelTitle,
-        status = OnboardingSetupStatus.NeedsAttention(reason),
+        detail = reason,
+        status = model.todoStatus(reason),
         actionLabel = label,
         onAction = { actions.onActDesktopStep(SetupStepKind.MODEL) },
       )
     }
   }
 }
+
+private fun wholeGigabytes(bytes: Long): String = ((bytes + 500_000_000) / 1_000_000_000).toString()
+
+/** Something nobody has done yet is not an error; only a failed or blocked step is. */
+private fun SetupStep?.todoStatus(reason: String): OnboardingSetupStatus =
+  if (this?.state == SetupStepState.TODO && problem != SetupProblem.BLOCKED_BY_FIREWALL)
+    OnboardingSetupStatus.Pending
+  else OnboardingSetupStatus.NeedsAttention(reason)
+
+/** The model does not fit and Ollama is not there either: offering the download would not help. */
+private val JobFinderOnboardingLiveState.skipsLocalModel: Boolean
+  get() =
+    modelTooBig &&
+      setupSteps.any {
+        it.kind == SetupStepKind.OLLAMA &&
+          (it.state == SetupStepState.TODO || it.state == SetupStepState.FAILED)
+      }
 
 private fun progressFraction(done: Long?, total: Long?): Float? =
   if (done != null && total != null && total > 0) (done.toFloat() / total).coerceIn(0f, 1f)
@@ -324,16 +375,6 @@ private fun desktopPhoneLinkStep(
     )
   }
 
-/** The checks listed on the AI and phone access page; saved searches are set up elsewhere. */
-private val SHOWN_CHECKS =
-  setOf(
-    SetupStepKind.SERVER,
-    SetupStepKind.NETWORK,
-    SetupStepKind.FIREWALL,
-    SetupStepKind.OLLAMA,
-    SetupStepKind.MODEL,
-  )
-
 private fun desktopReadyStep(
   live: JobFinderOnboardingLiveState,
   icons: JobFinderOnboardingIcons,
@@ -342,8 +383,17 @@ private fun desktopReadyStep(
   val resumeValue =
     live.resumeInfo?.let { strings.summaryResumeValue(it.fileName, it.words) }
       ?: strings.summaryResumeNone
-  val checks = live.setupSteps.filter { it.kind in SHOWN_CHECKS }
-  val ready = checks.isNotEmpty() && checks.all { it.state == SetupStepState.DONE }
+  val aiSteps =
+    live.setupSteps.filter { it.kind == SetupStepKind.OLLAMA || it.kind == SetupStepKind.MODEL }
+  val aiReady = aiSteps.isNotEmpty() && aiSteps.all { it.state == SetupStepState.DONE }
+  val aiValue =
+    when {
+      aiReady -> strings.summaryAiReady
+      aiSteps.any { it.state == SetupStepState.WORKING } -> strings.summaryAiWorking
+      else -> strings.summaryAiNotReady
+    }
+  // A score compares a job with the resume, so it needs both.
+  val ready = aiReady && live.resumeInfo != null
   val phoneValue =
     if (live.desktopPhonePaired) strings.summaryPhonePaired else strings.summaryPhoneUnpaired
 
@@ -361,9 +411,9 @@ private fun desktopReadyStep(
           icons.resume.takeIf { live.resumeInfo != null },
         ),
         OnboardingSummaryHighlight(
-          strings.summaryServer,
-          if (ready) strings.summaryServerReady else strings.summaryServerNotReady,
-          icons.radar.takeIf { ready },
+          strings.summaryAi,
+          aiValue,
+          icons.radar.takeIf { aiReady },
         ),
         OnboardingSummaryHighlight(
           strings.summaryPhone,

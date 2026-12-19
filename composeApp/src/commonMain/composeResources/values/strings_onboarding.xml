@@ -68,6 +68,10 @@
     <string name="onboarding_check_model_preparing">Preparing the model.</string>
     <string name="onboarding_check_model_ready">The model is downloaded.</string>
     <string name="onboarding_check_model_missing">The model is not downloaded yet.</string>
+    <string name="onboarding_check_model_size">About %1$s GB to download, once. You can keep going while it downloads.</string>
+    <string name="onboarding_check_model_after_ollama">The AI model then downloads by itself if it isn’t here yet, about %1$s GB.</string>
+    <string name="onboarding_check_model_waiting">Waiting for Ollama.</string>
+    <string name="onboarding_check_ai_too_big">JobFinder’s AI model is too big for this computer. Choose an online model in Settings → AI after this guide.</string>
     <string name="onboarding_check_model_download">Download model</string>
     <string name="onboarding_checks_done_title">AI and phone access are ready</string>
     <string name="onboarding_checks_done_body">JobFinder can score jobs and connect to your phone.</string>
@@ -88,9 +92,10 @@
     <string name="onboarding_summary_resume">Resume</string>
     <string name="onboarding_summary_resume_value">%1$s (%2$d words)</string>
     <string name="onboarding_summary_resume_none">Not imported yet</string>
-    <string name="onboarding_summary_server">AI and phone access</string>
-    <string name="onboarding_summary_server_not_ready">Not ready yet</string>
-    <string name="onboarding_summary_server_ready">Ready</string>
+    <string name="onboarding_summary_ai">AI scoring</string>
+    <string name="onboarding_summary_ai_not_ready">Not set up yet</string>
+    <string name="onboarding_summary_ai_ready">Ready</string>
+    <string name="onboarding_summary_ai_working">Setting up in the background</string>
     <string name="onboarding_summary_phone">Phone</string>
     <string name="onboarding_summary_phone_paired">Paired</string>
     <string name="onboarding_summary_phone_unpaired">Not paired yet</string>

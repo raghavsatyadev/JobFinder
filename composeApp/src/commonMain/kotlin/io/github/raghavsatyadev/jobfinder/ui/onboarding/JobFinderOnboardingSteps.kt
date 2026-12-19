@@ -29,6 +29,10 @@ data class JobFinderOnboardingLiveState(
   val notificationsPermanentlyDenied: Boolean = false,
   val desktopPairing: PairingInfo? = null,
   val setupSteps: List<SetupStep> = emptyList(),
+  /** About how much the AI model download is; `null` until known. */
+  val modelBytes: Long? = null,
+  /** The model does not fit this computer's graphics card and memory. */
+  val modelTooBig: Boolean = false,
   val resumeInfo: ResumeInfo? = null,
   val resumeUploading: Boolean = false,
   val resumeError: String? = null,

@@ -41,7 +41,7 @@
     <string name="setup_problem_port_in_use">Another program uses JobFinder’s port. Choose another port in Settings.</string>
     <string name="setup_problem_needs_server">Checked once the server runs.</string>
     <string name="setup_problem_public_network">Windows treats this network as Public, which hides the computer from phones.</string>
-    <string name="setup_problem_no_firewall_rule">The firewall has no rule for JobFinder yet, so phones can’t reach it.</string>
+    <string name="setup_problem_no_firewall_rule">Windows Firewall doesn’t let phones reach JobFinder yet.</string>
     <string name="setup_problem_blocked">A firewall rule blocks JobFinder. Fixing it removes that rule.</string>
     <string name="setup_problem_permission_declined">Windows asked for permission and the answer was No. Try again and choose Yes.</string>
     <string name="setup_problem_ollama_missing">Ollama runs the AI on this computer. It isn’t installed yet.</string>
