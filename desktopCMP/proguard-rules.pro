@@ -24,6 +24,7 @@
 -dontwarn org.freedesktop.dbus.**
 -dontwarn jnr.**
 -keep class androidx.sqlite.** { *; }
+-keep class io.github.pasichdev.sealite.** { *; }
 -keep class org.jetbrains.skiko.** { *; }
 -keep class org.jetbrains.skia.** { *; }
 

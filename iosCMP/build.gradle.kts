@@ -23,7 +23,7 @@ kotlin {
       implementation(appkit.ktor.client.darwin)
       implementation(libs.ktor.network)
       implementation(appkit.multiplatform.settings)
-      implementation(appkit.room3.runtime.mp)
+      implementation(appkit.bundles.room.mp)
     }
   }
 }

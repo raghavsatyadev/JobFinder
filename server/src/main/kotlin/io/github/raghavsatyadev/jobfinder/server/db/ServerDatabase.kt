@@ -7,13 +7,20 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.room3.migration.AutoMigrationSpec
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
+import io.github.raghavsatyadev.appkit.database.EncryptedDatabaseDriver
+import io.github.raghavsatyadev.appkit.database.encryptedDatabaseAvailable
 import java.nio.file.Path
+import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
+import kotlin.io.path.exists
+import kotlin.io.path.name
+import kotlin.io.path.nameWithoutExtension
 import kotlinx.coroutines.Dispatchers
 
-/** The desktop app's SQLite database (Room 3, bundled SQLite with FTS5 and JSON1). */
+/** The desktop app's SQLite database (Room 3, SQLite with FTS5 and JSON1). */
 @Database(
   entities =
     [
@@ -111,6 +118,11 @@ class AppModelRename : AutoMigrationSpec {
 
 /** Opens [ServerDatabase]. A new database gets the job boards from [SiteSeed]. */
 object ServerDatabaseFactory {
+  // Users' data opens only with these names: never change them.
+  private const val KEY_ENTROPY = "io.github.raghavsatyadev.jobfinder"
+  private const val KEY_FOLDER = "secrets"
+  private const val KEY_FILE = "database-key.dpapi"
+
   /** `%LOCALAPPDATA%\jobfinder` (`~/.local/share/jobfinder` off Windows). */
   fun defaultDataDir(): Path {
     val base =
@@ -122,23 +134,60 @@ object ServerDatabaseFactory {
   /** `%LOCALAPPDATA%\jobfinder\jobfinder.db`. */
   fun defaultPath(): Path = defaultDataDir().resolve("jobfinder.db")
 
-  /** Opens (and creates, with parent folders) the database file at [path]. */
+  /**
+   * Opens (and creates, with parent folders) the database [path] names.
+   *
+   * On Windows the data is kept encrypted in [encryptedFile] beside it, with its key in
+   * [KEY_FOLDER]; an unencrypted database at [path] is moved there first. Elsewhere [path] itself
+   * is the database, unencrypted: those systems have no key store yet.
+   */
   fun create(path: Path = defaultPath()): ServerDatabase {
-    val absolute = path.toAbsolutePath()
-    absolute.parent?.createDirectories()
-    return Room.databaseBuilder<ServerDatabase>(absolute.toString()) { ServerDatabase_Impl() }
-      .configure()
+    val plain = path.toAbsolutePath()
+    plain.parent.createDirectories()
+    if (!encryptedDatabaseAvailable) return open(plain, BundledSQLiteDriver())
+    val driver =
+      EncryptedDatabaseDriver(
+        appId = KEY_ENTROPY,
+        plainFile = plain.toFile(),
+        keyDir = plain.resolveSibling(KEY_FOLDER).toFile(),
+        keyFileName = KEY_FILE,
+      )
+    return open(encryptedFile(plain), driver)
+  }
+
+  /** `jobfinder-encrypted.db` for `jobfinder.db`. */
+  private fun encryptedFile(plain: Path): Path =
+    plain.resolveSibling("${plain.nameWithoutExtension}-encrypted.db")
+
+  /**
+   * Copies the database [path] names, whichever file holds it, with its key into the folder [to],
+   * for a dev tool that must leave the running app alone. Returns the path to pass to [create].
+   */
+  fun copyTo(path: Path, to: Path): Path {
+    val plain = path.toAbsolutePath()
+    to.resolve(KEY_FOLDER).createDirectories()
+    for (file in listOf(plain, encryptedFile(plain))) {
+      for (suffix in listOf("", "-wal", "-shm")) {
+        val from = file.resolveSibling("${file.name}$suffix")
+        if (from.exists()) from.copyTo(to.resolve(from.name))
+      }
+    }
+    val key = plain.resolveSibling(KEY_FOLDER).resolve(KEY_FILE)
+    if (key.exists()) key.copyTo(to.resolve(KEY_FOLDER).resolve(KEY_FILE))
+    return to.resolve(plain.name)
   }
 
   /** A private in-memory database, for tests. */
   fun inMemory(): ServerDatabase =
-    Room.inMemoryDatabaseBuilder<ServerDatabase> { ServerDatabase_Impl() }.configure()
+    Room.inMemoryDatabaseBuilder<ServerDatabase> { ServerDatabase_Impl() }
+      .configure(BundledSQLiteDriver())
 
-  private fun RoomDatabase.Builder<ServerDatabase>.configure(): ServerDatabase =
-    setDriver(BundledSQLiteDriver())
-      .setQueryCoroutineContext(Dispatchers.IO)
-      .addCallback(SeedCallback)
-      .build()
+  private fun open(file: Path, driver: SQLiteDriver): ServerDatabase =
+    Room.databaseBuilder<ServerDatabase>(file.toString()) { ServerDatabase_Impl() }
+      .configure(driver)
+
+  private fun RoomDatabase.Builder<ServerDatabase>.configure(driver: SQLiteDriver): ServerDatabase =
+    setDriver(driver).setQueryCoroutineContext(Dispatchers.IO).addCallback(SeedCallback).build()
 
   private object SeedCallback : RoomDatabase.Callback() {
     override suspend fun onCreate(connection: SQLiteConnection) {

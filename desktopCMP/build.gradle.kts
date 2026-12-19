@@ -237,6 +237,16 @@ tasks.register<JavaExec>("aiReplay") {
   jvmArgs("--enable-native-access=ALL-UNNAMED", "-Xmx1g")
 }
 
+// Dev tool: prints the desktop app's pairing code for androidCMP/maestro/run.sh
+// (`--args="<.../jobfinder.db>"`).
+tasks.register<JavaExec>("pairingCode") {
+  group = "verification"
+  mainClass = "io.github.raghavsatyadev.jobfinder.desktop.dev.PairingCodeKt"
+  classpath = sourceSets["main"].runtimeClasspath
+  workingDir = gradle.startParameter.currentDir
+  jvmArgs("--enable-native-access=ALL-UNNAMED")
+}
+
 tasks.register<JavaExec>("readPageProbe") {
   group = "verification"
   mainClass = "io.github.raghavsatyadev.jobfinder.desktop.dev.ReadPageProbeKt"

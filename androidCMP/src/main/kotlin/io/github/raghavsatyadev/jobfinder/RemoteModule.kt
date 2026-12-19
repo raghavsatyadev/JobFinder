@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import com.russhwolf.settings.SharedPreferencesSettings
+import io.github.raghavsatyadev.appkit.database.EncryptedDatabaseDriver
 import io.github.raghavsatyadev.appkit.lan.LocalNetworkAccess
 import io.github.raghavsatyadev.jobfinder.cache.PhoneCacheDatabase
 import io.github.raghavsatyadev.jobfinder.client.APP_SCOPE
@@ -41,6 +42,7 @@ import org.koin.dsl.module
 private const val IMPORTS_DIR = "imports"
 private const val BACKUP_KEY_FILE = "backup-key"
 private const val PAIRING_PREFS = "pairing"
+private const val ENCRYPTED_CACHE = "phone-cache-encrypted.db"
 
 /** [ClientPlatform] on Android. */
 class AndroidPlatform(
@@ -71,9 +73,15 @@ class AndroidPlatform(
 
   override fun cacheDatabase(): RoomDatabase.Builder<PhoneCacheDatabase> =
     Room.databaseBuilder<PhoneCacheDatabase>(
-      context,
-      context.getDatabasePath(PhoneCacheDatabase.NAME).absolutePath,
-    )
+        context,
+        context.getDatabasePath(ENCRYPTED_CACHE).absolutePath,
+      )
+      .setDriver(
+        EncryptedDatabaseDriver(
+          context,
+          plainFile = context.getDatabasePath(PhoneCacheDatabase.NAME),
+        )
+      )
 
   override fun secureInt(bound: Int): Int = random.nextInt(bound)
 

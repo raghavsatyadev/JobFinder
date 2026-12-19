@@ -26,7 +26,7 @@ interface ClientPlatform {
    */
   fun httpClient(paired: () -> LanIp?, config: HttpClientConfig<*>.() -> Unit): HttpClient
 
-  /** Where the phone's copy of the computer's data lives. */
+  /** Where the phone's copy of the computer's data lives, with the driver that opens it. */
   fun cacheDatabase(): RoomDatabase.Builder<PhoneCacheDatabase>
 
   /** A random number in `0 until bound` from the system's secure generator. */

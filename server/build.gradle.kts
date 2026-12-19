@@ -14,6 +14,7 @@ dependencies {
 
   api(appkit.room3.runtime.mp)
   implementation(appkit.room.sqlite.bundled.mp)
+  implementation(appkit.appkit.encrypted.database)
   ksp(appkit.room3.compiler.mp)
 
   implementation(libs.bundles.ktor.server)

@@ -13,12 +13,18 @@ name: Pair by pasting the code
       visible: "Not now"
     commands:
       - tapOn: "Not now"
+# Skip the setup guide.
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
 - assertVisible: "Pair with your computer"
-- tapOn: "Pairing code"
+- tapOn: "Address or pairing code"
 - inputText: ${PAIR_CODE}
 - hideKeyboard
 - tapOn:
-    text: "Pair"
+    text: "Connect"
     index: 0
 - extendedWaitUntil:
     visible: "Search jobs"

@@ -24,6 +24,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.FreeAiCatalog
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.system.exitProcess
 import kotlin.time.TimeSource
@@ -47,11 +48,8 @@ fun main(args: Array<String>) {
   val only = args.getOrNull(2)?.ifBlank { null }
   val data = File(System.getenv("LOCALAPPDATA"), "jobfinder-data")
   val copy = Files.createTempDirectory("f2a-replay").toFile()
-  for (suffix in listOf("", "-wal", "-shm")) {
-    val from = File(data, "jobfinder.db$suffix")
-    if (from.exists()) from.copyTo(File(copy, from.name))
-  }
-  val code = runBlocking { replay(data, copy, report, jobLimit, only) }
+  val database = ServerDatabaseFactory.copyTo(File(data, "jobfinder.db").toPath(), copy.toPath())
+  val code = runBlocking { replay(data, copy, database, report, jobLimit, only) }
   copy.deleteRecursively()
   exitProcess(code)
 }
@@ -59,11 +57,12 @@ fun main(args: Array<String>) {
 private suspend fun replay(
   data: File,
   copy: File,
+  database: Path,
   report: File,
   jobLimit: Int,
   only: String?,
 ): Int {
-  val db = ServerDatabaseFactory.create(File(copy, "jobfinder.db").toPath())
+  val db = ServerDatabaseFactory.create(database)
   val http = LlmClient.defaultHttpClient()
   val pool =
     AiKeyPool(

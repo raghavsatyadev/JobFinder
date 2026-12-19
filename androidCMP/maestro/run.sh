@@ -33,19 +33,9 @@ if [ ${#flows[@]} -eq 0 ]; then
 fi
 
 db="${JOBFINDER_DB:-${LOCALAPPDATA:-$HOME/AppData/Local}/jobfinder-data/jobfinder.db}"
-code="$(python - "$db" <<'PY'
-import json, socket, sqlite3, sys
-db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
-token, port = db.execute("select pairing_token, server_port from settings limit 1").fetchone()
-
-s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-s.connect(("192.0.2.1", 9))  # the default-route interface, as the server picks it
-ip = s.getsockname()[0]
-port = port or 47821
-code = json.dumps({"url": f"http://{ip}:{port}", "token": token, "version": 1}, separators=(",", ":"))
-print(code)
-PY
-)"
+# The database is encrypted, so the app's own code reads it (from a copy).
+code="$("$kit/gradlew" -p "$kit" --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q \
+  :desktopCMP:pairingCode --args="'$db'" | grep '^{' | tail -1)"
 link="f2a-debug://pair?code=$(python -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$code")"
 
 out="$(mktemp -d)"

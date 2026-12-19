@@ -4,6 +4,7 @@ package io.github.raghavsatyadev.jobfinder.ios
 
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.github.raghavsatyadev.jobfinder.cache.PhoneCacheDatabase
 import io.github.raghavsatyadev.jobfinder.client.ClientPlatform
 import io.github.raghavsatyadev.jobfinder.pairing.LanAddress
@@ -69,6 +70,7 @@ class IosPlatform(private val scanner: QrScanner) : ClientPlatform {
 
   override fun cacheDatabase(): RoomDatabase.Builder<PhoneCacheDatabase> =
     Room.databaseBuilder<PhoneCacheDatabase>(name = appSupportDir() + "/" + PhoneCacheDatabase.NAME)
+      .setDriver(BundledSQLiteDriver())
 
   override fun secureInt(bound: Int): Int = arc4random_uniform(bound.toUInt()).toInt()
 

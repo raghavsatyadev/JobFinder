@@ -143,6 +143,7 @@ dependencies {
   implementation(appkit.play.services.code.scanner)
   implementation(appkit.compose.components.resources)
   implementation(appkit.room3.runtime.mp)
+  implementation(appkit.appkit.encrypted.database)
   implementation(appkit.androidx.appfunctions)
   implementation(appkit.androidx.profileinstaller)
   implementation(appkit.androidx.splashscreen)

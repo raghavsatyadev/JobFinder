@@ -69,7 +69,7 @@ kotlin {
       implementation(appkit.bundles.coil.mp)
       implementation(libs.qrose)
       implementation(appkit.multiplatform.settings.no.arg)
-      implementation(appkit.bundles.room.mp)
+      implementation(appkit.room3.runtime.mp)
     }
   }
 

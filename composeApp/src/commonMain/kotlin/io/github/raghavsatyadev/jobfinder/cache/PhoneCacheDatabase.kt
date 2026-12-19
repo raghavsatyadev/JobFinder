@@ -14,7 +14,6 @@ import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.Transaction
 import androidx.room3.Upsert
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
@@ -195,13 +194,12 @@ abstract class PhoneCacheDatabase : RoomDatabase() {
   abstract fun dao(): PhoneCacheDao
 
   companion object {
-    /** The file name each platform keeps the database under, in the app's own storage. */
+    /** The file name of the unencrypted database, in the app's own storage. */
     const val NAME = "phone-cache.db"
 
-    /** Builds the database from the platform's [builder] (it knows where the file goes). */
+    /** Builds the database from the platform's [builder] (it knows the file and the driver). */
     fun create(builder: RoomDatabase.Builder<PhoneCacheDatabase>): PhoneCacheDatabase =
       builder
-        .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         // A cache: a newer layout starts empty and fills from the computer again.
         .fallbackToDestructiveMigration(dropAllTables = true)
