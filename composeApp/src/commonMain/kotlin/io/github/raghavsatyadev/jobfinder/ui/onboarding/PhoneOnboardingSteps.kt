@@ -124,8 +124,16 @@ private fun phoneReadyStep(
     primaryActionLabel = if (isPaired) strings.actionOpenMatches else strings.actionGoPairing,
     summaryItems =
       listOf(
-        OnboardingSummaryHighlight(strings.summaryComputer, computerValue, icons.devices),
-        OnboardingSummaryHighlight(strings.summaryNotifications, notifValue, icons.notifications),
+        OnboardingSummaryHighlight(
+          strings.summaryComputer,
+          computerValue,
+          icons.devices.takeIf { isPaired },
+        ),
+        OnboardingSummaryHighlight(
+          strings.summaryNotifications,
+          notifValue,
+          icons.notifications.takeIf { live.notificationsGranted },
+        ),
       ),
   )
 }

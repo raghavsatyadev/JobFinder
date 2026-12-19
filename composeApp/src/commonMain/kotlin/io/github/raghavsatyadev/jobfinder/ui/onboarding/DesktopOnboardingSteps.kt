@@ -324,6 +324,16 @@ private fun desktopPhoneLinkStep(
     )
   }
 
+/** The checks listed on the AI and phone access page; saved searches are set up elsewhere. */
+private val SHOWN_CHECKS =
+  setOf(
+    SetupStepKind.SERVER,
+    SetupStepKind.NETWORK,
+    SetupStepKind.FIREWALL,
+    SetupStepKind.OLLAMA,
+    SetupStepKind.MODEL,
+  )
+
 private fun desktopReadyStep(
   live: JobFinderOnboardingLiveState,
   icons: JobFinderOnboardingIcons,
@@ -332,32 +342,34 @@ private fun desktopReadyStep(
   val resumeValue =
     live.resumeInfo?.let { strings.summaryResumeValue(it.fileName, it.words) }
       ?: strings.summaryResumeNone
-  val doneChecks = live.setupSteps.count { it.state == SetupStepState.DONE }
-  val totalChecks = live.setupSteps.size
-  val serverValue =
-    when {
-      !live.desktopServerUrl.isNullOrBlank() &&
-        live.setupSteps.any { it.kind == SetupStepKind.MODEL && it.state == SetupStepState.DONE } ->
-        strings.summaryServerReady(live.desktopServerUrl.orEmpty())
-      totalChecks > 0 -> strings.summaryServerCount(doneChecks, totalChecks)
-      !live.desktopServerUrl.isNullOrBlank() ->
-        strings.summaryServerReady(live.desktopServerUrl.orEmpty())
-      else -> strings.checkServerNotRunning
-    }
+  val checks = live.setupSteps.filter { it.kind in SHOWN_CHECKS }
+  val ready = checks.isNotEmpty() && checks.all { it.state == SetupStepState.DONE }
   val phoneValue =
     if (live.desktopPhonePaired) strings.summaryPhonePaired else strings.summaryPhoneUnpaired
 
   return OnboardingStep.ReadyStep(
     id = JobFinderOnboardingKeys.STEP_READY,
     eyebrow = strings.eyebrowReady,
-    title = strings.desktopReadyTitle,
-    subtitle = strings.readySubtitle,
+    title = if (ready) strings.desktopReadyTitle else strings.desktopNotReadyTitle,
+    subtitle = if (ready) strings.readySubtitle else strings.desktopNotReadySubtitle,
     primaryActionLabel = strings.actionOpenMatches,
     summaryItems =
       listOf(
-        OnboardingSummaryHighlight(strings.summaryResume, resumeValue, icons.resume),
-        OnboardingSummaryHighlight(strings.summaryServer, serverValue, icons.radar),
-        OnboardingSummaryHighlight(strings.summaryPhone, phoneValue, icons.devices),
+        OnboardingSummaryHighlight(
+          strings.summaryResume,
+          resumeValue,
+          icons.resume.takeIf { live.resumeInfo != null },
+        ),
+        OnboardingSummaryHighlight(
+          strings.summaryServer,
+          if (ready) strings.summaryServerReady else strings.summaryServerNotReady,
+          icons.radar.takeIf { ready },
+        ),
+        OnboardingSummaryHighlight(
+          strings.summaryPhone,
+          phoneValue,
+          icons.devices.takeIf { live.desktopPhonePaired },
+        ),
       ),
   )
 }

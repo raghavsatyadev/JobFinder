@@ -37,6 +37,8 @@ import io.github.raghavsatyadev.jobfinder.resources.onboarding_desktop_feature_s
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_desktop_feature_search_title
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_desktop_feature_sync_desc
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_desktop_feature_sync_title
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_desktop_not_ready_subtitle
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_desktop_not_ready_title
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_desktop_pair_subtitle
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_desktop_pair_title
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_desktop_ready_title
@@ -84,7 +86,7 @@ import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_resume
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_resume_none
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_resume_value
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_server
-import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_server_count
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_server_not_ready
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_summary_server_ready
 import io.github.raghavsatyadev.jobfinder.resources.pairing_error_address
 import io.github.raghavsatyadev.jobfinder.resources.pairing_error_busy
@@ -145,12 +147,14 @@ internal data class JobFinderOnboardingStrings(
   val desktopPairTitle: String,
   val desktopPairSubtitle: String,
   val desktopReadyTitle: String,
+  val desktopNotReadyTitle: String,
+  val desktopNotReadySubtitle: String,
   val summaryResume: String,
   val summaryResumeValue: (String, Int) -> String,
   val summaryResumeNone: String,
   val summaryServer: String,
-  val summaryServerCount: (Int, Int) -> String,
-  val summaryServerReady: (String) -> String,
+  val summaryServerReady: String,
+  val summaryServerNotReady: String,
   val summaryPhone: String,
   val summaryPhonePaired: String,
   val summaryPhoneUnpaired: String,
@@ -193,11 +197,8 @@ internal fun rememberOnboardingStrings(): JobFinderOnboardingStrings {
     stringResource(Res.string.onboarding_check_server_listening, "__URL__")
   val modelDownloadingPattern =
     stringResource(Res.string.onboarding_check_model_downloading, "__DONE__", "__TOTAL__")
-  val serverReadyPattern = stringResource(Res.string.onboarding_summary_server_ready, "__URL__")
   val resumeTemplate =
     stringResource(Res.string.onboarding_summary_resume_value, "__NAME__", 987654321)
-  val countTemplate =
-    stringResource(Res.string.onboarding_summary_server_count, 987654321, 987654322)
 
   return JobFinderOnboardingStrings(
     eyebrowWelcome = stringResource(Res.string.onboarding_eyebrow_welcome),
@@ -247,16 +248,16 @@ internal fun rememberOnboardingStrings(): JobFinderOnboardingStrings {
     desktopPairTitle = stringResource(Res.string.onboarding_desktop_pair_title),
     desktopPairSubtitle = stringResource(Res.string.onboarding_desktop_pair_subtitle),
     desktopReadyTitle = stringResource(Res.string.onboarding_desktop_ready_title),
+    desktopNotReadyTitle = stringResource(Res.string.onboarding_desktop_not_ready_title),
+    desktopNotReadySubtitle = stringResource(Res.string.onboarding_desktop_not_ready_subtitle),
     summaryResume = stringResource(Res.string.onboarding_summary_resume),
     summaryResumeValue = { name, words ->
       resumeTemplate.replace("987654321", words.toString()).replace("__NAME__", name)
     },
     summaryResumeNone = stringResource(Res.string.onboarding_summary_resume_none),
     summaryServer = stringResource(Res.string.onboarding_summary_server),
-    summaryServerCount = { done, total ->
-      countTemplate.replace("987654321", done.toString()).replace("987654322", total.toString())
-    },
-    summaryServerReady = { url -> serverReadyPattern.replace("__URL__", url) },
+    summaryServerReady = stringResource(Res.string.onboarding_summary_server_ready),
+    summaryServerNotReady = stringResource(Res.string.onboarding_summary_server_not_ready),
     summaryPhone = stringResource(Res.string.onboarding_summary_phone),
     summaryPhonePaired = stringResource(Res.string.onboarding_summary_phone_paired),
     summaryPhoneUnpaired = stringResource(Res.string.onboarding_summary_phone_unpaired),
