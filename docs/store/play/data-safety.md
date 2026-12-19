@@ -10,8 +10,7 @@ the "collected in all features" list still applies; the extra auto-zoom data doe
 app does not turn auto zoom on.
 
 **Open:** the hosted privacy policy says the apps send no analytics "to us or anyone else". Change it
-to name the code scanner's diagnostics to Google, and to say that the developer receives a report
-that the user emails. Play compares the policy with this form.
+to name the code scanner's diagnostics to Google. Play compares the policy with this form.
 
 ## Overview questions
 
@@ -44,11 +43,6 @@ Notes:
 `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_LOCAL_NETWORK` (talk to the user's computer on the
 LAN), `POST_NOTIFICATIONS` (new-job alerts). `ACCESS_LOCAL_NETWORK` needs a Play Console
 declaration: text in `policy-notes.md`.
-
-## AI content report
-
-**Report AI content** opens the user's email app with a draft. The user sees it and chooses to send
-it, so the answers above do not change. Check this again if the app ever sends reports itself.
 
 ## Audit false positives
 

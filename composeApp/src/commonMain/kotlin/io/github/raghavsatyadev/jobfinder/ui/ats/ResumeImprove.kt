@@ -70,7 +70,6 @@ import io.github.raghavsatyadev.jobfinder.shared.model.ResumeImprovement
 import io.github.raghavsatyadev.jobfinder.shared.model.ResumeSection
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumeImproveRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumePdfRepository
-import io.github.raghavsatyadev.jobfinder.ui.components.AiReportButton
 import io.github.raghavsatyadev.jobfinder.ui.components.LuminousReasoningStrip
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
@@ -199,10 +198,6 @@ fun ResumeImproveContent(
                 onEvent(ResumeImproveEvent.Toggle(edit.id))
               }
             }
-            AiReportButton(
-              source = "Resume edits",
-              excerpt = plan.edits.joinToString("\n") { it.after },
-            )
             FlowRow(
               horizontalArrangement = Arrangement.spacedBy(8.dp),
               verticalArrangement = Arrangement.spacedBy(8.dp),

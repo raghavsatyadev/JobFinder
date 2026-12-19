@@ -39,13 +39,10 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_report_note
 import io.github.raghavsatyadev.jobfinder.resources.jobs_report_right
 import io.github.raghavsatyadev.jobfinder.resources.jobs_report_send
 import io.github.raghavsatyadev.jobfinder.resources.jobs_report_wrong
-import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobReportResult
-import io.github.raghavsatyadev.jobfinder.ui.components.AiReportButton
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
-import io.github.raghavsatyadev.jobfinder.ui.translate.shownTranslation
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -61,20 +58,6 @@ fun ReportButton(onClick: () -> Unit) {
     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
     Text(stringResource(Res.string.jobs_report))
   }
-}
-
-/** Flags the AI text on this job to the developer; absent while the job shows none. */
-@Composable
-fun JobAiReportButton(state: JobDetailUiState, job: Job) {
-  val parts =
-    listOfNotNull(
-      job.excludeReason?.let { "Filter reason: $it" },
-      state.ats?.review?.let { "ATS review: ${it.assessment}" },
-      state.tips?.tips?.let { "Tips: ${it.summary}" },
-      state.shownTranslation()?.let { "Translation: ${it.title}" },
-    )
-  if (parts.isEmpty()) return
-  AiReportButton(source = "Job details: ${job.title}", excerpt = parts.joinToString("\n\n"))
 }
 
 /** The note, then the AI's answer: right (the job moved to Filtered out) or wrong (why it fits). */

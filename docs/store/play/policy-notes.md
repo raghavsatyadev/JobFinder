@@ -7,19 +7,14 @@ Checked 2026-11-27; AI content and local network sections 2026-12-14.
 The phone app runs no AI model, but it does ask the user's own computer to start AI work: ATS
 review, tips, translation, resume edits, interview prep and "Shouldn't be in New". So do not rely on
 the "merely hosts AI content" exemption. The overview also leaves out "productivity apps that use AI
-to improve an existing feature", which fits JobFinder (job tracking). The app has a flag anyway:
+to improve an existing feature", which fits JobFinder (job tracking).
 
-- **Report AI content** on a job with AI text (filter reason, ATS review, tips, translation), in the
-  resume edits dialog and in the interview prep dialog (`AiContentReport.kt`).
-- The user picks a reason and adds a note. The app then opens the email app with the report and the
-  start of the AI text, addressed to the developer. The user can edit it; nothing is sent until they
-  send it.
-- "Shouldn't be in New" is a different thing: it corrects the job filter on the user's own computer
-  and reaches nobody else.
+The app has no way to report AI text to the developer ("Report AI content" was removed on
+2026-12-19). If Play review asks for one, the policy wants it inside the app, without opening another
+app: that needs a form or endpoint, plus updates to `data-safety.md` and the privacy policy.
 
-Limit: the policy says users report "without needing to exit the app". The report starts in the app
-but ends in the email app, because there is no developer server. If Play review rejects this, post
-the report from the app to a form or endpoint and update `data-safety.md` and the privacy policy.
+"Shouldn't be in New" is a different thing: it corrects the job filter on the user's own computer and
+reaches nobody else.
 
 ## Local network permission declaration (`ACCESS_LOCAL_NETWORK`)
 

@@ -20,7 +20,8 @@ In Partner Center → Apps and games → JobFinderApp → **Start your submissio
      paste the privacy URL.
    - [ ] Website and support contact (GitHub repo and its Issues page).
    - [ ] Product declarations: tick "incorporates generative AI features"; leave the rest at their
-     defaults.
+     defaults. Policy 11.16 asks for a way to report AI content to the developer. The app has none
+     since 2026-12-19, so expect a rejection or add one first.
    - [ ] System requirements: optional (Windows 10 2004 or later, x64, 8 GB RAM recommended for
      the local AI model).
 3. **Age ratings**

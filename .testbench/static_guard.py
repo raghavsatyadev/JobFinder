@@ -84,9 +84,8 @@ def check_theme() -> list[str]:
     return errors
 
 
-# The public publisher contact ships on purpose here (content report address, deb maintainer).
+# The public publisher contact ships on purpose here (deb maintainer).
 PUBLIC_CONTACT_FILES = {
-    "composeApp/src/commonMain/kotlin/io/github/raghavsatyadev/jobfinder/ui/components/AiContentReport.kt",
     "desktopCMP/build.gradle.kts",
 }
 

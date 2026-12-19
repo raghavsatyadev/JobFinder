@@ -152,14 +152,4 @@
     <string name="jobs_msg_refresh_wait">You can check for new jobs again in %1$s. JobFinder waits 4 hours between refreshes so job sites do not block your IP address.</string>
     <string name="jobs_wait_hours">%1$d h %2$d min</string>
     <string name="jobs_wait_minutes">%1$d min</string>
-
-    <!-- Report AI content (opens an email to the developer) -->
-    <string name="ai_report">Report AI content</string>
-    <string name="ai_report_hint">Tell the developer what is wrong with this AI text. Your email app opens with the report filled in. Check it there: nothing is sent until you send it.</string>
-    <string name="ai_report_offensive">Offensive or harmful</string>
-    <string name="ai_report_wrong">Wrong or made up</string>
-    <string name="ai_report_other">Something else</string>
-    <string name="ai_report_note">Details (optional)</string>
-    <string name="ai_report_send">Write email</string>
-    <string name="ai_report_failed">No email app could be opened. Send your report to %1$s.</string>
 </resources>

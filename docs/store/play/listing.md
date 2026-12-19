@@ -86,7 +86,6 @@ Name: Sample mode (no computer needed)
 > in the banner to leave sample mode.
 >
 > AI text (written by the AI on the user's computer; fixed examples in sample mode): open the first
-> job; "Report AI content" is above the job's sections. The privacy policy link is at the bottom of
-> the pairing screen and of the Settings menu.
+> job. The privacy policy link is at the bottom of the pairing screen and of the Settings menu.
 
 No username or password is needed.
