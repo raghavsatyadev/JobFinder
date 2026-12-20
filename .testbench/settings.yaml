@@ -16,7 +16,7 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: wait_for_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Try with sample jobs"}
@@ -56,7 +56,7 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: wait_for_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Try with sample jobs"}
@@ -106,7 +106,7 @@
     - {action: grant_permission, value: "android.permission.ACCESS_LOCAL_NETWORK", screenshot: false}
     - {action: launch}
     - {action: tap_text_optional, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How will you use JobFinder?"}
+    - {action: wait_for_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Try with sample jobs"}

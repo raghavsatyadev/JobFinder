@@ -15,7 +15,7 @@
     - {action: relaunch}
     - {action: tap_text_optional, target: "Not now"}
     - {action: wait_for_ui_text, value: "Top Matches"}
-    - {action: assert_ui_not_text, value: "Pair with your computer|How will you use JobFinder?|Sample jobs: nothing here is real"}
+    - {action: assert_ui_not_text, value: "Pair with your computer|Read your job matches on your phone|Sample jobs: nothing here is real"}
     - {action: tap_text, target: "Settings"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Your computers"}
