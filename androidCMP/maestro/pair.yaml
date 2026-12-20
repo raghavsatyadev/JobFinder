@@ -1,7 +1,7 @@
 # Pair with the desktop app through the debug-only deep link, starting from a clean install state.
 # PAIR_LINK is f2a-debug://pair?code=<URL-encoded pairing code>. Pass it with -e; never store it.
 # Run all flows with androidCMP/maestro/run.sh, which builds the link from the desktop database.
-appId: io.github.raghavsatyadev.jobfinder
+appId: ${APP_ID}
 name: Pair
 ---
 - launchApp:
@@ -14,6 +14,12 @@ name: Pair
       visible: "Not now"
     commands:
       - tapOn: "Not now"
+# Skip the setup guide.
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
 - assertVisible: "Pair with your computer"
 - openLink: ${PAIR_LINK}
 - extendedWaitUntil:

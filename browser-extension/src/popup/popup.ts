@@ -17,10 +17,11 @@ const autofill = byId<HTMLButtonElement>('autofill');
 const autofillResult = byId('autofill-result');
 
 async function init(): Promise<void> {
-  renderStatus(status, await getConnection());
+  const connection = await getConnection();
+  renderStatus(status, connection);
   onConnectionChange((info) => renderStatus(status, info));
 
-  retry.addEventListener('click', async () => {
+  const tryAgain = async () => {
     retry.disabled = true;
     try {
       renderStatus(status, await reconnect());
@@ -29,7 +30,10 @@ async function init(): Promise<void> {
     } finally {
       retry.disabled = false;
     }
-  });
+  };
+  retry.addEventListener('click', () => void tryAgain());
+  // The extension does not look for a closed app by itself; opening the popup does.
+  if (connection.state === 'app_not_running') void tryAgain();
   byId('open-options').addEventListener('click', () => void chrome.runtime.openOptionsPage());
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

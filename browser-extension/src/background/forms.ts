@@ -1,6 +1,6 @@
 // Form answers in the service worker: keeps the content script registered for the sites that are
 // on, forwards saved answers to the app, and runs autofill and AI help drafts.
-import { FORM_LIMITS } from '../shared/constants';
+import { FORM_LIMITS, RECONNECT } from '../shared/constants';
 import type { FieldInfo } from '../shared/protocol';
 import { isRecordingAnswers } from '../shared/settings';
 import { getSites } from '../shared/settings';
@@ -49,7 +49,7 @@ export class FormAssistant {
     if (!url || !frameUrl || !(await isUrlWatched(frameUrl)) || !(await isRecordingAnswers())) return;
     const clean = fields.slice(0, FORM_LIMITS.maxFields).map(({ ref: _ref, ...rest }) => rest);
     if (clean.length === 0) return;
-    await this.host.request('saveAnswers', { url, fields: clean }, FORM_LIMITS.saveTimeoutMs);
+    await this.host.request('saveAnswers', { url, fields: clean }, FORM_LIMITS.saveTimeoutMs, RECONNECT.visitGapMs);
   }
 
   /** Collects the fields of every frame, asks the app for answers and fills the empty fields. */

@@ -94,7 +94,7 @@
     <string name="settings_login_copying">Copying sign-ins…</string>
     <string name="settings_login_copied">Copied %1$d sign-in cookies from your browser.</string>
     <string name="settings_login_copied_missing">Copied %1$d sign-in cookies. The extension may not read %2$s: turn those sites on in its options.</string>
-    <string name="settings_login_no_extension">JobFinder Helper is not connected. Install it from the setup, then try again.</string>
+    <string name="settings_login_no_extension">JobFinder Helper is not connected. Click its icon in your browser to connect it, or install it from the setup. Then try again.</string>
     <string name="settings_login_sharing_off">In JobFinder Helper’s options, turn on “Share my job board sign-ins with JobFinder”, then try again.</string>
     <string name="settings_login_copy_failed">The sign-ins could not be copied: %1$s</string>
 

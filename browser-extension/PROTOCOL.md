@@ -17,8 +17,8 @@ The types in `src/shared/protocol.ts` mirror this document.
   connection. A JVM host must not print banners or warnings to stdout.
 - When stdin reaches end-of-file the extension has closed the port (extension turned off, browser
   closed, reconnect). The host must exit then.
-- The extension keeps one port open while "Connect to the JobFinder app" is on. That open port also
-  keeps the extension's service worker alive.
+- The extension keeps one port open while "Connect to the JobFinder app" is on and the app runs. That
+  open port also keeps the extension's service worker alive.
 
 ## Size limits
 
@@ -95,9 +95,8 @@ Sent whenever the host gains or loses the app (the app starts or quits). No `id`
 | `appRunning` | boolean | |
 | `appVersion` | string, optional | |
 
-When the app is not running, the host should stay connected and send `status` with
-`appRunning: false`, then `appRunning: true` once the app is back. Exiting the host instead also
-works (the extension shows "app is not running" and retries with backoff), but it reacts slower.
+When the app quits, the host sends `status` with `appRunning: false`. The extension then closes the
+port, so the host exits with the app. Exiting the host without a `status` has the same effect.
 
 ### `readPage` (host → extension)
 
@@ -334,8 +333,13 @@ A side never answers an `error` with another `error`. The host may answer `jobFo
 | Blocked this extension | "Access to the specified native messaging host is forbidden." (the extension id is not in `allowed_origins`). |
 | Turned off | The user turned the connection off in the options. |
 
-After a disconnect the extension retries after 1 s, doubling up to 60 s, and also checks once a
-minute through an alarm. A `hello` reply resets the backoff.
+While the helper is not installed or blocks the extension, it retries after 1 s, doubling up to 60 s,
+and also checks once a minute through an alarm. A `hello` reply resets the backoff.
+
+While the app is not running there is no automatic retry: the host is a `JobFinder.exe` process, so
+each retry would start it again after the user quit the app. The extension connects again when the
+browser starts, the popup opens, **Try again** or **Test connection** is clicked, autofill or AI
+help needs the app, or, at most once in 5 minutes, a page of a site that is on loads or a form is sent there.
 
 ## Permissions and privacy
 

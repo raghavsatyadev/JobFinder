@@ -6,8 +6,12 @@ export const PROTOCOL_VERSION = 1;
 /** Where to get the JobFinder desktop app, shown when it is not installed. */
 export const APP_DOWNLOAD_URL = 'https://github.com/raghavsatyadev/JobFinder/releases/latest';
 
-/** Reconnect backoff; the alarm is a safety net because timers die when the worker sleeps. */
-export const RECONNECT = { minMs: 1_000, maxMs: 60_000, alarmName: 'reconnect', alarmMinutes: 1 };
+/**
+ * Reconnect backoff; the alarm is a safety net because timers die when the worker sleeps. Neither
+ * runs while the app is closed: the native host is JobFinder.exe itself, so a retry would start it
+ * again after the user quit it. A page visit or a sent form may then try once per `visitGapMs`.
+ */
+export const RECONNECT = { minMs: 1_000, maxMs: 60_000, alarmName: 'reconnect', alarmMinutes: 1, visitGapMs: 300_000 };
 
 /** readPage limits, in UTF-16 characters. The worst case stays far below Chrome's 64 MB ext→host cap. */
 export const READ_LIMITS = {

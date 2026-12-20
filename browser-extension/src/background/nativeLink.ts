@@ -1,7 +1,10 @@
 // Owns the native messaging port: connect, handshake, reconnect with backoff, publish state.
+// The native host is a JobFinder.exe process, so the port is closed, and not opened again by itself,
+// while the app is closed. Otherwise the browser would keep starting JobFinder.exe after Quit.
 import { HOST_NAME, PROTOCOL_VERSION, RECONNECT } from '../shared/constants';
 import { errorMsg, newId, type ExtToHost, type HostToExt } from '../shared/protocol';
-import { setConnection, type ConnectionInfo } from '../shared/state';
+import { isBridgeEnabled } from '../shared/settings';
+import { getConnection, setConnection, type ConnectionInfo } from '../shared/state';
 
 export class NativeLink {
   private port: chrome.runtime.Port | null = null;
@@ -24,6 +27,21 @@ export class NativeLink {
     if (!this.port) this.connect();
   }
 
+  /**
+   * Opens the port for something that needs the app, and resolves once the attempt settles. Does
+   * nothing when the app was found closed less than [minGapMs] ago.
+   */
+  async ensure(minGapMs = 0): Promise<void> {
+    if (this.port && this.info.state !== 'connecting') return;
+    if (!(await isBridgeEnabled())) return;
+    if (!this.port) {
+      const { closedAt } = await getConnection();
+      if (closedAt !== undefined && Date.now() - closedAt < minGapMs) return;
+    }
+    this.start();
+    await this.settled();
+  }
+
   stop(): void {
     this.clearRetry();
     this.drop();
@@ -31,11 +49,16 @@ export class NativeLink {
   }
 
   /** Drops any port and connects again now; resolves once the attempt settles or times out. */
-  restart(timeoutMs = 5_000): Promise<ConnectionInfo> {
+  restart(): Promise<ConnectionInfo> {
     this.retryMs = RECONNECT.minMs;
     this.clearRetry();
     this.drop();
     this.connect();
+    return this.settled();
+  }
+
+  /** The state once it is no longer `connecting`, or after [timeoutMs]. */
+  private settled(timeoutMs = 5_000): Promise<ConnectionInfo> {
     if (this.info.state !== 'connecting') return Promise.resolve(this.info);
     return new Promise((resolve) => {
       const timer = setTimeout(() => resolve(this.info), timeoutMs);
@@ -67,8 +90,10 @@ export class NativeLink {
       if (this.port !== port) return; // A port we dropped on purpose.
       this.port = null;
       this.onClosed?.();
-      this.publish(stateFromDisconnect(reason));
-      this.scheduleRetry();
+      const info = stateFromDisconnect(reason);
+      this.publish(info);
+      // The host exited, perhaps ended by the user: starting it again is not ours to decide.
+      if (info.state !== 'app_not_running') this.scheduleRetry();
     });
     this.send({
       v: PROTOCOL_VERSION,
@@ -95,15 +120,22 @@ export class NativeLink {
     }
     if (msg.type === 'hello') {
       this.retryMs = RECONNECT.minMs;
-      this.publish(appState(msg.appRunning !== false, msg.appVersion));
+      this.onAppState(msg.appRunning !== false, msg.appVersion);
     } else if (msg.type === 'status') {
-      this.publish(appState(msg.appRunning === true, msg.appVersion ?? this.info.appVersion));
+      this.onAppState(msg.appRunning === true, msg.appVersion ?? this.info.appVersion);
     } else {
       this.onMessage(msg as HostToExt);
     }
   }
 
-  private publish(info: ConnectionInfo): void {
+  /** The host exits once its port closes, so no JobFinder.exe stays behind after the app quits. */
+  private onAppState(appRunning: boolean, appVersion: string | undefined): void {
+    if (!appRunning) this.drop();
+    this.publish({ state: appRunning ? 'connected' : 'app_not_running', ...(appVersion ? { appVersion } : {}) });
+  }
+
+  private publish(next: ConnectionInfo): void {
+    const info = next.state === 'app_not_running' ? { ...next, closedAt: Date.now() } : next;
     this.info = info;
     void setConnection(info);
     if (info.state === 'connecting') return;
@@ -129,11 +161,6 @@ export class NativeLink {
     clearTimeout(this.retryTimer);
     this.retryTimer = undefined;
   }
-}
-
-function appState(appRunning: boolean, appVersion: string | undefined): ConnectionInfo {
-  const state = appRunning ? 'connected' : 'app_not_running';
-  return appVersion ? { state, appVersion } : { state };
 }
 
 /** Maps Chrome's onDisconnect error text to a state the UI can explain. */

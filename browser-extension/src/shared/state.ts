@@ -12,6 +12,8 @@ export interface ConnectionInfo {
   state: ConnectionState;
   appVersion?: string;
   detail?: string;
+  /** When the app was last found closed (ms since the epoch); only with `app_not_running`. */
+  closedAt?: number;
 }
 
 export interface TabJob {

@@ -1,6 +1,6 @@
 # Pair with the desktop app by pasting the code, as a user without a camera would. Works on release
 # builds. PAIR_CODE is the JSON pairing code; pass it with -e (run.sh --release does), never store it.
-appId: io.github.raghavsatyadev.jobfinder
+appId: ${APP_ID}
 name: Pair by pasting the code
 ---
 - launchApp:

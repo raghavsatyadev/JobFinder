@@ -11,7 +11,7 @@ const TEXT: Record<ConnectionState, { label: string; hint: string }> = {
   connected: { label: 'Connected to JobFinder', hint: '' },
   app_not_running: {
     label: 'JobFinder app is not running',
-    hint: 'Open the JobFinder app on this PC. The extension reconnects by itself.',
+    hint: 'Open the JobFinder app on this PC, then click Try again.',
   },
   host_not_installed: {
     label: 'The JobFinder desktop app is not installed',

@@ -1,6 +1,6 @@
 # Open the job feed and the first job, then come back. Needs a paired app (pair.yaml) and at least
 # one job in the New tab.
-appId: io.github.raghavsatyadev.jobfinder
+appId: ${APP_ID}
 name: Feed
 ---
 - launchApp:

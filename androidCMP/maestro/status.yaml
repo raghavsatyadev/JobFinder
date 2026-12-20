@@ -1,7 +1,7 @@
 # Change a job's status and undo it: archive the first new job, then restore it from Archived.
 # Needs a paired app (pair.yaml) and at least one job under Top Matches. Leaves the data as it was,
 # except the job's update time.
-appId: io.github.raghavsatyadev.jobfinder
+appId: ${APP_ID}
 name: Status change
 ---
 - launchApp:

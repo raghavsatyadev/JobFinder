@@ -11,9 +11,11 @@ export class JobLookup {
 
   constructor(private readonly link: NativeLink) {}
 
-  async lookup(tabId: number, url: string): Promise<void> {
+  /** [minGapMs]: how long to leave the app alone after it was found closed. */
+  async lookup(tabId: number, url: string, minGapMs = 0): Promise<void> {
     await this.forget(tabId);
     if (!(await isUrlWatched(url))) return;
+    await this.link.ensure(minGapMs);
     const id = newId();
     if (this.link.send({ v: PROTOCOL_VERSION, type: 'jobForUrl', id, url })) this.pending.set(tabId, { id, url });
   }

@@ -5,7 +5,8 @@
 # Usage: androidCMP/maestro/run.sh [--device <serial>] [--release] [flow.yaml ...]
 # Without --device it runs on the first emulator adb lists (device tests run on the emulator).
 # JOBFINDER_DB points at another desktop database, such as a scratch copy.
-# --release pairs by pasting the code (pair-manual.yaml): release builds have no debug deep link.
+# Runs on the debug app (applicationId ...jobfinder.debug). --release runs on the release app and pairs
+# by pasting the code (pair-manual.yaml): release builds have no debug deep link.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -23,8 +24,10 @@ else
   device=(--device "$emulator")
 fi
 pair=pair.yaml
+app_id=io.github.raghavsatyadev.jobfinder.debug
 if [ "${1:-}" = "--release" ]; then
   pair=pair-manual.yaml
+  app_id=io.github.raghavsatyadev.jobfinder
   shift
 fi
 flows=("$@")
@@ -45,5 +48,5 @@ for flow in "${flows[@]}"; do
   echo "== $flow"
   # Without --platform, Maestro 2.11 often reports a running emulator as "not connected".
   MAESTRO_CLI_NO_ANALYTICS=1 maestro --platform android "${device[@]}" test --debug-output "$out" \
-    -e PAIR_LINK="$link" -e PAIR_CODE="$code" "$flow"
+    -e APP_ID="$app_id" -e PAIR_LINK="$link" -e PAIR_CODE="$code" "$flow"
 done

@@ -14,12 +14,13 @@ export class HostRequests {
 
   constructor(private readonly link: NativeLink) {}
 
-  async request<T extends keyof HostReplies>(type: T, body: Record<string, unknown>, timeoutMs: number): Promise<HostResult<HostReplies[T]>> {
+  async request<T extends keyof HostReplies>(type: T, body: Record<string, unknown>, timeoutMs: number, minGapMs = 0): Promise<HostResult<HostReplies[T]>> {
     const id = newId();
     if (__E2E__) {
       const fake = await fakeHostReply(type, id, body);
       if (fake) return { ok: true, reply: fake as HostReplies[T] };
     }
+    await this.link.ensure(minGapMs);
     const reply = new Promise<HostToExt | null>((resolve) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);

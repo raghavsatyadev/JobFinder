@@ -1,6 +1,6 @@
 # Pull the job feed down to reload it from the desktop. Needs a paired app (pair.yaml) and at least
 # one job under Top Matches.
-appId: io.github.raghavsatyadev.jobfinder
+appId: ${APP_ID}
 name: Pull to refresh
 ---
 - launchApp:

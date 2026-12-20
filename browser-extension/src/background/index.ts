@@ -2,6 +2,7 @@
 import { RECONNECT } from '../shared/constants';
 import { errorMsg, type HostToExt } from '../shared/protocol';
 import { isBridgeEnabled, onBridgeEnabledChange, onSitesChange } from '../shared/settings';
+import { getConnection } from '../shared/state';
 import type { UiRequest } from '../shared/ui-messages';
 import { FormAssistant } from './forms';
 import { HostRequests } from './hostRequests';
@@ -48,8 +49,9 @@ function onHostMessage(msg: HostToExt): void {
 }
 
 async function startIfEnabled(): Promise<void> {
-  if (await isBridgeEnabled()) link.start();
-  else link.stop();
+  if (!(await isBridgeEnabled())) link.stop();
+  // Kept for the browser session: a worker that wakes up must not start a closed app's host again.
+  else if ((await getConnection()).state !== 'app_not_running') link.start();
 }
 
 // Runs on every worker wake-up; an open native port then keeps the worker alive.
@@ -71,7 +73,7 @@ chrome.permissions.onRemoved.addListener(syncForms);
 
 chrome.tabs.onUpdated.addListener((tabId, info) => {
   // `url` is only reported for sites we hold a permission for, which is exactly the watched set.
-  if (info.url && !reader.owns(tabId)) void jobs.lookup(tabId, info.url);
+  if (info.url && !reader.owns(tabId)) void jobs.lookup(tabId, info.url, RECONNECT.visitGapMs);
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => void jobs.forget(tabId));
