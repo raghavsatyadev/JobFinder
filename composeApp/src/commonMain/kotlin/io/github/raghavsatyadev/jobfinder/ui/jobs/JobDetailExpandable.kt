@@ -51,20 +51,16 @@ import io.github.raghavsatyadev.jobfinder.resources.detail_collapse_section
 import io.github.raghavsatyadev.jobfinder.resources.detail_expand_section
 import io.github.raghavsatyadev.jobfinder.resources.detail_section_company_and_salary
 import io.github.raghavsatyadev.jobfinder.resources.detail_section_others
-import io.github.raghavsatyadev.jobfinder.resources.detail_section_resume_fixes
 import io.github.raghavsatyadev.jobfinder.resources.ghost_section_title
-import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_description_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_filter_list_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_hourglass_top_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_keyboard_arrow_down_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_payments
 import io.github.raghavsatyadev.jobfinder.resources.ic_radar_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_refresh
 import io.github.raghavsatyadev.jobfinder.resources.ic_view_agenda_filled
 import io.github.raghavsatyadev.jobfinder.resources.insights_section_title
-import io.github.raghavsatyadev.jobfinder.resources.interview_prep_running
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_labels
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_refresh_description
@@ -76,7 +72,6 @@ import io.github.raghavsatyadev.jobfinder.shared.model.DetailSection
 import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepState
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
-import io.github.raghavsatyadev.jobfinder.ui.ats.AtsFixesSection
 import io.github.raghavsatyadev.jobfinder.ui.ats.AtsPill
 import io.github.raghavsatyadev.jobfinder.ui.ats.AtsSection
 import io.github.raghavsatyadev.jobfinder.ui.components.label
@@ -123,14 +118,7 @@ internal fun MovableSection(
       }
     }
     DetailSection.ATS -> {
-      var improving by rememberSaveable(job.id) { mutableStateOf(false) }
-      var prepping by rememberSaveable(job.id) { mutableStateOf(false) }
-      var prepRequested by rememberSaveable(job.id) { mutableStateOf(false) }
-      var prepState by rememberSaveable(job.id) { mutableStateOf<InterviewPrepState?>(null) }
       val readyReview = state.ats?.takeIf { it.state == AtsState.READY }?.review
-      val prepRunning = prepRequested && prepState == InterviewPrepState.QUEUED
-      val prepReady = prepRequested && prepState == InterviewPrepState.READY
-
       ExpandableSection(
         key = "${job.id}-ats",
         title = stringResource(Res.string.ats_section_title),
@@ -152,54 +140,16 @@ internal fun MovableSection(
           includeFixes = false,
         )
       }
-      if (
-        readyReview != null &&
-          (readyReview.formatting.isNotEmpty() ||
-            readyReview.fixes.isNotEmpty() ||
-            canImproveResume ||
-            canInterviewPrep)
-      ) {
-        // Controls and the inline interview prep stay outside SelectionContainer; AtsFixesSection
-        // wraps only its reading text in SelectionContainer.
-        ExpandableSection(
-          key = "${job.id}-resume-fixes",
-          title = stringResource(Res.string.detail_section_resume_fixes),
-          icon = vectorResource(Res.drawable.ic_auto_awesome_filled),
-          initiallyExpanded = true,
-          selectable = false,
-          badge = { expanded ->
-            if (prepRunning && (!prepping || !expanded)) {
-              WritingStatusPill()
-            }
-          },
-          alwaysMountedFooter = { sectionExpanded ->
-            // Mounted outside AnimatedVisibility & SelectionContainer so hiding or collapsing
-            // never cancels background AI generation and live status stays up to date.
-            if (canInterviewPrep && prepRequested) {
-              interviewPrepInline(job.id, sectionExpanded && prepping, { prepping = false }) {
-                prepState = it
-              }
-            }
-          },
-        ) {
-          AtsFixesSection(
-            review = readyReview,
-            onImprove = if (canImproveResume) ({ improving = true }) else null,
-            onInterviewPrep =
-              if (canInterviewPrep)
-                ({
-                  prepRequested = true
-                  prepping = !prepping
-                })
-              else null,
-            interviewPrepExpanded = prepping,
-            interviewPrepRunning = prepRunning,
-            interviewPrepReady = prepReady,
-          )
-        }
+      if (DetailSection.DESCRIPTION !in shown) {
+        ResumeFixesCard(
+          job = job,
+          state = state,
+          canImproveResume = canImproveResume,
+          improveDialog = improveDialog,
+          canInterviewPrep = canInterviewPrep,
+          interviewPrepInline = interviewPrepInline,
+        )
       }
-      // Outside any selectable section: a dialog over selectable text crashes on a press.
-      if (improving) improveDialog(job.id) { improving = false }
     }
     DetailSection.COMPANY,
     DetailSection.TIPS -> {
@@ -234,7 +184,7 @@ internal fun MovableSection(
         }
       }
     }
-    DetailSection.DESCRIPTION ->
+    DetailSection.DESCRIPTION -> {
       ExpandableSection(
         key = "${job.id}-description",
         title = stringResource(Res.string.jobs_detail_description),
@@ -259,6 +209,17 @@ internal fun MovableSection(
       ) {
         Description(state, job)
       }
+      if (DetailSection.ATS in shown) {
+        ResumeFixesCard(
+          job = job,
+          state = state,
+          canImproveResume = canImproveResume,
+          improveDialog = improveDialog,
+          canInterviewPrep = canInterviewPrep,
+          interviewPrepInline = interviewPrepInline,
+        )
+      }
+    }
     DetailSection.GHOST,
     DetailSection.NOTES -> {
       if (section != firstGhostOrNotes) return
@@ -438,32 +399,6 @@ private fun LabelHeaderPill(currentLabel: JobLabel?) {
         stringResource(currentLabel?.label ?: Res.string.jobs_label_none),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = if (currentLabel != null) FontWeight.SemiBold else FontWeight.Medium,
-      )
-    }
-  }
-}
-
-@Composable
-private fun WritingStatusPill() {
-  Surface(
-    shape = RoundedCornerShape(50),
-    color = MaterialTheme.colorScheme.tertiaryContainer,
-    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_hourglass_top_filled),
-        contentDescription = null,
-        modifier = Modifier.size(14.dp),
-      )
-      Text(
-        stringResource(Res.string.interview_prep_running),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
       )
     }
   }

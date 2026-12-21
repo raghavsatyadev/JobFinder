@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -155,32 +156,10 @@ fun InterviewPrepInlineContent(
             stringResource(Res.string.interview_prep_title),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() },
           )
-          if (isQueued) {
-            Surface(
-              shape = RoundedCornerShape(50),
-              color = MaterialTheme.colorScheme.tertiaryContainer,
-              contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-              ) {
-                Icon(
-                  vectorResource(Res.drawable.ic_hourglass_top_filled),
-                  contentDescription = null,
-                  modifier = Modifier.size(13.dp),
-                )
-                Text(
-                  stringResource(Res.string.interview_prep_running),
-                  style = MaterialTheme.typography.labelSmall,
-                  fontWeight = FontWeight.SemiBold,
-                )
-              }
-            }
-          }
           TextButton(
             onClick = onHide,
             shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(12.dp)),
@@ -190,6 +169,30 @@ fun InterviewPrepInlineContent(
               stringResource(Res.string.interview_prep_hide),
               style = MaterialTheme.typography.labelLarge,
             )
+          }
+        }
+        if (isQueued) {
+          Surface(
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+              Icon(
+                vectorResource(Res.drawable.ic_hourglass_top_filled),
+                contentDescription = null,
+                modifier = Modifier.size(13.dp),
+              )
+              Text(
+                stringResource(Res.string.interview_prep_running),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+              )
+            }
           }
         }
         PrepStateBody(state = state, onEvent = onEvent)
