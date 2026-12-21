@@ -43,11 +43,12 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_text
 import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_title
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_not_found
 import io.github.raghavsatyadev.jobfinder.shared.model.DetailSection
+import io.github.raghavsatyadev.jobfinder.shared.model.ImprovementState
 import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepState
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.ats.InterviewPrepInline
-import io.github.raghavsatyadev.jobfinder.ui.ats.ResumeImproveDialog
+import io.github.raghavsatyadev.jobfinder.ui.ats.ResumeImproveInline
 import io.github.raghavsatyadev.jobfinder.ui.ats.interviewPrepAvailable
 import io.github.raghavsatyadev.jobfinder.ui.ats.resumeImproveAvailable
 import io.github.raghavsatyadev.jobfinder.ui.components.ConfirmDialog
@@ -107,7 +108,15 @@ fun JobDetailView(jobId: Long, preview: Job?, onClose: () -> Unit) {
     onEvent = viewModel::onEvent,
     onClose = onClose,
     canImproveResume = canImproveResume,
-    improveDialog = { id, dismiss -> ResumeImproveDialog(id, dismiss) },
+    resumeImproveInline = { id, expanded, hide, onStateChange ->
+      ResumeImproveInline(
+        id,
+        expanded,
+        hide,
+        onStateChange,
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+      )
+    },
     canInterviewPrep = canInterviewPrep,
     interviewPrepInline = { id, expanded, hide, onStateChange ->
       InterviewPrepInline(
@@ -130,7 +139,11 @@ fun JobDetailContent(
   onEvent: (JobDetailEvent) -> Unit = {},
   onClose: () -> Unit = {},
   canImproveResume: Boolean = false,
-  improveDialog: @Composable (Long, () -> Unit) -> Unit = { _, _ -> },
+  resumeImproveInline:
+    @Composable
+    (Long, Boolean, () -> Unit, (ImprovementState?) -> Unit) -> Unit =
+    { _, _, _, _ ->
+    },
   canInterviewPrep: Boolean = false,
   interviewPrepInline:
     @Composable
@@ -170,7 +183,7 @@ fun JobDetailContent(
             scrollState = scrollState,
             onEvent = onEvent,
             canImproveResume = canImproveResume,
-            improveDialog = improveDialog,
+            resumeImproveInline = resumeImproveInline,
             canInterviewPrep = canInterviewPrep,
             interviewPrepInline = interviewPrepInline,
           )
@@ -282,7 +295,7 @@ private fun DetailBody(
   scrollState: ScrollState,
   onEvent: (JobDetailEvent) -> Unit,
   canImproveResume: Boolean,
-  improveDialog: @Composable (Long, () -> Unit) -> Unit,
+  resumeImproveInline: @Composable (Long, Boolean, () -> Unit, (ImprovementState?) -> Unit) -> Unit,
   canInterviewPrep: Boolean,
   interviewPrepInline:
     @Composable
@@ -331,7 +344,7 @@ private fun DetailBody(
               now = now,
               onEvent = onEvent,
               canImproveResume = canImproveResume,
-              improveDialog = improveDialog,
+              resumeImproveInline = resumeImproveInline,
               canInterviewPrep = canInterviewPrep,
               interviewPrepInline = interviewPrepInline,
             )

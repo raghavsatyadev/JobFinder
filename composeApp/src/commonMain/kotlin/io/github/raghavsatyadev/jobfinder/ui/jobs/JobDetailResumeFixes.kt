@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +28,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_hourglass_top_filled
 import io.github.raghavsatyadev.jobfinder.resources.interview_prep_running
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsState
+import io.github.raghavsatyadev.jobfinder.shared.model.ImprovementState
 import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepState
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.ui.ats.AtsFixesSection
@@ -34,15 +36,15 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
 /**
- * Expandable "Resume fixes" section showing ATS formatting flags, top fixes, and the inline
- * interview prep panel. Placed right after the actual job description by default.
+ * Expandable "Resume fixes" section showing ATS formatting flags, top fixes, and the inline resume
+ * improve and interview prep panels. Placed right after the actual job description by default.
  */
 @Composable
 internal fun ResumeFixesCard(
   job: Job,
   state: JobDetailUiState,
   canImproveResume: Boolean,
-  improveDialog: @Composable (Long, () -> Unit) -> Unit,
+  resumeImproveInline: @Composable (Long, Boolean, () -> Unit, (ImprovementState?) -> Unit) -> Unit,
   canInterviewPrep: Boolean,
   interviewPrepInline:
     @Composable
@@ -58,30 +60,56 @@ internal fun ResumeFixesCard(
     return
   }
   var improving by rememberSaveable(job.id) { mutableStateOf(false) }
+  var improveRequested by rememberSaveable(job.id) { mutableStateOf(false) }
+  var improveState by rememberSaveable(job.id) { mutableStateOf<ImprovementState?>(null) }
+  val improveRunning = improveRequested && improveState == ImprovementState.QUEUED
+  val improveReady = improveRequested && improveState == ImprovementState.READY
+
   var prepping by rememberSaveable(job.id) { mutableStateOf(false) }
   var prepRequested by rememberSaveable(job.id) { mutableStateOf(false) }
   var prepState by rememberSaveable(job.id) { mutableStateOf<InterviewPrepState?>(null) }
   val prepRunning = prepRequested && prepState == InterviewPrepState.QUEUED
   val prepReady = prepRequested && prepState == InterviewPrepState.READY
+
   ExpandableSection(
     key = "${job.id}-resume-fixes",
     title = stringResource(Res.string.detail_section_resume_fixes),
     icon = vectorResource(Res.drawable.ic_auto_awesome_filled),
     initiallyExpanded = true,
     selectable = false,
-    badge = { expanded -> if (prepRunning && (!prepping || !expanded)) WritingStatusPill() },
+    badge = { expanded ->
+      val anyHiddenRunning =
+        (prepRunning && (!prepping || !expanded)) || (improveRunning && (!improving || !expanded))
+      if (anyHiddenRunning) WritingStatusPill()
+    },
     alwaysMountedFooter = { sectionExpanded ->
       // Keep mounted outside AnimatedVisibility & SelectionContainer so hiding never cancels AI.
-      if (canInterviewPrep && prepRequested) {
-        interviewPrepInline(job.id, sectionExpanded && prepping, { prepping = false }) {
-          prepState = it
+      Column {
+        if (canImproveResume && improveRequested) {
+          resumeImproveInline(job.id, sectionExpanded && improving, { improving = false }) {
+            improveState = it
+          }
+        }
+        if (canInterviewPrep && prepRequested) {
+          interviewPrepInline(job.id, sectionExpanded && prepping, { prepping = false }) {
+            prepState = it
+          }
         }
       }
     },
   ) {
     AtsFixesSection(
       review = readyReview,
-      onImprove = if (canImproveResume) ({ improving = true }) else null,
+      onImprove =
+        if (canImproveResume)
+          ({
+            improveRequested = true
+            improving = !improving
+          })
+        else null,
+      improveExpanded = improving,
+      improveRunning = improveRunning,
+      improveReady = improveReady,
       onInterviewPrep =
         if (canInterviewPrep)
           ({
@@ -94,8 +122,6 @@ internal fun ResumeFixesCard(
       interviewPrepReady = prepReady,
     )
   }
-  // Outside any selectable section: a dialog over selectable text crashes on a press.
-  if (improving) improveDialog(job.id) { improving = false }
 }
 
 @Composable

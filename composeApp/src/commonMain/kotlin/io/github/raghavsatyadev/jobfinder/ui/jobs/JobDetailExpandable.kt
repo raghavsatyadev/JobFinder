@@ -69,6 +69,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_notes
 import io.github.raghavsatyadev.jobfinder.resources.tips_section_title
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsState
 import io.github.raghavsatyadev.jobfinder.shared.model.DetailSection
+import io.github.raghavsatyadev.jobfinder.shared.model.ImprovementState
 import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepState
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
@@ -98,7 +99,7 @@ internal fun MovableSection(
   now: Long,
   onEvent: (JobDetailEvent) -> Unit,
   canImproveResume: Boolean,
-  improveDialog: @Composable (Long, () -> Unit) -> Unit,
+  resumeImproveInline: @Composable (Long, Boolean, () -> Unit, (ImprovementState?) -> Unit) -> Unit,
   canInterviewPrep: Boolean,
   interviewPrepInline:
     @Composable
@@ -145,7 +146,7 @@ internal fun MovableSection(
           job = job,
           state = state,
           canImproveResume = canImproveResume,
-          improveDialog = improveDialog,
+          resumeImproveInline = resumeImproveInline,
           canInterviewPrep = canInterviewPrep,
           interviewPrepInline = interviewPrepInline,
         )
@@ -214,7 +215,7 @@ internal fun MovableSection(
           job = job,
           state = state,
           canImproveResume = canImproveResume,
-          improveDialog = improveDialog,
+          resumeImproveInline = resumeImproveInline,
           canInterviewPrep = canInterviewPrep,
           interviewPrepInline = interviewPrepInline,
         )

@@ -53,6 +53,7 @@
     <string name="ats_bento_no_blockers">No blockers</string>
 
     <!-- On-demand interview prep -->
+    <string name="improve_button_running">Improve resume · Writing…</string>
     <string name="interview_prep_open">Interview prep</string>
     <string name="interview_prep_title">Interview prep</string>
     <string name="interview_prep_hide">Hide</string>

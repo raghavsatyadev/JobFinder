@@ -36,6 +36,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_edit_note_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_hourglass_top_filled
+import io.github.raghavsatyadev.jobfinder.resources.improve_button_running
 import io.github.raghavsatyadev.jobfinder.resources.improve_open
 import io.github.raghavsatyadev.jobfinder.resources.interview_prep_button_running
 import io.github.raghavsatyadev.jobfinder.resources.interview_prep_open
@@ -67,6 +68,9 @@ import org.jetbrains.compose.resources.vectorResource
 fun AtsFixesSection(
   review: AtsReview,
   onImprove: (() -> Unit)? = null,
+  improveExpanded: Boolean = false,
+  improveRunning: Boolean = false,
+  improveReady: Boolean = false,
   onInterviewPrep: (() -> Unit)? = null,
   interviewPrepExpanded: Boolean = false,
   interviewPrepRunning: Boolean = false,
@@ -79,6 +83,9 @@ fun AtsFixesSection(
     if (onImprove != null || onInterviewPrep != null) {
       AtsActionButtons(
         onImprove = onImprove,
+        improveExpanded = improveExpanded,
+        improveRunning = improveRunning,
+        improveReady = improveReady,
         onInterviewPrep = onInterviewPrep,
         interviewPrepExpanded = interviewPrepExpanded,
         interviewPrepRunning = interviewPrepRunning,
@@ -129,6 +136,9 @@ internal fun FixesBody(review: AtsReview) {
 @Composable
 internal fun AtsActionButtons(
   onImprove: (() -> Unit)?,
+  improveExpanded: Boolean = false,
+  improveRunning: Boolean = false,
+  improveReady: Boolean = false,
   onInterviewPrep: (() -> Unit)?,
   interviewPrepExpanded: Boolean = false,
   interviewPrepRunning: Boolean = false,
@@ -139,14 +149,42 @@ internal fun AtsActionButtons(
   // Each button already takes a 48dp touch slot, so wrapped rows need no extra gap.
   FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     if (onImprove != null) {
+      val showRunning = !improveExpanded && improveRunning
+      val label =
+        stringResource(
+          if (showRunning) Res.string.improve_button_running else Res.string.improve_open
+        )
+      val icon =
+        vectorResource(
+          when {
+            showRunning -> Res.drawable.ic_hourglass_top_filled
+            !improveExpanded && improveReady -> Res.drawable.ic_check_filled
+            else -> Res.drawable.ic_auto_awesome_filled
+          }
+        )
+      val colors =
+        when {
+          improveExpanded ->
+            ButtonDefaults.filledTonalButtonColors(
+              containerColor = MaterialTheme.colorScheme.primaryContainer,
+              contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+          showRunning ->
+            ButtonDefaults.filledTonalButtonColors(
+              containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+              contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+          else -> ButtonDefaults.filledTonalButtonColors()
+        }
       FilledTonalButton(
         onClick = onImprove,
         shapes = shapes,
+        colors = colors,
         contentPadding = padding,
       ) {
-        Icon(vectorResource(Res.drawable.ic_auto_awesome_filled), null, Modifier.size(18.dp))
+        Icon(icon, null, Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(stringResource(Res.string.improve_open))
+        Text(label)
       }
     }
     if (onInterviewPrep != null) {
