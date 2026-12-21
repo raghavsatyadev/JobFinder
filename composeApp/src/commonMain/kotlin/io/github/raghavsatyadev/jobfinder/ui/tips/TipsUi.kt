@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -55,7 +56,7 @@ fun TipsSection(status: TipsStatus?, loadFailed: Boolean, onWrite: () -> Unit) {
       loadFailed -> Muted(stringResource(Res.string.tips_load_failed))
       status == null -> WavyProgress()
       else -> {
-        status.tips?.let { Tips(it) }
+        status.tips?.let { SelectionContainer { Tips(it) } }
         when (status.state) {
           TipsState.NONE -> {
             Muted(stringResource(Res.string.tips_intro))
@@ -132,19 +133,21 @@ private fun Tips(tips: NegotiationTips) {
       Leverage.MEDIUM -> Res.string.tips_leverage_medium to StatusTone.Neutral
       Leverage.HIGH -> Res.string.tips_leverage_high to StatusTone.Positive
     }
-  StatusPill(stringResource(label), tone)
-  if (tips.summary.isNotBlank()) Text(tips.summary, style = MaterialTheme.typography.bodyLarge)
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    tips.tips.forEachIndexed { i, tip ->
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-          "${i + 1}.",
-          style = MaterialTheme.typography.bodyLarge,
-          fontWeight = FontWeight.SemiBold,
-          color = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.widthIn(min = 20.dp),
-        )
-        Text(tip, style = MaterialTheme.typography.bodyLarge)
+  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    StatusPill(stringResource(label), tone)
+    if (tips.summary.isNotBlank()) Text(tips.summary, style = MaterialTheme.typography.bodyLarge)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      tips.tips.forEachIndexed { i, tip ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(
+            "${i + 1}.",
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.widthIn(min = 20.dp),
+          )
+          Text(tip, style = MaterialTheme.typography.bodyLarge)
+        }
       }
     }
   }

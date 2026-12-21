@@ -55,6 +55,14 @@
     <!-- On-demand interview prep -->
     <string name="interview_prep_open">Interview prep</string>
     <string name="interview_prep_title">Interview prep</string>
+    <string name="interview_prep_hide">Hide</string>
+    <string name="interview_prep_running">Writing…</string>
+    <string name="interview_prep_button_running">Interview prep · Writing…</string>
+    <string name="detail_section_resume_fixes">Resume fixes</string>
+    <string name="detail_section_company_and_salary">Company review &amp; salary negotiation</string>
+    <string name="detail_section_others">Others</string>
+    <string name="detail_expand_section">Expand %1$s</string>
+    <string name="detail_collapse_section">Collapse %1$s</string>
     <string name="interview_prep_hint">Talking points, positive gap framing scripts, and keywords to weave in — grounded in your resume.</string>
     <string name="interview_prep_now">Write interview prep</string>
     <string name="interview_prep_write_again">Write again</string>

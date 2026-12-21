@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -45,20 +44,6 @@ import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-
-/** "Shouldn't be in New", under the actions of a job in New. */
-@Composable
-fun ReportButton(onClick: () -> Unit) {
-  TextButton(
-    onClick = onClick,
-    enabled = !LocalComputerOffline.current,
-    shapes = ButtonDefaults.shapes(),
-  ) {
-    Icon(vectorResource(Res.drawable.ic_flag), null, Modifier.size(ButtonDefaults.IconSize))
-    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-    Text(stringResource(Res.string.jobs_report))
-  }
-}
 
 /** The note, then the AI's answer: right (the job moved to Filtered out) or wrong (why it fits). */
 @Composable

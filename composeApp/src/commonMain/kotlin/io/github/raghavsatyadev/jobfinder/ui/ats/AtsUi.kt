@@ -42,8 +42,6 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_category_role
 import io.github.raghavsatyadev.jobfinder.resources.ats_category_soft_skill
 import io.github.raghavsatyadev.jobfinder.resources.ats_disqualifiers_title
 import io.github.raghavsatyadev.jobfinder.resources.ats_failed
-import io.github.raghavsatyadev.jobfinder.resources.ats_fixes_title
-import io.github.raghavsatyadev.jobfinder.resources.ats_formatting_title
 import io.github.raghavsatyadev.jobfinder.resources.ats_keyword_exact
 import io.github.raghavsatyadev.jobfinder.resources.ats_keyword_missing
 import io.github.raghavsatyadev.jobfinder.resources.ats_keyword_partial
@@ -71,21 +69,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_skipped
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_remove_filled
-import io.github.raghavsatyadev.jobfinder.resources.improve_open
-import io.github.raghavsatyadev.jobfinder.resources.interview_prep_open
 import io.github.raghavsatyadev.jobfinder.resources.offline_later
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_images
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_multi_column
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_no_dates
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_no_education_section
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_no_email
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_no_experience_section
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_no_phone
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_no_skills_section
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_odd_characters
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_tables
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_too_long
-import io.github.raghavsatyadev.jobfinder.resources.resume_flag_too_short
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsKeyword
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsReview
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsState
@@ -94,7 +78,6 @@ import io.github.raghavsatyadev.jobfinder.shared.model.AtsSummary
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordCategory
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordMatch
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
-import io.github.raghavsatyadev.jobfinder.shared.model.ResumeFlag
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.LuminousReasoningStrip
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
@@ -148,11 +131,12 @@ fun AtsSection(
   onImprove: (() -> Unit)? = null,
   onInterviewPrep: (() -> Unit)? = null,
   onScoreAnyway: () -> Unit = onRetry,
+  includeFixes: Boolean = true,
 ) {
   when {
     loadFailed && LocalComputerOffline.current -> Notice(stringResource(Res.string.offline_later))
     loadFailed -> Notice(stringResource(Res.string.ats_load_failed), onRetry)
-    status == null -> Progress()
+    status == null -> LuminousReasoningStrip()
     else ->
       when (status.state) {
         AtsState.NO_RESUME -> Notice(stringResource(Res.string.ats_no_resume))
@@ -160,7 +144,7 @@ fun AtsSection(
         AtsState.QUEUED -> {
           Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Notice(stringResource(Res.string.ats_queued))
-            Progress()
+            LuminousReasoningStrip()
           }
         }
         AtsState.FAILED -> Notice(stringResource(Res.string.ats_failed), onRetry)
@@ -173,26 +157,12 @@ fun AtsSection(
         AtsState.READY ->
           status.review?.let {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-              Review(it)
-              if (onImprove != null || onInterviewPrep != null) {
-                FlowRow(
-                  horizontalArrangement = Arrangement.spacedBy(8.dp),
-                  verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                  if (onImprove != null) {
-                    FilledTonalButton(onClick = onImprove, shapes = ButtonDefaults.shapes()) {
-                      Text(stringResource(Res.string.improve_open))
-                    }
-                  }
-                  if (onInterviewPrep != null) {
-                    FilledTonalButton(onClick = onInterviewPrep, shapes = ButtonDefaults.shapes()) {
-                      Text(stringResource(Res.string.interview_prep_open))
-                    }
-                  }
-                }
+              Review(it, includeFixes = includeFixes)
+              if (includeFixes && (onImprove != null || onInterviewPrep != null)) {
+                AtsActionButtons(onImprove = onImprove, onInterviewPrep = onInterviewPrep)
               }
             }
-          } ?: Progress()
+          } ?: LuminousReasoningStrip()
       }
   }
 }
@@ -207,6 +177,7 @@ private fun AtsSectionLightPreview() {
         loadFailed = false,
         onRetry = {},
         onImprove = {},
+        onInterviewPrep = {},
       )
     }
   }
@@ -227,14 +198,10 @@ private fun AtsSectionDarkPreview() {
         loadFailed = false,
         onRetry = {},
         onImprove = {},
+        onInterviewPrep = {},
       )
     }
   }
-}
-
-@Composable
-private fun Progress() {
-  LuminousReasoningStrip()
 }
 
 @Composable
@@ -250,15 +217,13 @@ private fun Notice(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (onRetry != null) {
-      FilledTonalButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
-        Text(action)
-      }
+      FilledTonalButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(action) }
     }
   }
 }
 
 @Composable
-private fun Review(review: AtsReview) {
+private fun Review(review: AtsReview, includeFixes: Boolean = true) {
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     AtsBentoSummary(review)
     if (review.assessment.isNotBlank()) {
@@ -286,21 +251,8 @@ private fun Review(review: AtsReview) {
     Scores(review)
     Keywords(review.keywords)
     FitGapsSection(review.gaps)
-    if (review.formatting.isNotEmpty()) {
-      SubTitle(stringResource(Res.string.ats_formatting_title))
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        review.formatting.forEach {
-          Text("• ${stringResource(it.text)}", style = MaterialTheme.typography.bodyMedium)
-        }
-      }
-    }
-    if (review.fixes.isNotEmpty()) {
-      SubTitle(stringResource(Res.string.ats_fixes_title))
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        review.fixes.forEachIndexed { index, fix ->
-          Text("${index + 1}. $fix", style = MaterialTheme.typography.bodyMedium)
-        }
-      }
+    if (includeFixes && (review.formatting.isNotEmpty() || review.fixes.isNotEmpty())) {
+      FixesBody(review)
     }
   }
 }
@@ -443,22 +395,4 @@ val KeywordCategory.label: StringResource
       KeywordCategory.SOFT_SKILL -> Res.string.ats_category_soft_skill
       KeywordCategory.EXPERIENCE -> Res.string.ats_category_experience
       KeywordCategory.ROLE -> Res.string.ats_category_role
-    }
-
-/** What the formatting problem means, in a sentence. */
-val ResumeFlag.text: StringResource
-  get() =
-    when (this) {
-      ResumeFlag.TOO_SHORT -> Res.string.resume_flag_too_short
-      ResumeFlag.TOO_LONG -> Res.string.resume_flag_too_long
-      ResumeFlag.NO_EMAIL -> Res.string.resume_flag_no_email
-      ResumeFlag.NO_PHONE -> Res.string.resume_flag_no_phone
-      ResumeFlag.NO_EXPERIENCE_SECTION -> Res.string.resume_flag_no_experience_section
-      ResumeFlag.NO_EDUCATION_SECTION -> Res.string.resume_flag_no_education_section
-      ResumeFlag.NO_SKILLS_SECTION -> Res.string.resume_flag_no_skills_section
-      ResumeFlag.NO_DATES -> Res.string.resume_flag_no_dates
-      ResumeFlag.ODD_CHARACTERS -> Res.string.resume_flag_odd_characters
-      ResumeFlag.TABLES -> Res.string.resume_flag_tables
-      ResumeFlag.IMAGES -> Res.string.resume_flag_images
-      ResumeFlag.MULTI_COLUMN -> Res.string.resume_flag_multi_column
     }

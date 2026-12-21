@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -82,7 +83,7 @@ fun GhostSection(status: GhostStatus?, loadFailed: Boolean, now: Long, onRetry: 
       else -> {
         check?.let {
           Verdict(status, it)
-          Signals(it, now)
+          SelectionContainer { Signals(it, now) }
         }
         when (status.state) {
           InsightsState.QUEUED -> {

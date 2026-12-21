@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** State of [InterviewPrepDialog]: where the interview prep stands. */
+/** State of [InterviewPrepInline]: where the interview prep stands. */
 data class InterviewPrepUiState(
   val loading: Boolean = true,
   val status: InterviewPrepStatus? = null,

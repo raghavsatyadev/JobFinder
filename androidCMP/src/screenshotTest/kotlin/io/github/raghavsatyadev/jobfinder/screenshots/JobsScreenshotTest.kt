@@ -168,7 +168,7 @@ The UK Customer Engagement Lead is responsible for the strategic direction, perf
 - Bachelor's degree or equivalent experience in software engineering.
 - 3+ years of management experience."""
 
-/** A job in New with "Shouldn't be in New" under its actions. */
+/** A job in New with "Shouldn't be in New" beside the star in the top bar. */
 @PreviewTest
 @StatePreviews
 @Composable

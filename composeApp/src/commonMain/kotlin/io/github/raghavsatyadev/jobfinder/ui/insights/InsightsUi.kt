@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -208,8 +209,14 @@ private fun Rating(rating: CompanyRating) {
         }
       }
     }
-    Quotes(Res.string.insights_likes, rating.likes)
-    Quotes(Res.string.insights_dislikes, rating.dislikes)
+    if (rating.likes.isNotEmpty() || rating.dislikes.isNotEmpty()) {
+      SelectionContainer {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Quotes(Res.string.insights_likes, rating.likes)
+          Quotes(Res.string.insights_dislikes, rating.dislikes)
+        }
+      }
+    }
   }
 }
 
@@ -242,6 +249,13 @@ private fun Salary(salary: SalaryRange?) {
       Muted(stringResource(Res.string.insights_no_salary))
       return
     }
+    SelectionContainer { SalaryDetails(salary) }
+  }
+}
+
+@Composable
+private fun SalaryDetails(salary: SalaryRange) {
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Text(
       stringResource(
         Res.string.insights_salary_range,
