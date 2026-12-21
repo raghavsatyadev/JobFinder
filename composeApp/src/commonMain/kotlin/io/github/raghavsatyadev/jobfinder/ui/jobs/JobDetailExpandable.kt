@@ -124,8 +124,8 @@ internal fun MovableSection(
         title = stringResource(Res.string.ats_section_title),
         icon = vectorResource(Res.drawable.ic_radar_filled),
         initiallyExpanded = true,
-        // Only a finished review is all text; the other states hold buttons.
-        selectable = readyReview != null && !state.atsFailed,
+        // Reading text wraps itself in SelectionContainer so collapsible Keywords stays clickable.
+        selectable = false,
         badge = { expanded ->
           if (!expanded && readyReview != null) {
             AtsPill(readyReview.summary)

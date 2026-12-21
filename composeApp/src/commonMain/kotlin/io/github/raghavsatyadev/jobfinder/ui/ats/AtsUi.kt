@@ -2,6 +2,15 @@
 
 package io.github.raghavsatyadev.jobfinder.ui.ats
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,9 +18,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -21,14 +32,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
@@ -68,6 +87,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_shortlisted
 import io.github.raghavsatyadev.jobfinder.resources.ats_skipped
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
+import io.github.raghavsatyadev.jobfinder.resources.ic_keyboard_arrow_down_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_remove_filled
 import io.github.raghavsatyadev.jobfinder.resources.offline_later
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsKeyword
@@ -81,7 +101,9 @@ import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.LuminousReasoningStrip
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
+import io.github.raghavsatyadev.jobfinder.ui.theme.AppMotion
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
+import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -227,30 +249,32 @@ private fun Review(review: AtsReview, includeFixes: Boolean = true) {
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     AtsBentoSummary(review)
     if (review.assessment.isNotBlank()) {
-      Text(review.assessment, style = MaterialTheme.typography.bodyLarge)
+      AssessmentBullets(review.assessment)
     }
     if (review.disqualifiers.isNotEmpty()) {
-      Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text(
-            stringResource(Res.string.ats_disqualifiers_title),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-          )
-          review.disqualifiers.forEach {
-            Text("• $it", style = MaterialTheme.typography.bodyMedium)
+      SelectionContainer {
+        Surface(
+          shape = MaterialTheme.shapes.large,
+          color = MaterialTheme.colorScheme.errorContainer,
+          contentColor = MaterialTheme.colorScheme.onErrorContainer,
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+              stringResource(Res.string.ats_disqualifiers_title),
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.SemiBold,
+            )
+            review.disqualifiers.forEach {
+              Text("• $it", style = MaterialTheme.typography.bodyMedium)
+            }
           }
         }
       }
     }
     Scores(review)
     Keywords(review.keywords)
-    FitGapsSection(review.gaps)
+    SelectionContainer { FitGapsSection(review.gaps) }
     if (includeFixes && (review.formatting.isNotEmpty() || review.fixes.isNotEmpty())) {
       FixesBody(review)
     }
@@ -306,34 +330,86 @@ private fun Scores(review: AtsReview) {
 @Composable
 private fun Keywords(keywords: List<AtsKeyword>) {
   val found = keywords.count { it.match != KeywordMatch.MISSING }
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    SubTitle(stringResource(Res.string.ats_keywords_title, found, keywords.size))
-    for (category in KeywordCategory.entries) {
-      // Missing required ones first: they are what to fix.
-      val items =
-        keywords
-          .filter { it.category == category }
-          .sortedWith(
-            compareBy<AtsKeyword> {
-                when (it.match) {
-                  KeywordMatch.MISSING -> 0
-                  KeywordMatch.PARTIAL -> 1
-                  KeywordMatch.EXACT -> 2
-                }
-              }
-              .thenBy { if (it.priority == KeywordPriority.REQUIRED) 0 else 1 }
-          )
-      if (items.isEmpty()) continue
-      Text(
-        stringResource(category.label),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      FlowRow(
+  var expanded by rememberSaveable { mutableStateOf(false) }
+  val animate = animationsEnabled()
+  val chevronRotation by
+    animateFloatAsState(
+      targetValue = if (expanded) 180f else 0f,
+      animationSpec = if (animate) AppMotion.effectsSpec() else snap(),
+    )
+  Surface(
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.surfaceContainer,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(Modifier.fillMaxWidth()) {
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button) { expanded = !expanded }
+            .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        items.forEach { KeywordChip(it) }
+        Text(
+          stringResource(Res.string.ats_keywords_title, found, keywords.size),
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = FontWeight.SemiBold,
+          modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        Icon(
+          vectorResource(Res.drawable.ic_keyboard_arrow_down_filled),
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(22.dp).rotate(chevronRotation),
+        )
+      }
+      AnimatedVisibility(
+        visible = expanded,
+        enter =
+          if (animate) expandVertically(AppMotion.containerSpec()) + fadeIn(AppMotion.effectsSpec())
+          else fadeIn(snap()),
+        exit =
+          if (animate) shrinkVertically(AppMotion.effectsSpec()) + fadeOut(AppMotion.effectsSpec())
+          else fadeOut(snap()),
+      ) {
+        Column(
+          modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          for (category in KeywordCategory.entries) {
+            // Matched (green) first, partial next, missing (red) at the end.
+            val items =
+              keywords
+                .filter { it.category == category }
+                .sortedWith(
+                  compareBy<AtsKeyword> {
+                      when (it.match) {
+                        KeywordMatch.EXACT -> 0
+                        KeywordMatch.PARTIAL -> 1
+                        KeywordMatch.MISSING -> 2
+                      }
+                    }
+                    .thenBy { if (it.priority == KeywordPriority.REQUIRED) 0 else 1 }
+                )
+            if (items.isEmpty()) continue
+            Text(
+              stringResource(category.label),
+              style = MaterialTheme.typography.labelLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              items.forEach { KeywordChip(it) }
+            }
+          }
+        }
       }
     }
   }
@@ -349,15 +425,15 @@ private fun KeywordChip(keyword: AtsKeyword) {
   val label: String
   when (keyword.match) {
     KeywordMatch.EXACT -> {
-      container = colors.primaryContainer
-      content = colors.onPrimaryContainer
+      container = colors.tertiaryContainer
+      content = colors.onTertiaryContainer
       icon = vectorResource(Res.drawable.ic_check_filled)
       description = stringResource(Res.string.ats_keyword_exact, keyword.term, keyword.count)
       label = keyword.term
     }
     KeywordMatch.PARTIAL -> {
-      container = colors.tertiaryContainer
-      content = colors.onTertiaryContainer
+      container = colors.primaryContainer
+      content = colors.onPrimaryContainer
       icon = vectorResource(Res.drawable.ic_remove_filled)
       val synonym = keyword.matchedAs.orEmpty()
       description = stringResource(Res.string.ats_keyword_partial, keyword.term, synonym)
