@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.jobfinder.server.parsing.custom
 import io.github.raghavsatyadev.jobfinder.server.ai.AiUsageRecorder
 import io.github.raghavsatyadev.jobfinder.server.ai.ChatCompletion
 import io.github.raghavsatyadev.jobfinder.server.ai.LlmClient
+import io.github.raghavsatyadev.jobfinder.server.ai.RequestTooLargeException
 import io.github.raghavsatyadev.jobfinder.server.db.AiUsageDao
 import io.github.raghavsatyadev.jobfinder.server.parsing.CustomJobsParser
 import io.github.raghavsatyadev.jobfinder.server.parsing.JobDescriptionUpdates
@@ -40,14 +41,21 @@ class OllamaCustomJobsParser(
   private val log = LoggerFactory.getLogger(OllamaCustomJobsParser::class.java)
 
   override suspend fun parseList(input: ListParseInput): JobListParseResult {
+    val header = CustomPageCleaner.headerInfo(input.html)
+    val maxChars =
+      client.inputCharBudget(
+        task = AiTask.PARSING,
+        maxTokens = LIST_MAX_TOKENS,
+        overheadTokens = LIST_OVERHEAD_TOKENS,
+        charsPerToken = HTML_CHARS_PER_TOKEN,
+      ) ?: CustomPageCleaner.MAX_HTML_CHARS
+    val cleaned = CustomPageCleaner.listHtml(input.html, maxChars)
     val completion =
       try {
-        val header = CustomPageCleaner.headerInfo(input.html)
-        client.chat(
-          task = AiTask.PARSING,
+        chatWithHalfRetry(
           system = listInstructions(),
-          user =
-            CustomPrompts.listUserPrompt(input.url, header, CustomPageCleaner.listHtml(input.html)),
+          content = cleaned,
+          buildUser = { body -> CustomPrompts.listUserPrompt(input.url, header, body) },
           schemaName = "ParseJobsPageResponse",
           schema = CustomPrompts.LIST_SCHEMA,
           maxTokens = LIST_MAX_TOKENS,
@@ -102,16 +110,21 @@ class OllamaCustomJobsParser(
   }
 
   override suspend fun parseDescription(html: String): JobDescriptionUpdates {
+    val maxChars =
+      client.inputCharBudget(
+        task = AiTask.PARSING,
+        maxTokens = DESCRIPTION_MAX_TOKENS,
+        overheadTokens = DESCRIPTION_OVERHEAD_TOKENS,
+        charsPerToken = MARKDOWN_CHARS_PER_TOKEN,
+      ) ?: CustomPageCleaner.MAX_HTML_CHARS
+    val markdown = CustomPageCleaner.descriptionMarkdown(html, maxChars)
+    val prefs = preferences()
     val completion =
       try {
-        client.chat(
-          task = AiTask.PARSING,
+        chatWithHalfRetry(
           system = descriptionInstructions(),
-          user =
-            CustomPrompts.descriptionUserPrompt(
-              CustomPageCleaner.descriptionMarkdown(html),
-              preferences(),
-            ),
+          content = markdown,
+          buildUser = { body -> CustomPrompts.descriptionUserPrompt(body, prefs) },
           schemaName = "ParseJobDescriptionResponse",
           schema = CustomPrompts.DESCRIPTION_SCHEMA,
           maxTokens = DESCRIPTION_MAX_TOKENS,
@@ -155,6 +168,41 @@ class OllamaCustomJobsParser(
     )
   }
 
+  private suspend fun chatWithHalfRetry(
+    system: String,
+    content: String,
+    buildUser: (String) -> String,
+    schemaName: String,
+    schema: kotlinx.serialization.json.JsonObject,
+    maxTokens: Int,
+  ): ChatCompletion =
+    try {
+      client.chat(
+        task = AiTask.PARSING,
+        system = system,
+        user = buildUser(content),
+        schemaName = schemaName,
+        schema = schema,
+        maxTokens = maxTokens,
+      )
+    } catch (e: RequestTooLargeException) {
+      val shorter = content.take(content.length / 2)
+      if (shorter.isEmpty() || shorter.length == content.length) throw e
+      log.info(
+        "Custom parse prompt exceeded model context ({} chars); retrying with {} chars",
+        content.length,
+        shorter.length,
+      )
+      client.chat(
+        task = AiTask.PARSING,
+        system = system,
+        user = buildUser(shorter),
+        schemaName = schemaName,
+        schema = schema,
+        maxTokens = maxTokens,
+      )
+    }
+
   private suspend fun recordUsage(completion: ChatCompletion) {
     try {
       usageRecorder.record(completion.inputTokens, completion.outputTokens)
@@ -196,6 +244,10 @@ class OllamaCustomJobsParser(
     /** Old code asked for 50k; the local model's reply is far smaller than its context. */
     const val LIST_MAX_TOKENS = 16_000
     const val DESCRIPTION_MAX_TOKENS = 10_000
+    private const val LIST_OVERHEAD_TOKENS = 1_500
+    private const val DESCRIPTION_OVERHEAD_TOKENS = 1_200
+    private const val HTML_CHARS_PER_TOKEN = 2.0
+    private const val MARKDOWN_CHARS_PER_TOKEN = 3.2
 
     private val JSON = Json {
       ignoreUnknownKeys = true

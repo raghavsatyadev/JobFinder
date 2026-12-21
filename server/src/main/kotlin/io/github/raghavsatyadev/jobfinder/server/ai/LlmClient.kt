@@ -75,6 +75,24 @@ class LlmClient(
   }
 
   /**
+   * Input character budget for [task] when the active first target is local Ollama. Returns `null`
+   * for online providers or when Ollama's context length cannot be read.
+   */
+  suspend fun inputCharBudget(
+    task: AiTask,
+    maxTokens: Int,
+    overheadTokens: Int,
+    charsPerToken: Double,
+  ): Int? {
+    val main = config()
+    val target =
+      pool?.targets(task, main)?.firstOrNull { health?.paused(it.routeId) != true }
+        ?: LlmTarget(main, null)
+    if (target.config.provider != AiProvider.OLLAMA) return null
+    return OllamaContext.charBudget(http, target.config, maxTokens, overheadTokens, charsPerToken)
+  }
+
+  /**
    * [task]'s models in order: the first whose lane is free takes the call. While an online model is
    * only busy (its lane rests), the call waits for one rather than go to the slow model on this
    * computer, for at most [LOCAL_AFTER_MS]. A model that fails hands the call to the next.

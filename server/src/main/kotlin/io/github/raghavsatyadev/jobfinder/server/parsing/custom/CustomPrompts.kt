@@ -41,12 +41,13 @@ object CustomPageCleaner {
     )
   }
 
-  /** Cleaned `<html>` outerHTML of a list page, truncated to [MAX_HTML_CHARS]. */
-  fun listHtml(html: String): String = clean(html, LIST_NODES_TO_REMOVE).take(MAX_HTML_CHARS)
+  /** Cleaned `<html>` outerHTML of a list page, truncated to [maxChars]. */
+  fun listHtml(html: String, maxChars: Int = MAX_HTML_CHARS): String =
+    clean(html, LIST_NODES_TO_REMOVE).take(maxChars)
 
-  /** A job page as markdown (the old turndown step), truncated to [MAX_HTML_CHARS]. */
-  fun descriptionMarkdown(html: String): String =
-    HtmlToMarkdown.convert(clean(html, DESCRIPTION_NODES_TO_REMOVE)).take(MAX_HTML_CHARS)
+  /** A job page as markdown (the old turndown step), truncated to [maxChars]. */
+  fun descriptionMarkdown(html: String, maxChars: Int = MAX_HTML_CHARS): String =
+    HtmlToMarkdown.convert(clean(html, DESCRIPTION_NODES_TO_REMOVE)).take(maxChars)
 
   private fun clean(html: String, remove: List<String>): String {
     val doc: Document = Jsoup.parse(html)
