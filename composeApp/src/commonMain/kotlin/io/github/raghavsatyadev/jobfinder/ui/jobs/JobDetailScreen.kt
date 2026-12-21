@@ -2,34 +2,22 @@
 
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -41,23 +29,18 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
 import io.github.raghavsatyadev.jobfinder.resources.common_stale
-import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_delete_outline
 import io.github.raghavsatyadev.jobfinder.resources.ic_search_off_filled
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_delete
 import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_text
 import io.github.raghavsatyadev.jobfinder.resources.jobs_delete_title
-import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_close
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_not_found
 import io.github.raghavsatyadev.jobfinder.shared.model.DetailSection
 import io.github.raghavsatyadev.jobfinder.shared.model.InterviewPrepState
@@ -78,9 +61,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
 import io.github.raghavsatyadev.jobfinder.ui.components.stale
-import io.github.raghavsatyadev.jobfinder.ui.theme.AppMotion
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
-import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
 import io.github.raghavsatyadev.jobfinder.ui.translate.TranslationBar
 import io.github.raghavsatyadev.jobfinder.ui.translate.shownTranslation
 import org.jetbrains.compose.resources.stringResource
@@ -188,7 +169,6 @@ fun JobDetailContent(
             now = now,
             scrollState = scrollState,
             onEvent = onEvent,
-            onDelete = { confirmDelete = true },
             canImproveResume = canImproveResume,
             improveDialog = improveDialog,
             canInterviewPrep = canInterviewPrep,
@@ -199,9 +179,12 @@ fun JobDetailContent(
         title = job?.let { state.shownTranslation()?.title ?: it.title },
         job = job,
         canReport = state.canReport,
+        busy = state.busy,
         scrolled = scrolled,
+        readingWidth = ReadingWidth,
         onClose = onClose,
         onEvent = onEvent,
+        onDelete = { confirmDelete = true },
         modifier = Modifier.align(Alignment.TopCenter),
       )
     }
@@ -218,80 +201,6 @@ fun JobDetailContent(
       },
       onDismiss = { confirmDelete = false },
     )
-  }
-}
-
-@Composable
-private fun DetailTopBar(
-  title: String?,
-  job: Job?,
-  canReport: Boolean,
-  scrolled: Boolean,
-  onClose: () -> Unit,
-  onEvent: (JobDetailEvent) -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val animate = animationsEnabled()
-  val barColor by
-    animateColorAsState(
-      targetValue =
-        if (scrolled) MaterialTheme.colorScheme.surfaceContainer
-        else MaterialTheme.colorScheme.surfaceContainerLowest,
-      animationSpec = if (animate) AppMotion.effectsSpec() else snap(),
-    )
-  Surface(color = barColor, modifier = modifier.fillMaxWidth().detailBodyFade()) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-      Row(
-        modifier =
-          Modifier.widthIn(max = ReadingWidth + 32.dp)
-            .fillMaxWidth()
-            .height(56.dp)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        IconTooltip(stringResource(Res.string.jobs_detail_close)) {
-          IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
-            Icon(
-              vectorResource(Res.drawable.ic_arrow_back_filled),
-              stringResource(Res.string.jobs_detail_close),
-            )
-          }
-        }
-        Box(
-          Modifier.weight(1f).padding(horizontal = 4.dp),
-          contentAlignment = Alignment.CenterStart,
-        ) {
-          androidx.compose.animation.AnimatedVisibility(
-            visible = scrolled && !title.isNullOrBlank(),
-            enter = fadeIn(if (animate) AppMotion.effectsSpec() else snap()),
-            exit = fadeOut(if (animate) AppMotion.effectsSpec() else snap()),
-          ) {
-            Text(
-              title.orEmpty(),
-              style = MaterialTheme.typography.titleSmall,
-              fontWeight = FontWeight.SemiBold,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
-        }
-        if (job != null) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-          ) {
-            if (canReport && job.status == JobStatus.NEW) {
-              ReportIconButton(onClick = { onEvent(JobDetailEvent.OpenReport) })
-            }
-            StarButton(job.starred, onClick = { onEvent(JobDetailEvent.ToggleStar) })
-          }
-        }
-      }
-      if (scrolled) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-      }
-    }
   }
 }
 
@@ -372,7 +281,6 @@ private fun DetailBody(
   now: Long,
   scrollState: ScrollState,
   onEvent: (JobDetailEvent) -> Unit,
-  onDelete: () -> Unit,
   canImproveResume: Boolean,
   improveDialog: @Composable (Long, () -> Unit) -> Unit,
   canInterviewPrep: Boolean,
@@ -410,7 +318,7 @@ private fun DetailBody(
         job.excludeReason
           ?.takeIf { job.status == JobStatus.EXCLUDED_BY_ADVANCED_MATCHING }
           ?.let { ExcludedReason(it) }
-        Actions(job, busy = state.busy, onEvent = onEvent, onDelete = onDelete)
+        Actions(job, busy = state.busy, onEvent = onEvent)
         for (section in shown) {
           key(section) {
             MovableSection(

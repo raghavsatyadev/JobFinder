@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -282,55 +283,11 @@ private fun Review(review: AtsReview, includeFixes: Boolean = true) {
 }
 
 @Composable
-private fun SubTitle(text: String) {
-  Text(
-    text,
-    style = MaterialTheme.typography.titleSmall,
-    fontWeight = FontWeight.SemiBold,
-    modifier = Modifier.semantics { heading() },
-  )
-}
-
-@Composable
-private fun Scores(review: AtsReview) {
-  val s = review.scores
-  val rows =
-    listOf(
-      Res.string.ats_score_keywords to s.keywords,
-      Res.string.ats_score_experience to s.experience,
-      Res.string.ats_score_achievements to s.achievements,
-      Res.string.ats_score_formatting to s.formatting,
-      Res.string.ats_score_education to s.education,
-      Res.string.ats_score_trajectory to s.trajectory,
-    )
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    SubTitle(stringResource(Res.string.ats_scores_title))
-    rows.forEach { (label, value) ->
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-          stringResource(label),
-          style = MaterialTheme.typography.bodyMedium,
-          modifier = Modifier.width(168.dp),
-        )
-        LinearProgressIndicator(
-          progress = { (value / 10).toFloat() },
-          modifier = Modifier.weight(1f),
-          drawStopIndicator = {},
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(
-          stringResource(Res.string.ats_score_value, oneDecimal(value)),
-          style = MaterialTheme.typography.labelLarge,
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun Keywords(keywords: List<AtsKeyword>) {
-  val found = keywords.count { it.match != KeywordMatch.MISSING }
-  var expanded by rememberSaveable { mutableStateOf(false) }
+private fun CollapsibleAtsCard(
+  title: String,
+  content: @Composable ColumnScope.() -> Unit,
+) {
+  var expanded by rememberSaveable(title) { mutableStateOf(false) }
   val animate = animationsEnabled()
   val chevronRotation by
     animateFloatAsState(
@@ -356,7 +313,7 @@ private fun Keywords(keywords: List<AtsKeyword>) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Text(
-          stringResource(Res.string.ats_keywords_title, found, keywords.size),
+          title,
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.SemiBold,
           modifier = Modifier.weight(1f).semantics { heading() },
@@ -380,36 +337,78 @@ private fun Keywords(keywords: List<AtsKeyword>) {
         Column(
           modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
           verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          for (category in KeywordCategory.entries) {
-            // Matched (green) first, partial next, missing (red) at the end.
-            val items =
-              keywords
-                .filter { it.category == category }
-                .sortedWith(
-                  compareBy<AtsKeyword> {
-                      when (it.match) {
-                        KeywordMatch.EXACT -> 0
-                        KeywordMatch.PARTIAL -> 1
-                        KeywordMatch.MISSING -> 2
-                      }
-                    }
-                    .thenBy { if (it.priority == KeywordPriority.REQUIRED) 0 else 1 }
-                )
-            if (items.isEmpty()) continue
-            Text(
-              stringResource(category.label),
-              style = MaterialTheme.typography.labelLarge,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              items.forEach { KeywordChip(it) }
-            }
-          }
-        }
+          content = content,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun Scores(review: AtsReview) {
+  val s = review.scores
+  val rows =
+    listOf(
+      Res.string.ats_score_keywords to s.keywords,
+      Res.string.ats_score_experience to s.experience,
+      Res.string.ats_score_achievements to s.achievements,
+      Res.string.ats_score_formatting to s.formatting,
+      Res.string.ats_score_education to s.education,
+      Res.string.ats_score_trajectory to s.trajectory,
+    )
+  CollapsibleAtsCard(stringResource(Res.string.ats_scores_title)) {
+    rows.forEach { (label, value) ->
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          stringResource(label),
+          style = MaterialTheme.typography.bodyMedium,
+          modifier = Modifier.width(168.dp),
+        )
+        LinearProgressIndicator(
+          progress = { (value / 10).toFloat() },
+          modifier = Modifier.weight(1f),
+          drawStopIndicator = {},
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+          stringResource(Res.string.ats_score_value, oneDecimal(value)),
+          style = MaterialTheme.typography.labelLarge,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun Keywords(keywords: List<AtsKeyword>) {
+  val found = keywords.count { it.match != KeywordMatch.MISSING }
+  CollapsibleAtsCard(stringResource(Res.string.ats_keywords_title, found, keywords.size)) {
+    for (category in KeywordCategory.entries) {
+      // Matched (green) first, partial next, missing (red) at the end.
+      val items =
+        keywords
+          .filter { it.category == category }
+          .sortedWith(
+            compareBy<AtsKeyword> {
+                when (it.match) {
+                  KeywordMatch.EXACT -> 0
+                  KeywordMatch.PARTIAL -> 1
+                  KeywordMatch.MISSING -> 2
+                }
+              }
+              .thenBy { if (it.priority == KeywordPriority.REQUIRED) 0 else 1 }
+          )
+      if (items.isEmpty()) continue
+      Text(
+        stringResource(category.label),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        items.forEach { KeywordChip(it) }
       }
     }
   }

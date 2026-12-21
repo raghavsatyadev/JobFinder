@@ -2,7 +2,6 @@
 
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -23,11 +22,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,20 +43,12 @@ import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownPadding
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.StatusPill
 import io.github.raghavsatyadev.jobfinder.resources.Res
-import io.github.raghavsatyadev.jobfinder.resources.ic_archive
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_delete_outline
-import io.github.raghavsatyadev.jobfinder.resources.ic_flag
 import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_send_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_unarchive
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_applied
-import io.github.raghavsatyadev.jobfinder.resources.jobs_action_archive
-import io.github.raghavsatyadev.jobfinder.resources.jobs_action_delete
-import io.github.raghavsatyadev.jobfinder.resources.jobs_action_restore
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_view
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description_empty
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description_failed
@@ -68,12 +56,10 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_description_load
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_excluded_reason
 import io.github.raghavsatyadev.jobfinder.resources.jobs_detail_found_via
 import io.github.raghavsatyadev.jobfinder.resources.jobs_label_none
-import io.github.raghavsatyadev.jobfinder.resources.jobs_report
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.ats.AtsPill
-import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.detailBodyFade
 import io.github.raghavsatyadev.jobfinder.ui.components.jobAtsKey
 import io.github.raghavsatyadev.jobfinder.ui.components.jobCompanyKey
@@ -108,23 +94,6 @@ internal fun ExcludedReason(reason: String) {
         fontWeight = FontWeight.SemiBold,
       )
       Text(reason, style = MaterialTheme.typography.bodyMedium)
-    }
-  }
-}
-
-@Composable
-internal fun ReportIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-  IconTooltip(stringResource(Res.string.jobs_report), modifier = modifier) {
-    IconButton(
-      onClick = onClick,
-      enabled = !LocalComputerOffline.current,
-      shapes = IconButtonDefaults.shapes(),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_flag),
-        contentDescription = stringResource(Res.string.jobs_report),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
     }
   }
 }
@@ -222,14 +191,20 @@ private fun descriptionPadding() =
     listIndent = 16.dp,
   )
 
-/** Headings sized for a pane, with comfortable reading line-height and accented sub-headings. */
+/** Headings and body sized comfortably for long-form reading. */
 @Composable
 private fun descriptionTypography() =
   MaterialTheme.typography.let { type ->
     val colors = MaterialTheme.colorScheme
-    val section = type.titleMedium.copy(fontWeight = FontWeight.Bold, color = colors.onSurface)
-    val subsection = type.titleSmall.copy(fontWeight = FontWeight.SemiBold, color = colors.primary)
-    val body = type.bodyMedium.copy(lineHeight = 22.sp)
+    val section =
+      type.titleLarge.copy(
+        fontSize = 19.sp,
+        lineHeight = 26.sp,
+        fontWeight = FontWeight.Bold,
+        color = colors.onSurface,
+      )
+    val subsection = type.titleMedium.copy(fontWeight = FontWeight.SemiBold, color = colors.primary)
+    val body = type.bodyLarge.copy(lineHeight = 25.sp)
     markdownTypography(
       h1 = section,
       h2 = section,
@@ -248,8 +223,6 @@ private fun descriptionTypography() =
 private enum class ActionRole {
   PRIMARY,
   TONAL,
-  OUTLINED,
-  DESTRUCTIVE,
 }
 
 private data class ActionSpec(
@@ -261,18 +234,11 @@ private data class ActionSpec(
 )
 
 /**
- * Uniform action bar below the header: primary "View job" CTA, secondary status actions, and
- * destructive delete — sharing one 40dp look (each in its own 48dp touch slot), morphing shapes,
- * and balanced alignment on narrow phones (2 balanced rows) as well as wide screens (single flow
- * row).
+ * Primary action bar below the header: "View job" and (when not yet applied) "Mark applied". Other
+ * actions live in the top-right overflow menu.
  */
 @Composable
-internal fun Actions(
-  job: Job,
-  busy: Boolean,
-  onEvent: (JobDetailEvent) -> Unit,
-  onDelete: () -> Unit,
-) {
+internal fun Actions(job: Job, busy: Boolean, onEvent: (JobDetailEvent) -> Unit) {
   val uriHandler = LocalUriHandler.current
   val viewAction =
     ActionSpec(
@@ -292,75 +258,19 @@ internal fun Actions(
         onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.APPLIED)) },
       )
     } else null
-  val archiveAction =
-    if (job.status != JobStatus.ARCHIVED) {
-      ActionSpec(
-        label = stringResource(Res.string.jobs_action_archive),
-        icon = vectorResource(Res.drawable.ic_archive),
-        role = ActionRole.OUTLINED,
-        enabled = !busy,
-        onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.ARCHIVED)) },
-      )
-    } else null
-  val restoreAction =
-    if (job.status != JobStatus.NEW) {
-      ActionSpec(
-        label = stringResource(Res.string.jobs_action_restore),
-        icon = vectorResource(Res.drawable.ic_unarchive),
-        role = if (appliedAction == null) ActionRole.TONAL else ActionRole.OUTLINED,
-        enabled = !busy,
-        onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.NEW)) },
-      )
-    } else null
-  val deleteAction =
-    ActionSpec(
-      label = stringResource(Res.string.jobs_action_delete),
-      icon = vectorResource(Res.drawable.ic_delete_outline),
-      role = ActionRole.DESTRUCTIVE,
-      enabled = !busy,
-      onClick = onDelete,
-    )
 
-  // Most to least prominent, in the same order on every width.
-  val allActions =
-    listOfNotNull(
-      viewAction,
-      appliedAction ?: restoreAction,
-      archiveAction,
-      restoreAction.takeIf { appliedAction != null },
-      deleteAction,
-    )
+  val actions = listOfNotNull(viewAction, appliedAction)
   val fontScale = LocalDensity.current.fontScale
 
   BoxWithConstraints(Modifier.fillMaxWidth()) {
-    // Narrower than this, three buttons in a row would cut their labels: let them wrap instead.
-    val compactGrid = maxWidth >= 340.dp && maxWidth < 460.dp && fontScale <= 1.2f
-    if (compactGrid) {
-      val topRow = allActions.take(2)
-      val bottomRow = allActions.drop(2)
-      Column {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          topRow.forEach { spec ->
-            ActionButton(spec, Modifier.weight(1f))
-          }
-        }
-        if (bottomRow.isNotEmpty()) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            bottomRow.forEach { spec ->
-              ActionButton(spec, Modifier.weight(1f))
-            }
-          }
-        }
+    val equalRow = actions.size == 2 && maxWidth >= 340.dp && maxWidth < 460.dp && fontScale <= 1.2f
+    if (equalRow) {
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        actions.forEach { spec -> ActionButton(spec, Modifier.weight(1f)) }
       }
     } else {
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        allActions.forEach { spec -> ActionButton(spec) }
+        actions.forEach { spec -> ActionButton(spec) }
       }
     }
   }
@@ -391,29 +301,6 @@ private fun ActionButton(spec: ActionSpec, modifier: Modifier = Modifier) {
         enabled = spec.enabled,
         shapes = shapes,
         contentPadding = ActionButtonPadding,
-        modifier = modifier,
-      ) {
-        content()
-      }
-    ActionRole.OUTLINED ->
-      OutlinedButton(
-        onClick = spec.onClick,
-        enabled = spec.enabled,
-        shapes = shapes,
-        contentPadding = ActionButtonPadding,
-        modifier = modifier,
-      ) {
-        content()
-      }
-    ActionRole.DESTRUCTIVE ->
-      OutlinedButton(
-        onClick = spec.onClick,
-        enabled = spec.enabled,
-        shapes = shapes,
-        contentPadding = ActionButtonPadding,
-        colors =
-          ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
         modifier = modifier,
       ) {
         content()
