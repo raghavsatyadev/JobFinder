@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.jobfinder.server.ai
 
+import io.github.raghavsatyadev.jobfinder.server.ai.LlmWire.CONTEXT_WORDS
 import io.github.raghavsatyadev.jobfinder.server.ai.LlmWire.Request
 import io.github.raghavsatyadev.jobfinder.server.ai.LlmWire.SCHEMA_WORDS
 import io.github.raghavsatyadev.jobfinder.server.ai.LlmWire.anthropicRequest
@@ -282,7 +283,7 @@ class LlmClient(
       keyId?.let { pool?.rest(it) }
       throw e
     } catch (e: RequestTooLargeException) {
-      // This job is too long for the key's limit; the key itself is fine.
+      // This job is too long for the model's limit; the model itself is fine.
       throw e
     } catch (e: ModelRestingException) {
       // A CLI source at its limit is busy, not broken.
@@ -383,9 +384,12 @@ class LlmClient(
         if (status == 400 && SCHEMA_WORDS.any { payload.contains(it, ignoreCase = true) }) {
           throw SchemaRefusedException("HTTP 400: ${hide(config, payload.take(200))}")
         }
-        if (status == 413) {
+        if (
+          status == 413 ||
+            (status == 400 && CONTEXT_WORDS.any { payload.contains(it, ignoreCase = true) })
+        ) {
           throw RequestTooLargeException(
-            "${name(config)} HTTP 413: ${hide(config, payload.take(200))}"
+            "${name(config)} HTTP $status: ${hide(config, payload.take(200))}"
           )
         }
         if (status == 401 || status == 403) {

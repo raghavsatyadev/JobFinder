@@ -215,6 +215,10 @@ internal object LlmWire {
   /** Words in a 400 answer that mean the strict schema was the problem. */
   val SCHEMA_WORDS = listOf("response_format", "json_schema", "schema", "structured")
 
+  /** Words in a 400 answer that mean the prompt exceeded the model's context window. */
+  val CONTEXT_WORDS =
+    listOf("context length", "context window", "maximum context", "prompt is longer", "too long")
+
   /**
    * Online models may think before answering, inside the same token budget; the local model is told
    * not to. Room for that, so a long review doesn't stop at the limit.

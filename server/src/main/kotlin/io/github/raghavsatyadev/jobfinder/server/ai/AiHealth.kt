@@ -14,10 +14,10 @@ import org.slf4j.LoggerFactory
 
 /**
  * Which model sources keep failing, for Settings and the desktop's warning. A refused key, or
- * [FAILING_AFTER] other errors in a row, pauses the source for every kind of work for [PAUSE_MS]:
- * the work goes to the other models meanwhile. Rate limits and quota never count. One answer, an
- * edited key or a restarted Ollama clears it at once; when the pause ends it is tried again from a
- * clean count. Pauses are kept in [pauseFile] across restarts.
+ * [FAILING_AFTER] other errors in a row, pauses an online source for every kind of work for
+ * [PAUSE_MS]: the work goes to the other models meanwhile. Local Ollama, rate limits and quota
+ * never pause a source. One answer or an edited key clears it at once; when the pause ends it is
+ * tried again from a clean count. Pauses are kept in [pauseFile] across restarts.
  */
 class AiHealth(
   private val pauseFile: Path? = null,
@@ -49,6 +49,8 @@ class AiHealth(
   }
 
   fun failed(routeId: String, name: String, error: Throwable) {
+    // Local Ollama is never paused for a day; a bad page or temporary error shouldn't stop it.
+    if (routeId == AiProblem.LOCAL_ID) return
     val refused = error is AuthRefusedException
     val detail = reason(routeId, error)
     val before = streaks[routeId]
@@ -110,7 +112,7 @@ class AiHealth(
       else
         json
           .decodeFromString(LIST, Files.readString(file))
-          .filter { it.pausedUntil > clock() }
+          .filter { it.pausedUntil > clock() && it.routeId != AiProblem.LOCAL_ID }
           .associate { it.routeId to it.copy(carriedOver = true) }
     } catch (e: Exception) {
       log.warn("Could not read the AI pauses: {}", e.message)
