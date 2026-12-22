@@ -45,10 +45,24 @@ fun MacrobenchmarkScope.enterSampleMode() {
   device.waitForIdle()
 }
 
-/** Cold start, then into sample mode when it is not on yet. */
+/** Leaves the first-run guide and turns down the logs prompt that opens shortly after it. */
+private fun MacrobenchmarkScope.dismissFirstRun() {
+  listOf("Skip", "Not now").forEach { label ->
+    if (device.wait(Until.hasObject(By.text(label)), 4_000)) onFresh(By.text(label)) { it.click() }
+    device.waitForIdle()
+  }
+}
+
+/**
+ * Cold start, then past the first-run screens and into sample mode when it is not on yet. Fails
+ * when the tabs still aren't there, so a blocked run never ships a profile without the main
+ * screens.
+ */
 fun MacrobenchmarkScope.startInSampleMode() {
   coldStart()
+  dismissFirstRun()
   enterSampleMode()
+  check(device.wait(Until.hasObject(By.text("Searches")), 5_000)) { "The jobs list never appeared" }
 }
 
 /** The new-jobs notification's tap, sent straight to the activity: opens the jobs list. */
