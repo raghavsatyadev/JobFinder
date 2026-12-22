@@ -39,8 +39,8 @@ fun MacrobenchmarkScope.coldStart() {
 fun MacrobenchmarkScope.enterSampleMode() {
   val sample = By.text("Try with sample jobs")
   if (device.wait(Until.hasObject(sample), 2_500) && onFresh(sample) { it.click() }) {
-    // The process restarts: wait for the tab bar of the relaunched app.
-    device.wait(Until.hasObject(By.text("Searches")), 15_000)
+    // The process restarts: wait for the jobs list of the relaunched app.
+    device.wait(Until.hasObject(By.res("job_card")), 15_000)
   }
   device.waitForIdle()
 }
@@ -55,14 +55,14 @@ private fun MacrobenchmarkScope.dismissFirstRun() {
 
 /**
  * Cold start, then past the first-run screens and into sample mode when it is not on yet. Fails
- * when the tabs still aren't there, so a blocked run never ships a profile without the main
+ * when the jobs list still isn't there, so a blocked run never ships a profile without the main
  * screens.
  */
 fun MacrobenchmarkScope.startInSampleMode() {
   coldStart()
   dismissFirstRun()
   enterSampleMode()
-  check(device.wait(Until.hasObject(By.text("Searches")), 5_000)) { "The jobs list never appeared" }
+  check(device.wait(Until.hasObject(By.res("job_card")), 5_000)) { "The jobs list never appeared" }
 }
 
 /** The new-jobs notification's tap, sent straight to the activity: opens the jobs list. */
@@ -73,9 +73,12 @@ fun MacrobenchmarkScope.openJobsFromNotification() {
   device.waitForIdle()
 }
 
-/** Taps a tab of the floating tab bar / rail by its visible label. */
+/**
+ * Taps a tab of the floating tab bar / rail. Only the selected tab shows its label; the others are
+ * icons that carry it as their description, so no match means the tab is already open.
+ */
 fun MacrobenchmarkScope.openTab(label: String) {
-  if (device.wait(Until.hasObject(By.text(label)), 3_000)) onFresh(By.text(label)) { it.click() }
+  if (device.wait(Until.hasObject(By.desc(label)), 3_000)) onFresh(By.desc(label)) { it.click() }
   device.waitForIdle()
 }
 
