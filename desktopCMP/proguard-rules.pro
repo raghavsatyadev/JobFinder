@@ -18,8 +18,10 @@
 -keep class me.friwi.jcefmaven.** { *; }
 -keep class com.sun.jna.** { *; }
 -keep class * implements com.sun.jna.** { *; }
-# FileKit: JNA COM dialogs (Windows), Objective-C (macOS) and D-Bus portal (Linux) bindings.
+# FileKit & AppKit encrypted-database: JNA COM dialogs (Windows), Objective-C (macOS) and D-Bus
+# portal / Secret Service (Linux) bindings.
 -keep class io.github.vinceglb.filekit.** { *; }
+-keep class io.github.raghavsatyadev.appkit.database.** { *; }
 -keep class org.freedesktop.dbus.** { *; }
 -dontwarn org.freedesktop.dbus.**
 -dontwarn jnr.**

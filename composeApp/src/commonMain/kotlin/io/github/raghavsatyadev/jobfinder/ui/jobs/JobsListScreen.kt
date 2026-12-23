@@ -36,8 +36,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -85,8 +87,11 @@ import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.getKoin
@@ -185,6 +190,18 @@ fun JobsListContent(
   }
 
   LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+
+  // New search results start at the top. The list otherwise stays on the job it was showing, which
+  // hides better matches above it.
+  val currentJobs by rememberUpdatedState(state.jobs)
+  var shownSearch by remember { mutableStateOf(state.searchText) }
+  LaunchedEffect(state.searchText) {
+    if (state.searchText == shownSearch) return@LaunchedEffect
+    shownSearch = state.searchText
+    withTimeoutOrNull(SEARCH_RESULTS_WAIT_MS) { snapshotFlow { currentJobs }.drop(1).first() }
+      ?: return@LaunchedEffect
+    listState.requestScrollToItem(0)
+  }
 
   // Scrolling down hides the search, the tabs and the floating tab bar; scrolling up shows them.
   val bars = LocalScrollBars.current ?: remember { ScrollBars() }
@@ -444,6 +461,9 @@ private fun JobsListErrorPreview() {
     )
   }
 }
+
+/** Longer than a search takes; after this, a change to the list has another cause. */
+private const val SEARCH_RESULTS_WAIT_MS = 5_000L
 
 private suspend fun LazyListState.ensureVisible(index: Int) {
   if (index < 0) return

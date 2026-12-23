@@ -11,12 +11,17 @@ import io.github.raghavsatyadev.jobfinder.ui.help.GuideDevice
 import io.github.raghavsatyadev.jobfinder.ui.help.GuideId
 import io.github.raghavsatyadev.jobfinder.ui.help.HelpContent
 import io.github.raghavsatyadev.jobfinder.ui.help.HelpScreen
+import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
+import org.koin.dsl.module
 
+/** On the computer: its setup guide first. */
 @PreviewTest
 @ScreenPreviews
 @Composable
 fun HelpScreenshot() {
-  ScreenshotHost { HelpScreen() }
+  ScreenshotHost(extraModules = listOf(module { single<DesktopFeatures> { PreviewDesktop } })) {
+    HelpScreen()
+  }
 }
 
 /** On the phone: its own guide first and open, with the buttons that work there. */

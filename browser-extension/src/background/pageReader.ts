@@ -2,6 +2,7 @@
 // Reads run one at a time so the user never gets a burst of tabs.
 import { PROTOCOL_VERSION, READ_LIMITS } from '../shared/constants';
 import { errorMsg, type ErrorCode, type ErrorMsg, type PageReadOut, type ReadPageIn } from '../shared/protocol';
+import { ALL_URLS, isLoopback, isUrlWatched } from '../shared/sites';
 import { extractPage, probeSelector } from './pageScripts';
 
 class ReadError extends Error {
@@ -49,7 +50,7 @@ export class PageReader {
       const url = parseUrl(req.url);
       const selector = parseSelector(req.waitForSelector);
       const deadline = started + clampTimeout(req.timeoutMs);
-      if (!(await chrome.permissions.contains({ origins: [`${url.origin}/*`] }))) {
+      if (!(await mayRead(url))) {
         throw new ReadError('no_permission', `No permission to read ${url.origin}. Turn on the fallback reader in the extension options.`);
       }
 
@@ -60,7 +61,11 @@ export class PageReader {
 
       await waitForLoad(tabId, deadline);
       await sleep(Math.min(READ_LIMITS.settleMs, deadline - Date.now())); // Let page scripts render.
-      if (selector) await waitForSelector(tabId, selector, deadline);
+      await checkLanding(tabId);
+      if (selector) {
+        await waitForSelector(tabId, selector, deadline);
+        await checkLanding(tabId);
+      }
 
       const data = await beforeDeadline(runInTab(tabId, extractPage, [READ_LIMITS, req.includeHtml === true]), deadline);
       return { v: PROTOCOL_VERSION, type: 'pageRead', id, ...data, elapsedMs: Date.now() - started };
@@ -73,6 +78,26 @@ export class PageReader {
         await chrome.tabs.remove(tabId).catch(() => undefined);
       }
     }
+  }
+}
+
+/**
+ * Whether the user allowed reading [url]. Auto-reconnect's permission for 127.0.0.1 is only for its
+ * own check, so pages on this computer also need the fallback reader or their site turned on.
+ */
+async function mayRead(url: URL): Promise<boolean> {
+  if (!(await chrome.permissions.contains({ origins: [`${url.origin}/*`] }))) return false;
+  if (!isLoopback(url.hostname)) return true;
+  return (await chrome.permissions.contains({ origins: [ALL_URLS] })) || isUrlWatched(url.href);
+}
+
+/** A page may redirect to this computer after the first check. */
+async function checkLanding(tabId: number): Promise<void> {
+  const tab = await chrome.tabs.get(tabId).catch(() => undefined);
+  if (!tab?.url || !URL.canParse(tab.url)) return; // No permission for it; reading it fails by itself.
+  const url = new URL(tab.url);
+  if (isLoopback(url.hostname) && !(await mayRead(url))) {
+    throw new ReadError('no_permission', 'The page went to an address on this computer, which is not allowed.');
   }
 }
 

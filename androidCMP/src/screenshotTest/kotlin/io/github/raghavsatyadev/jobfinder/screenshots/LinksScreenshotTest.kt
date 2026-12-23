@@ -192,8 +192,8 @@ private fun AddLink(state: AddLinkUiState, desktop: DesktopFeatures? = null) {
   ScreenshotHost { AddLinkContent(state = state, onEvent = {}, onDone = {}, desktop = desktop) }
 }
 
-/** Only the add-search screen's check for the desktop is used. */
-private object PreviewDesktop : DesktopFeatures {
+/** Stands for "this is the computer": only its presence is used (add-search screen, Help). */
+internal object PreviewDesktop : DesktopFeatures {
   override val pairing: StateFlow<PairingInfo?> = MutableStateFlow(null)
 
   override suspend fun rotatePairingToken() = Unit

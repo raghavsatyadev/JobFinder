@@ -327,11 +327,17 @@ class JobScanner(
 
   /**
    * Deletes [job] when its page says the posting is gone and the user has not touched it (new,
-   * processing or filtered out, no label). Returns whether it was deleted.
+   * processing or filtered out, no label, no notes). Returns whether it was deleted.
    */
   private suspend fun removeGone(job: Job): Boolean {
     val current = db.jobsDao().get(job.id) ?: return true
-    if (current.status !in UNTOUCHED_STATUSES || current.labels.isNotEmpty()) return false
+    if (
+      current.status !in UNTOUCHED_STATUSES ||
+        current.labels.isNotEmpty() ||
+        db.notesDao().listForJob(job.id).isNotEmpty()
+    ) {
+      return false
+    }
     db.jobsDao().delete(job.id)
     log.info("Job {} ({}) was removed from {}; deleted it", job.id, job.title, job.externalUrl)
     return true

@@ -1,6 +1,7 @@
 // Toolbar popup: connection state, the current tab's job, and the switch for the current site.
+import { initAutoReconnectSwitch } from '../shared/autoReconnect';
 import { isSiteOn, siteForUrl, turnSiteOff, turnSiteOn } from '../shared/sites';
-import { getConnection, getTabJob, onConnectionChange, onTabJobChange, type TabJob } from '../shared/state';
+import { getConnection, getTabJob, onConnectionChange, onTabJobChange, type ConnectionInfo, type TabJob } from '../shared/state';
 import { renderStatus } from '../shared/statusText';
 import { describeAutofill } from '../shared/formText';
 import { autofillTab, lookupTab, reconnect } from '../shared/ui-messages';
@@ -9,6 +10,9 @@ const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) 
 
 const status = byId('status');
 const retry = byId<HTMLButtonElement>('retry');
+const autoReconnectRow = byId('auto-reconnect-row');
+const autoReconnectToggle = byId<HTMLInputElement>('auto-reconnect-toggle');
+const autoReconnectNote = byId('auto-reconnect-note');
 const jobSection = byId('job-section');
 const siteSection = byId('site-section');
 const siteToggle = byId<HTMLInputElement>('site-toggle');
@@ -17,22 +21,30 @@ const autofill = byId<HTMLButtonElement>('autofill');
 const autofillResult = byId('autofill-result');
 
 async function init(): Promise<void> {
+  const showConnection = (info: ConnectionInfo) => {
+    renderStatus(status, info);
+    const hideAuto = info.state === 'off' || info.state === 'host_not_installed' || info.state === 'forbidden';
+    autoReconnectRow.hidden = hideAuto;
+    autoReconnectNote.hidden = hideAuto;
+  };
   const connection = await getConnection();
-  renderStatus(status, connection);
-  onConnectionChange((info) => renderStatus(status, info));
+  showConnection(connection);
+  onConnectionChange(showConnection);
+
+  void initAutoReconnectSwitch(autoReconnectToggle, autoReconnectNote);
 
   const tryAgain = async () => {
     retry.disabled = true;
     try {
-      renderStatus(status, await reconnect());
+      showConnection(await reconnect());
     } catch {
-      renderStatus(status, { state: 'app_not_running', detail: 'Could not reconnect. Try again.' });
+      showConnection({ state: 'app_not_running', detail: 'Could not reconnect. Try again.' });
     } finally {
       retry.disabled = false;
     }
   };
   retry.addEventListener('click', () => void tryAgain());
-  // The extension does not look for a closed app by itself; opening the popup does.
+  // Without auto-reconnect the extension does not look for a closed app; opening the popup does.
   if (connection.state === 'app_not_running') void tryAgain();
   byId('open-options').addEventListener('click', () => void chrome.runtime.openOptionsPage());
 

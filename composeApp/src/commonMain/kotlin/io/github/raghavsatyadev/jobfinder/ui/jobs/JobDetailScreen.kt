@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -161,7 +162,7 @@ fun JobDetailContent(
   ) { padding ->
     val job = state.job
     val scrolled by remember(job) { derivedStateOf { job != null && scrollState.value > 0 } }
-    Box(Modifier.fillMaxSize().paddingAbove(padding)) {
+    Box(Modifier.fillMaxSize().paddingAbove(padding).imePadding()) {
       when {
         state.notFound ->
           EmptyState(

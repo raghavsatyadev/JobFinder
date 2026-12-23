@@ -15,9 +15,11 @@ on the same PC. It does two things:
   requests. The app can ask the extension to open such a page in a background tab, read its text,
   JSON-LD and Next.js data, and close the tab.
 
-It talks to the app only through Chrome native messaging, via the native host
-`io.github.raghavsatyadev.jobfinder` that the JobFinder MSI installs. It opens no ports and sends
-page data nowhere else. The message format is in [PROTOCOL.md](PROTOCOL.md).
+It talks to the app through Chrome native messaging, via the native host
+`io.github.raghavsatyadev.jobfinder` that the JobFinder MSI installs, and sends page data nowhere
+else. If you turn on "Reconnect by itself when JobFinder restarts", it asks for optional access to
+`http://127.0.0.1/*` so it can check whether the local app has restarted without launching it while
+closed. The message format is in [PROTOCOL.md](PROTOCOL.md).
 
 ## Build
 
@@ -130,10 +132,10 @@ wrong. If it says "JobFinder blocked this extension", the id is missing from `al
 | --- | --- |
 | `nativeMessaging` | Talk to the JobFinder app. |
 | `storage` | Settings and the connection state shown in the popup. |
-| `alarms` | Retry the connection when the service worker has been asleep. |
+| `alarms` | Retry the connection when the service worker has been asleep, and (when auto-reconnect is on) check `127.0.0.1` once a minute while the app is closed. |
 | `scripting` | Read the page text in fallback reader tabs; register the form content script for the sites that are on; collect and fill fields on Autofill. |
 | `activeTab` | Let the popup see which site is open, to offer its switch. |
-| `optional_host_permissions: <all_urls>` | Asked per site when the user turns a site on, or once for all sites when the user turns on the fallback reader. Nothing is granted at install. |
+| `optional_host_permissions: <all_urls>` | Asked per site when the user turns a site on, for `http://127.0.0.1/*` when the user turns on auto-reconnect, or once for all sites when the user turns on the fallback reader. Nothing is granted at install. |
 
 No content scripts are declared in the manifest. The job badge needs only the tab's URL, which the
 browser reports only for sites the user turned on. The form content script is registered at run

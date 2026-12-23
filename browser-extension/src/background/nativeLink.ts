@@ -1,10 +1,11 @@
 // Owns the native messaging port: connect, handshake, reconnect with backoff, publish state.
-// The native host is a JobFinder.exe process, so the port is closed, and not opened again by itself,
-// while the app is closed. Otherwise the browser would keep starting JobFinder.exe after Quit.
+// The native host is a JobFinder.exe process, so the port is closed, and this class does not open it
+// again by itself, while the app is closed. Otherwise the browser would keep starting JobFinder.exe
+// after Quit. With auto-reconnect on, the worker (index.ts) asks for it once the app is seen running.
 import { HOST_NAME, PROTOCOL_VERSION, RECONNECT } from '../shared/constants';
 import { errorMsg, newId, type ExtToHost, type HostToExt } from '../shared/protocol';
-import { isBridgeEnabled } from '../shared/settings';
-import { getConnection, setConnection, type ConnectionInfo } from '../shared/state';
+import { isBridgeEnabled, setProbePort } from '../shared/settings';
+import { getConnection, isWithin, setConnection, type ConnectionInfo } from '../shared/state';
 
 export class NativeLink {
   private port: chrome.runtime.Port | null = null;
@@ -14,6 +15,8 @@ export class NativeLink {
   private waiters: Array<(info: ConnectionInfo) => void> = [];
   /** Called whenever the open port goes away, on purpose or not. */
   onClosed: (() => void) | undefined;
+  /** Called whenever the published connection state changes. */
+  onStateChange: ((info: ConnectionInfo) => void) | undefined;
 
   constructor(private readonly onMessage: (msg: HostToExt) => void) {}
 
@@ -36,7 +39,7 @@ export class NativeLink {
     if (!(await isBridgeEnabled())) return;
     if (!this.port) {
       const { closedAt } = await getConnection();
-      if (closedAt !== undefined && Date.now() - closedAt < minGapMs) return;
+      if (closedAt !== undefined && isWithin(closedAt, minGapMs)) return;
     }
     this.start();
     await this.settled();
@@ -58,7 +61,7 @@ export class NativeLink {
   }
 
   /** The state once it is no longer `connecting`, or after [timeoutMs]. */
-  private settled(timeoutMs = 5_000): Promise<ConnectionInfo> {
+  settled(timeoutMs = 5_000): Promise<ConnectionInfo> {
     if (this.info.state !== 'connecting') return Promise.resolve(this.info);
     return new Promise((resolve) => {
       const timer = setTimeout(() => resolve(this.info), timeoutMs);
@@ -81,9 +84,9 @@ export class NativeLink {
   }
 
   private connect(): void {
-    this.publish({ state: 'connecting' });
     const port = chrome.runtime.connectNative(HOST_NAME);
-    this.port = port;
+    this.port = port; // Before publishing: listeners look at isOpen.
+    this.publish({ state: 'connecting' });
     port.onMessage.addListener((raw: unknown) => this.handle(raw));
     port.onDisconnect.addListener(() => {
       const reason = chrome.runtime.lastError?.message ?? '';
@@ -120,24 +123,32 @@ export class NativeLink {
     }
     if (msg.type === 'hello') {
       this.retryMs = RECONNECT.minMs;
-      this.onAppState(msg.appRunning !== false, msg.appVersion);
+      this.onAppState(msg.appRunning !== false, msg.appVersion, msg.probePort);
     } else if (msg.type === 'status') {
-      this.onAppState(msg.appRunning === true, msg.appVersion ?? this.info.appVersion);
+      this.onAppState(msg.appRunning === true, msg.appVersion ?? this.info.appVersion, msg.probePort);
     } else {
       this.onMessage(msg as HostToExt);
     }
   }
 
   /** The host exits once its port closes, so no JobFinder.exe stays behind after the app quits. */
-  private onAppState(appRunning: boolean, appVersion: string | undefined): void {
-    if (!appRunning) this.drop();
-    this.publish({ state: appRunning ? 'connected' : 'app_not_running', ...(appVersion ? { appVersion } : {}) });
+  private onAppState(appRunning: boolean, appVersion: string | undefined, probePort: unknown): void {
+    const version = appVersion ? { appVersion } : {};
+    if (!appRunning) {
+      this.drop();
+      this.publish({ state: 'app_not_running', ...version });
+      return;
+    }
+    const canProbe = typeof probePort === 'number';
+    if (canProbe) void setProbePort(probePort);
+    this.publish({ state: 'connected', ...version, canProbe });
   }
 
   private publish(next: ConnectionInfo): void {
     const info = next.state === 'app_not_running' ? { ...next, closedAt: Date.now() } : next;
     this.info = info;
     void setConnection(info);
+    this.onStateChange?.(info);
     if (info.state === 'connecting') return;
     const waiters = this.waiters;
     this.waiters = [];

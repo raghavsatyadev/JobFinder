@@ -202,12 +202,13 @@ class BackupViewModel(
     viewModelScope.launch {
       val file =
         try {
-          picker.pickBackup()
+          picker.pickBackup() ?: return@launch
         } catch (e: CancellationException) {
           throw e
         } catch (_: Exception) {
-          null
-        } ?: return@launch
+          _state.update { it.copy(result = BackupResult.Failed(null)) }
+          return@launch
+        }
       when {
         BackupCrypto.isDeviceLocked(file.bytes) -> openDeviceLocked(file.bytes)
         BackupCrypto.isLocked(file.bytes) ->

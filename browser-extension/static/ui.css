@@ -1,5 +1,4 @@
 /* Material 3 Expressive look, in JobFinder's Royal Indigo + Warm Ochre-Gold scheme. */
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400..600&family=Google+Sans+Flex:opsz,wdth,wght,GRAD,ROND@6..144,75..125,400..700,-25..0,0..100&display=swap');
 
 :root {
   color-scheme: light dark;
@@ -326,8 +325,16 @@ input[role='switch']:disabled {
 }
 
 .site-list li + li,
-.toggle + .toggle {
+.toggle + .toggle,
+.toggle + fieldset {
   border-top: 1px solid var(--outline-variant);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 /* ---------- Job details & Badges ---------- */
@@ -386,6 +393,11 @@ body.popup section {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* An empty note stays in the page so screen readers announce its text; it takes no gap. */
+body.popup #auto-reconnect-note:empty {
+  margin-top: -8px;
 }
 
 body.popup section[aria-label='Connection'] {
@@ -452,7 +464,8 @@ body.options h2 {
   margin-bottom: 8px;
 }
 
-body.options section > .hint {
+body.options section > .hint,
+body.options fieldset > .hint:not(:empty) {
   margin-bottom: 12px;
   font-size: 1rem;
   line-height: 1.6;

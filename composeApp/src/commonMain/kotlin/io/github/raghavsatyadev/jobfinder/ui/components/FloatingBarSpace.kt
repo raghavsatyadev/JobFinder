@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -46,3 +49,11 @@ fun Modifier.paddingAbove(padding: PaddingValues): Modifier {
 fun scrollBottom(): Dp =
   LocalFloatingBarSpace.current +
     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+/**
+ * Bottom padding above either the floating tab bar + navigation bar or the on-screen keyboard,
+ * whichever is taller, so bars lifted for the keyboard do not double-count [scrollBottom].
+ */
+@Composable
+fun Modifier.aboveBarOrImePadding(): Modifier =
+  windowInsetsPadding(WindowInsets.ime.union(WindowInsets(bottom = scrollBottom())))

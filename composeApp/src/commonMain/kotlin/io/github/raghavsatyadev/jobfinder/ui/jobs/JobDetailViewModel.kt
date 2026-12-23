@@ -1,21 +1,15 @@
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.jobfinder.shared.api.ServerEvent
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsState
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsStatus
-import io.github.raghavsatyadev.jobfinder.shared.model.DetailLayout
-import io.github.raghavsatyadev.jobfinder.shared.model.GhostStatus
-import io.github.raghavsatyadev.jobfinder.shared.model.InsightsStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobReport
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.shared.model.Note
-import io.github.raghavsatyadev.jobfinder.shared.model.TipsStatus
-import io.github.raghavsatyadev.jobfinder.shared.model.TranslationStatus
 import io.github.raghavsatyadev.jobfinder.shared.repository.AtsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.GhostRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.InsightsRepository
@@ -29,8 +23,8 @@ import io.github.raghavsatyadev.jobfinder.shared.repository.SitesRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.TipsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.TranslationRepository
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,49 +33,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-/** One job: its description, labels and notes. */
-@Immutable
-data class JobDetailUiState(
-  val jobId: Long,
-  /** The list's copy first (no description), then the full job. */
-  val job: Job? = null,
-  val loading: Boolean = true,
-  val failed: Boolean = false,
-  /** The job is gone (deleted elsewhere, or a stale link). */
-  val notFound: Boolean = false,
-  val descriptionLoading: Boolean = false,
-  val descriptionFailed: Boolean = false,
-  val siteName: String? = null,
-  val siteLogoKey: String? = null,
-  val linkTitle: String? = null,
-  /** `null` until loaded. */
-  val notes: ImmutableList<Note>? = null,
-  /** A status or label change is being saved. */
-  val busy: Boolean = false,
-  /** The ATS review, or why there is none; `null` until asked. */
-  val ats: AtsStatus? = null,
-  val atsFailed: Boolean = false,
-  /** The company's ratings and salary; `null` until asked or without a computer to read them. */
-  val insights: InsightsStatus? = null,
-  val insightsFailed: Boolean = false,
-  /** The ghost-job check; `null` until asked or without a computer to read careers sites. */
-  val ghost: GhostStatus? = null,
-  val ghostFailed: Boolean = false,
-  /** Negotiation tips; `null` until asked or without a computer to write them. */
-  val tips: TipsStatus? = null,
-  val tipsFailed: Boolean = false,
-  /** The translation into the user's language, or why there is none; `null` until asked. */
-  val translation: TranslationStatus? = null,
-  /** The user chose to see the job as posted. */
-  val showOriginal: Boolean = false,
-  /** The user's section order; the app's own until read. */
-  val layout: DetailLayout = DetailLayout.DEFAULT,
-  /** "Shouldn't be in New" can be asked (a computer that runs the AI is there). */
-  val canReport: Boolean = false,
-  /** The report dialog; `null` while closed. */
-  val report: ReportUi? = null,
-)
 
 class JobDetailViewModel(
   private val jobId: Long,
@@ -99,6 +50,7 @@ class JobDetailViewModel(
   private val settings: SettingsRepository? = null,
   private val reports: JobReportRepository? = null,
   private val translations: TranslationRepository? = null,
+  private val saveScope: CoroutineScope? = null,
 ) : ViewModel() {
   private val _state =
     MutableStateFlow(JobDetailUiState(jobId = jobId, job = preview, canReport = reports != null))
@@ -106,6 +58,24 @@ class JobDetailViewModel(
 
   private val _effects = Channel<JobDetailEffect>(Channel.BUFFERED)
   val effects: Flow<JobDetailEffect> = _effects.receiveAsFlow()
+
+  private val labelSaver by lazy {
+    LabelSaver(
+      jobId = jobId,
+      jobs = jobs,
+      changes = changes,
+      scope = saveScope ?: viewModelScope,
+      onRollback = { target, prev ->
+        _state.update { s ->
+          if (s.job?.labels == target) s.copy(job = s.job.copy(labels = prev)) else s
+        }
+        _state.value.job
+          ?.takeIf { it.labels == prev }
+          ?.let { changes.publish(JobChange.Updated(it)) }
+      },
+      onFailed = { _effects.trySend(JobDetailEffect.Message(JobsMessage.Failed)) },
+    )
+  }
 
   init {
     load()
@@ -146,7 +116,9 @@ class JobDetailViewModel(
           is JobChange.Updated ->
             if (change.jobId == jobId)
               _state.update { s ->
-                s.copy(job = change.job.copy(description = s.job?.description))
+                val pending = labelSaver.pending
+                val merged = change.job.copy(description = s.job?.description)
+                s.copy(job = if (pending != null) merged.copy(labels = pending) else merged)
               }
           is JobChange.BulkChanged ->
             if (_state.value.job?.status == change.from)
@@ -421,56 +393,58 @@ class JobDetailViewModel(
     saveLabels(listOfNotNull(label) + job.labels.filter { it == JobLabel.STARRED })
   }
 
-  private var labelsJob: kotlinx.coroutines.Job? = null
-
   private fun saveLabels(labels: List<JobLabel>) {
     val job = _state.value.job ?: return
     if (job.labels == labels) return
-    val previousLabels = job.labels
-    // Show the new label at once; serialize saves so an earlier failure cannot roll back a newer
-    // choice.
-    _state.update { it.copy(job = job.copy(labels = labels)) }
-    labelsJob?.cancel()
-    labelsJob = viewModelScope.launch {
-      try {
-        val updated = jobs.updateLabels(jobId, labels)
-        if (updated != null) changes.publish(JobChange.Updated(updated))
-      } catch (e: CancellationException) {
-        throw e
-      } catch (_: Exception) {
-        _state.update { s ->
-          if (s.job?.labels == labels) s.copy(job = s.job.copy(labels = previousLabels)) else s
-        }
-        _effects.trySend(JobDetailEffect.Message(JobsMessage.Failed))
-      }
-    }
+    _state.update { s -> s.copy(job = s.job?.copy(labels = labels)) }
+    labelSaver.save(current = job.labels, labels = labels)
   }
 
   private fun addNote(text: String) {
-    if (text.isBlank()) return
+    if (text.isBlank() || _state.value.addingNote) return
+    _state.update { it.copy(addingNote = true) }
     viewModelScope.launch {
       try {
         val note = notes.createNote(jobId, text.trim())
-        _state.update { s -> s.copy(notes = (listOf(note) + s.notes.orEmpty()).toImmutableList()) }
+        _state.update { s ->
+          s.copy(
+            notes = (listOf(note) + s.notes.orEmpty()).toImmutableList(),
+            addingNote = false,
+            noteAddedTick = s.noteAddedTick + 1,
+          )
+        }
       } catch (e: CancellationException) {
         throw e
       } catch (_: Exception) {
+        _state.update { it.copy(addingNote = false) }
         _effects.trySend(JobDetailEffect.Message(JobsMessage.Failed))
       }
     }
   }
 
   private fun editNote(id: Long, text: String) {
-    if (text.isBlank()) return
+    if (text.isBlank() || _state.value.savingNoteId != null) return
+    _state.update { it.copy(savingNoteId = id) }
     viewModelScope.launch {
       try {
-        val note = notes.updateNote(id, text.trim()) ?: return@launch
+        val note = notes.updateNote(id, text.trim())
+        if (note == null) {
+          _state.update { it.copy(savingNoteId = null) }
+          _effects.trySend(JobDetailEffect.Message(JobsMessage.Failed))
+          return@launch
+        }
         _state.update { s ->
-          s.copy(notes = s.notes?.map { if (it.id == id) note else it }?.toImmutableList())
+          s.copy(
+            notes = s.notes?.map { if (it.id == id) note else it }?.toImmutableList(),
+            savingNoteId = null,
+            noteEditedTick = s.noteEditedTick + 1,
+            lastEditedNoteId = id,
+          )
         }
       } catch (e: CancellationException) {
         throw e
       } catch (_: Exception) {
+        _state.update { it.copy(savingNoteId = null) }
         _effects.trySend(JobDetailEffect.Message(JobsMessage.Failed))
       }
     }

@@ -21,6 +21,11 @@
           <a data-part="download" class="download" target="_blank" rel="noopener" hidden>Download the JobFinder app</a>
         </div>
         <button id="retry" type="button">Try again</button>
+        <label id="auto-reconnect-row" class="toggle" hidden>
+          <input id="auto-reconnect-toggle" type="checkbox" role="switch" aria-describedby="auto-reconnect-note" />
+          <span>Reconnect by itself when JobFinder restarts</span>
+        </label>
+        <p id="auto-reconnect-note" class="hint" role="status" aria-live="polite" hidden></p>
       </section>
 
       <section id="job-section" aria-labelledby="job-heading" hidden>

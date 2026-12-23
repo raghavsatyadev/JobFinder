@@ -159,9 +159,17 @@ interface PhoneCacheDao {
   @Query("SELECT * FROM pending_changes WHERE computer = :computer ORDER BY id")
   suspend fun pending(computer: String): List<PendingChange>
 
+  @Query("SELECT EXISTS(SELECT 1 FROM pending_changes WHERE id = :id)")
+  suspend fun hasPending(id: Long): Boolean
+
   @Insert suspend fun addPending(change: PendingChange): Long
 
   @Query("DELETE FROM pending_changes WHERE id = :id") suspend fun deletePending(id: Long)
+
+  @Query(
+    "DELETE FROM pending_changes WHERE computer = :computer AND job_id = :jobId AND kind = :kind"
+  )
+  suspend fun deletePendingFor(computer: String, jobId: Long, kind: String)
 
   @Query("DELETE FROM jobs WHERE computer = :computer") suspend fun forgetJobs(computer: String)
 

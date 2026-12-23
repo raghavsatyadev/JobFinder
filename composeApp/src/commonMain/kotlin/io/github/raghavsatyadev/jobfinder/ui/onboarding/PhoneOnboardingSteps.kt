@@ -109,6 +109,7 @@ private fun phoneReadyStep(
   strings: JobFinderOnboardingStrings,
 ): OnboardingStep.ReadyStep {
   val isPaired = live.isPaired
+  val hasJobs = isPaired || live.sampleModeActive
   val computerValue =
     if (isPaired) live.pairedComputerLabel ?: live.pairedAddress ?: strings.summaryComputerNone
     else strings.summaryComputerNone
@@ -119,9 +120,9 @@ private fun phoneReadyStep(
   return OnboardingStep.ReadyStep(
     id = JobFinderOnboardingKeys.STEP_READY,
     eyebrow = strings.eyebrowReady,
-    title = if (isPaired) strings.phoneReadyTitle else strings.phoneReadyUnpairedTitle,
-    subtitle = if (isPaired) strings.readySubtitle else strings.phoneReadyUnpairedSubtitle,
-    primaryActionLabel = if (isPaired) strings.actionOpenMatches else strings.actionGoPairing,
+    title = if (hasJobs) strings.phoneReadyTitle else strings.phoneReadyUnpairedTitle,
+    subtitle = if (hasJobs) strings.readySubtitle else strings.phoneReadyUnpairedSubtitle,
+    primaryActionLabel = if (hasJobs) strings.actionOpenMatches else strings.actionGoPairing,
     summaryItems =
       listOf(
         OnboardingSummaryHighlight(

@@ -51,6 +51,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
 import io.github.raghavsatyadev.jobfinder.ui.platform.ConnectionDoctor
+import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.platform.PhonePairing
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
@@ -68,6 +69,8 @@ fun HelpScreen(onBack: (() -> Unit)? = null) {
   val setup = remember(koin) { koin.getOrNull<SetupAssistant>() }
   val pairing = remember(koin) { koin.getOrNull<PhonePairing>() }
   val doctor = remember(koin) { koin.getOrNull<ConnectionDoctor>() }
+  // Not "has pairing": in sample mode the phone has no pairing either.
+  val desktop = remember(koin) { koin.getOrNull<DesktopFeatures>() }
   val actions =
     remember(setup, pairing, doctor) {
       GuideActions(
@@ -81,7 +84,7 @@ fun HelpScreen(onBack: (() -> Unit)? = null) {
       )
     }
   HelpContent(
-    if (pairing != null) GuideDevice.PHONE else GuideDevice.COMPUTER,
+    if (desktop == null) GuideDevice.PHONE else GuideDevice.COMPUTER,
     actions,
     onBack = onBack,
   )

@@ -79,19 +79,31 @@ object NativeProtocol {
 
   fun encode(message: JsonObject): ByteArray = message.toString().encodeToByteArray()
 
-  fun hello(id: String, appVersion: String, appRunning: Boolean): JsonObject = buildJsonObject {
+  /** [probePort]: the app's health port on 127.0.0.1, only while the app serves it. */
+  fun hello(
+    id: String,
+    appVersion: String,
+    appRunning: Boolean,
+    probePort: Int? = null,
+  ): JsonObject = buildJsonObject {
     put("v", VERSION)
     put("type", HELLO)
     put("id", id)
     put("appVersion", appVersion)
     put("appRunning", appRunning)
+    probePort?.let { put("probePort", it) }
   }
 
-  fun status(appRunning: Boolean, appVersion: String?): JsonObject = buildJsonObject {
+  fun status(
+    appRunning: Boolean,
+    appVersion: String?,
+    probePort: Int? = null,
+  ): JsonObject = buildJsonObject {
     put("v", VERSION)
     put("type", STATUS)
     put("appRunning", appRunning)
     appVersion?.let { put("appVersion", it) }
+    probePort?.let { put("probePort", it) }
   }
 
   fun error(code: String, message: String, id: String?): JsonObject = buildJsonObject {

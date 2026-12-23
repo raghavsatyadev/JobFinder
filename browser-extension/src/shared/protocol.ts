@@ -119,12 +119,16 @@ export interface HelloIn extends Base {
   id: string;
   appVersion: string;
   appRunning?: boolean;
+  /** The app's health port on 127.0.0.1; absent while the app does not serve it. */
+  probePort?: number;
 }
 
 export interface StatusIn extends Base {
   type: 'status';
   appRunning: boolean;
   appVersion?: string;
+  /** The app's health port on 127.0.0.1; absent while the app does not serve it. */
+  probePort?: number;
 }
 
 export interface ReadPageIn extends Base {

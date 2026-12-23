@@ -24,7 +24,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,11 +66,32 @@ internal fun JobNotesSection(
   onAdd: (String) -> Unit,
   onEdit: (Long, String) -> Unit,
   onDelete: (Long) -> Unit,
+  adding: Boolean = false,
+  savingNoteId: Long? = null,
+  noteAddedTick: Int = 0,
+  noteEditedTick: Int = 0,
+  lastEditedNoteId: Long? = null,
   modifier: Modifier = Modifier,
 ) {
   var draft by rememberSaveable { mutableStateOf("") }
   var editing by rememberSaveable { mutableStateOf<Long?>(null) }
   var pendingDelete by remember { mutableStateOf<Long?>(null) }
+  var lastAddedTick by rememberSaveable { mutableIntStateOf(noteAddedTick) }
+  LaunchedEffect(noteAddedTick) {
+    if (noteAddedTick > lastAddedTick) {
+      draft = ""
+    }
+    lastAddedTick = noteAddedTick
+  }
+  var lastEditedTick by rememberSaveable { mutableIntStateOf(noteEditedTick) }
+  LaunchedEffect(noteEditedTick) {
+    if (
+      noteEditedTick > lastEditedTick && (lastEditedNoteId == null || editing == lastEditedNoteId)
+    ) {
+      editing = null
+    }
+    lastEditedTick = noteEditedTick
+  }
   // Notes are kept on the computer: offline they show read-only.
   val offline = LocalComputerOffline.current
   Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -77,17 +100,14 @@ internal fun JobNotesSection(
       value = draft,
       onValueChange = { draft = it },
       placeholder = { Text(stringResource(Res.string.jobs_note_hint)) },
-      enabled = !offline,
+      enabled = !offline && !adding,
       minLines = 2,
       shape = MaterialTheme.shapes.large,
       modifier = Modifier.fillMaxWidth(),
     )
     FilledTonalButton(
-      onClick = {
-        onAdd(draft)
-        draft = ""
-      },
-      enabled = draft.isNotBlank() && !offline,
+      onClick = { onAdd(draft) },
+      enabled = draft.isNotBlank() && !offline && !adding,
       shapes = ButtonDefaults.shapes(),
       modifier = Modifier.align(Alignment.End),
     ) {
@@ -107,11 +127,10 @@ internal fun JobNotesSection(
             note = note,
             now = now,
             editing = editing == note.id,
+            saving = savingNoteId == note.id,
+            anySaving = savingNoteId != null,
             onStartEdit = { editing = note.id },
-            onSave = {
-              onEdit(note.id, it)
-              editing = null
-            },
+            onSave = { onEdit(note.id, it) },
             onCancel = { editing = null },
             onDelete = { pendingDelete = note.id },
           )
@@ -138,6 +157,8 @@ private fun NoteCard(
   note: Note,
   now: Long,
   editing: Boolean,
+  saving: Boolean,
+  anySaving: Boolean,
   onStartEdit: () -> Unit,
   onSave: (String) -> Unit,
   onCancel: () -> Unit,
@@ -154,12 +175,15 @@ private fun NoteCard(
         OutlinedTextField(
           value = text,
           onValueChange = { text = it },
+          enabled = !saving,
           minLines = 2,
           modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
         )
         Row(Modifier.align(Alignment.End)) {
-          TextButton(onClick = onCancel) { Text(stringResource(Res.string.common_cancel)) }
-          TextButton(onClick = { onSave(text) }, enabled = text.isNotBlank()) {
+          TextButton(onClick = onCancel, enabled = !saving) {
+            Text(stringResource(Res.string.common_cancel))
+          }
+          TextButton(onClick = { onSave(text) }, enabled = text.isNotBlank() && !anySaving) {
             Text(stringResource(Res.string.common_save))
           }
         }
@@ -200,7 +224,7 @@ private fun NoteCard(
           IconTooltip(stringResource(Res.string.jobs_note_edit)) {
             IconButton(
               onClick = onStartEdit,
-              enabled = online,
+              enabled = online && !anySaving,
               shapes = IconButtonDefaults.shapes(),
             ) {
               Icon(vectorResource(Res.drawable.ic_edit), stringResource(Res.string.jobs_note_edit))

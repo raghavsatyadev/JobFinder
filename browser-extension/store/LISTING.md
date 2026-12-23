@@ -24,7 +24,7 @@ What it does
 • Fallback reader. Some job sites block the JobFinder app. If you turn on the fallback reader, the app can ask the browser to open such a page in a background tab, read its text and close it again.
 
 Privacy
-• It talks only to the JobFinder app on this PC, through the browser's native messaging. It opens no network ports and has no servers of its own.
+• It talks only to the JobFinder app on this PC, through the browser's native messaging (plus an optional check on 127.0.0.1 if you turn on auto-reconnect). It has no remote servers of its own.
 • Nothing is granted at install: the browser asks for permission per site when you turn a site on.
 • No analytics, no ads, no tracking, no account.
 
@@ -41,12 +41,12 @@ Connect the browser to the JobFinder desktop job-search app on the same PC, so t
 
 | Permission | Justification to paste |
 | --- | --- |
-| `nativeMessaging` | The extension's only channel to the JobFinder desktop app on the same PC (host `io.github.raghavsatyadev.jobfinder`). All features send and receive data through it; the extension has no server and makes no network requests. |
+| `nativeMessaging` | The extension's channel to the JobFinder desktop app on the same PC (host `io.github.raghavsatyadev.jobfinder`). All feature data travels through it; the extension has no remote server and sends no data off this PC. |
 | `storage` | Saves the user's settings (which sites are on, feature switches) and the connection state shown in the popup, in chrome.storage.local. |
 | `scripting` | On sites the user turned on: registers the form content script, collects form fields when the user presses Autofill and fills them. For the fallback reader: reads the text of a page the app asked for in a background tab. Only bundled functions and files run; no code strings. |
-| `alarms` | Retries the connection to the desktop app after the service worker has been asleep. |
+| `alarms` | Retries the connection to the desktop app after the service worker has been asleep, and (only if the user turns on auto-reconnect) checks `127.0.0.1` once a minute while the app is closed to see if JobFinder restarted. |
 | `activeTab` | Lets the popup see the URL of the tab the user is on, to offer the switch for that site and show its saved job. |
-| Host permissions (optional, `<all_urls>`) | Nothing is granted at install. The browser asks per site when the user turns a job site on (badge and form features). Job sites are not a fixed list: the JobFinder app finds jobs on many boards, company career pages and applicant-tracking systems, and the user can turn on any of them from the popup. The fallback reader asks once for all sites, with an explanation, because the app decides which job page needs reading (a job's own page on its company site) and it runs in the background, where the browser cannot show a per-site prompt. |
+| Host permissions (optional, `<all_urls>`) | Nothing is granted at install. The browser asks per site when the user turns a job site on (badge and form features), or only for `http://127.0.0.1/*` if the user turns on auto-reconnect so the extension can check whether the local app restarted. Job sites are not a fixed list: the JobFinder app finds jobs on many boards, company career pages and applicant-tracking systems, and the user can turn on any of them from the popup. The fallback reader asks once for all sites, with an explanation, because the app decides which job page needs reading (a job's own page on its company site) and it runs in the background, where the browser cannot show a per-site prompt. |
 
 **Remote code:** "No, I am not using remote code." All JavaScript is bundled in the package; the
 extension loads no scripts, no `eval`, no WebAssembly from the network.

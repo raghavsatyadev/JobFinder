@@ -5,7 +5,6 @@ package io.github.raghavsatyadev.jobfinder.ui.sample
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,11 +18,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -99,28 +97,59 @@ fun SampleModeBanner(mode: SampleMode, modifier: Modifier = Modifier) {
 @Composable
 fun SampleModeBanner(onExit: () -> Unit, modifier: Modifier = Modifier) {
   Surface(color = MaterialTheme.colorScheme.tertiaryContainer, modifier = modifier.fillMaxWidth()) {
-    Row(
-      Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Text(
-        stringResource(Res.string.sample_banner_title),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onTertiaryContainer,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.weight(1f),
-      )
-      TextButton(
-        onClick = onExit,
-        shapes = ButtonDefaults.shapes(),
-        colors =
-          ButtonDefaults.textButtonColors(
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-          ),
-      ) {
-        Text(stringResource(Res.string.sample_banner_exit))
+    Layout(
+      content = {
+        Text(
+          stringResource(Res.string.sample_banner_title),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+        TextButton(
+          onClick = onExit,
+          shapes = ButtonDefaults.shapes(),
+          colors =
+            ButtonDefaults.textButtonColors(
+              contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+            ),
+        ) {
+          Text(stringResource(Res.string.sample_banner_exit))
+        }
+      },
+      modifier =
+        Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 4.dp),
+    ) { measurables, constraints ->
+      val gapPx = 8.dp.roundToPx()
+      val stackedTopPx = 8.dp.roundToPx()
+      val stackedEndPx = 12.dp.roundToPx()
+      val loose = constraints.copy(minWidth = 0, minHeight = 0)
+      val action = measurables[1].measure(loose)
+      val singleLineTitleWidth = measurables[0].maxIntrinsicWidth(Int.MAX_VALUE)
+      if (singleLineTitleWidth + gapPx + action.width <= constraints.maxWidth) {
+        val title =
+          measurables[0].measure(
+            loose.copy(maxWidth = (constraints.maxWidth - action.width - gapPx).coerceAtLeast(0))
+          )
+        val height = maxOf(title.height, action.height)
+        layout(constraints.maxWidth, height) {
+          title.placeRelative(0, (height - title.height) / 2)
+          action.placeRelative(
+            (constraints.maxWidth - action.width).coerceAtLeast(0),
+            (height - action.height) / 2,
+          )
+        }
+      } else {
+        val title =
+          measurables[0].measure(
+            loose.copy(maxWidth = (constraints.maxWidth - stackedEndPx).coerceAtLeast(0))
+          )
+        val height = stackedTopPx + title.height + action.height
+        layout(constraints.maxWidth, height) {
+          title.placeRelative(0, stackedTopPx)
+          action.placeRelative(
+            (constraints.maxWidth - action.width).coerceAtLeast(0),
+            stackedTopPx + title.height,
+          )
+        }
       }
     }
   }

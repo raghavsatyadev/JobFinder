@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.jobfinder.ui.jobs
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.raghavsatyadev.jobfinder.client.APP_SCOPE
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.ui.ats.InterviewPrepViewModel
 import io.github.raghavsatyadev.jobfinder.ui.ats.ResumeImproveViewModel
@@ -38,6 +39,7 @@ val jobsUiModule = module {
       getOrNull(),
       getOrNull(),
       getOrNull(),
+      getOrNull(APP_SCOPE),
     )
   }
 }

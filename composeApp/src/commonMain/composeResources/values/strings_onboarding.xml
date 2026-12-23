@@ -135,6 +135,7 @@
     <string name="onboarding_notif_reason_control_title">You can turn this off</string>
     <string name="onboarding_notif_reason_control_desc">Change the sound or turn alerts off in Settings.</string>
 
+    <string name="onboarding_phone_sample_text">You are looking at sample jobs. To see your own, pair this phone with your computer. The app restarts first.</string>
     <string name="onboarding_phone_ready_title">Ready to read your matches</string>
     <string name="onboarding_phone_ready_unpaired_title">Pair with your computer next</string>
     <string name="onboarding_phone_ready_unpaired_subtitle">Finish this guide to open the pairing screen or try sample jobs.</string>

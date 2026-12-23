@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -74,6 +75,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.ErrorState
 import io.github.raghavsatyadev.jobfinder.ui.components.LoadingState
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
 import io.github.raghavsatyadev.jobfinder.ui.components.OfflineNote
+import io.github.raghavsatyadev.jobfinder.ui.components.aboveBarOrImePadding
 import io.github.raghavsatyadev.jobfinder.ui.components.paddingAbove
 import io.github.raghavsatyadev.jobfinder.ui.components.screenInsets
 import io.github.raghavsatyadev.jobfinder.ui.components.scrollBottom
@@ -140,14 +142,14 @@ fun AiFiltersContent(
           expandVertically(motion.defaultSpatialSpec(), expandFrom = Alignment.Bottom) +
             fadeIn(motion.defaultEffectsSpec()),
         exit = fadeOut(motion.fastEffectsSpec()) + shrinkVertically(motion.fastSpatialSpec()),
-        // Floats above the tab bar like it, so the form still shows on both sides.
-        modifier = Modifier.padding(bottom = scrollBottom()),
+        // Floats above the tab bar (or the keyboard when open) without double-counting either.
+        modifier = Modifier.aboveBarOrImePadding(),
       ) {
         SaveBar(state, onEvent)
       }
     },
   ) { padding ->
-    Box(Modifier.fillMaxSize().paddingAbove(padding)) {
+    Box(Modifier.fillMaxSize().paddingAbove(padding).imePadding()) {
       when {
         state.saved == null && state.loadFailed ->
           ErrorState(

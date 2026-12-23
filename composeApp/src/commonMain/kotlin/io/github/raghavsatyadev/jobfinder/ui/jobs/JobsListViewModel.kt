@@ -52,8 +52,8 @@ class JobsListViewModel(
       var wasScanning = scan.state.value.scanning
       scan.state.collect { scanState ->
         _state.update { it.copy(scan = scanState) }
-        // A finished scan brings new jobs: reload quietly.
-        if (wasScanning && !scanState.scanning) load()
+        // A finished scan brings new jobs: reload quietly, keeping loaded pages.
+        if (wasScanning && !scanState.scanning) load(keepPages = true)
         wasScanning = scanState.scanning
       }
     }
@@ -62,7 +62,7 @@ class JobsListViewModel(
         when (event) {
           is ServerEvent.NewJobs,
           ServerEvent.CopyRefreshed,
-          ServerEvent.ResumeChanged -> load()
+          ServerEvent.ResumeChanged -> load(keepPages = true)
           // A score or a translation arrived: show it on its card without reloading the page.
           is ServerEvent.AtsScored -> patchCard(event.jobId) { it.copy(ats = event.summary) }
           is ServerEvent.TranslationReady ->
@@ -159,26 +159,50 @@ class JobsListViewModel(
     return JobFilter.STARRED_STATUSES.sumOf { counts[it] }
   }
 
-  /** Loads the first page of the current tab and every tab count. Old jobs stay until it ends. */
-  private fun load() {
+  /**
+   * Loads the current tab and every tab count. Old jobs stay until it ends. When [keepPages] is
+   * true, reloads as many pages as are currently loaded (following `nextPageToken`) so background
+   * refreshes and failed actions do not jump the user back to page 1.
+   */
+  private fun load(keepPages: Boolean = false) {
     loadJob?.cancel()
+    val pagesToLoad =
+      if (keepPages) {
+        val loaded = _state.value.jobs?.size ?: 0
+        ((loaded + pageSize - 1) / pageSize).coerceAtLeast(1)
+      } else {
+        1
+      }
     _state.update { it.copy(loading = true, loadingMore = false) }
     val started = TimeSource.Monotonic.markNow()
     loadJob = viewModelScope.launch {
       val s = _state.value
       val filter = effectiveFilter(s)
+      val activeListFilter = listFilter(s)
       try {
         // One after the other: both are local or LAN calls, and a load that needs no wait then
         // ends in the frame that started it.
-        val result = jobs.listJobs(s.status, listFilter(s), pageSize)
+        val combined = mutableListOf<Job>()
+        val seen = mutableSetOf<Long>()
+        var after: String? = null
+        var nextToken: String? = null
+        for (page in 0 until pagesToLoad) {
+          val result = jobs.listJobs(s.status, activeListFilter, pageSize, after = after)
+          for (job in result.jobs) {
+            if (seen.add(job.id)) combined += job
+          }
+          nextToken = result.nextPageToken
+          if (nextToken == null) break
+          after = nextToken
+        }
         val counts = jobs.countJobs(filter)
         val starred = starredCount(filter)
         // A local reload ends in a frame: keep the spinner up long enough to be seen.
         if (s.refreshing) delay(MIN_REFRESH_MILLIS - started.elapsedNow().inWholeMilliseconds)
         _state.update {
           it.copy(
-            jobs = result.jobs.toImmutableList(),
-            nextPageToken = result.nextPageToken,
+            jobs = combined.toImmutableList(),
+            nextPageToken = nextToken,
             counts = counts.byStatus.toImmutableMap(),
             starredCount = starred,
             loading = false,
@@ -308,7 +332,7 @@ class JobsListViewModel(
         throw e
       } catch (_: Exception) {
         _messages.trySend(JobsMessage.Failed)
-        load()
+        load(keepPages = true)
       }
     }
   }
@@ -361,7 +385,7 @@ class JobsListViewModel(
         throw e
       } catch (_: Exception) {
         _messages.trySend(JobsMessage.Failed)
-        load()
+        load(keepPages = true)
       }
     }
   }
@@ -393,13 +417,13 @@ class JobsListViewModel(
       is JobChange.StatusChanged -> {
         val s = _state.value
         moveInList(change.jobId, change.to)
-        if (change.to == s.status && !s.starred) load() else refreshCounts()
+        if (change.to == s.status && !s.starred) load(keepPages = true) else refreshCounts()
       }
       is JobChange.Updated -> {
         val s = _state.value
         // Starred from the detail while the Starred tab is open: it joins the list.
         if (s.starred && change.job.starred && s.jobs?.none { it.id == change.job.id } != false) {
-          load()
+          load(keepPages = true)
           return
         }
         showStar(change.job)
@@ -412,7 +436,7 @@ class JobsListViewModel(
           )
         }
       }
-      is JobChange.BulkChanged -> load()
+      is JobChange.BulkChanged -> load(keepPages = true)
     }
   }
 

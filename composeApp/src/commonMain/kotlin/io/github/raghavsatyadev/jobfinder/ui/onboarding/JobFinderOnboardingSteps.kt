@@ -38,6 +38,8 @@ data class JobFinderOnboardingLiveState(
   val resumeError: String? = null,
   val canPickResume: Boolean = true,
   val canStartSampleMode: Boolean = false,
+  /** The phone shows sample jobs, so it has no pairing until sample mode is left. */
+  val sampleModeActive: Boolean = false,
   val nowMillis: Long = 0L,
 ) {
   val desktopServerUrl: String?
@@ -71,6 +73,7 @@ internal data class JobFinderOnboardingActions(
   val onCheckPhoneConnection: () -> Unit = {},
   val onOpenWifiSettings: () -> Unit = {},
   val onStartSampleMode: () -> Unit = {},
+  val onExitSampleMode: () -> Unit = {},
   val onRequestNotifications: () -> Unit = {},
   val onOpenNotificationSettings: () -> Unit = {},
   val onCheckDesktopServer: () -> Unit = {},

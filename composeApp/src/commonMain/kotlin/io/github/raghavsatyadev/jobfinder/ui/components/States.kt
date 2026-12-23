@@ -7,12 +7,16 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -97,38 +101,55 @@ fun EmptyState(
     enter = fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), 0.92f),
     modifier = modifier.fillMaxSize(),
   ) {
-    Column(
-      Modifier.fillMaxSize().padding(32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-      horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-      Box(contentAlignment = Alignment.Center) {
-        DriftingShape(
-          color = MaterialTheme.colorScheme.primaryContainer,
-          shape = MaterialShapes.Cookie9Sided,
-          size = 160.dp,
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+      val bounded = constraints.hasBoundedHeight
+      val compact = bounded && maxHeight < 420.dp
+      val shapeSize = if (compact) 96.dp else 160.dp
+      val iconSize = if (compact) 36.dp else 56.dp
+      val spacing = if (compact) 12.dp else 16.dp
+      val pad = if (compact) 16.dp else 32.dp
+      val columnModifier =
+        if (bounded) {
+          Modifier.fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .heightIn(min = maxHeight)
+            .padding(pad)
+        } else {
+          Modifier.fillMaxSize().padding(pad)
+        }
+      Column(
+        columnModifier,
+        verticalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+      ) {
+        Box(contentAlignment = Alignment.Center) {
+          DriftingShape(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shape = MaterialShapes.Cookie9Sided,
+            size = shapeSize,
+          )
+          Icon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.size(iconSize),
+          )
+        }
+        Text(
+          title,
+          style = MaterialTheme.typography.headlineSmall,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.widthIn(max = 480.dp),
         )
-        Icon(
-          icon,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.onPrimaryContainer,
-          modifier = Modifier.size(56.dp),
+        Text(
+          hint,
+          style = MaterialTheme.typography.bodyLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.widthIn(max = 480.dp),
         )
+        action?.invoke()
       }
-      Text(
-        title,
-        style = MaterialTheme.typography.headlineSmall,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.widthIn(max = 480.dp),
-      )
-      Text(
-        hint,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.widthIn(max = 480.dp),
-      )
-      action?.invoke()
     }
   }
 }

@@ -21,6 +21,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
@@ -72,6 +75,8 @@ class NativeHostLink(
   private val jobs: JobUrlLookup,
   /** Answers `saveAnswers`, `answersFor` and `draftAnswer`; `null` refuses them as unknown. */
   private val forms: FormMessages? = null,
+  /** The port the browser may check for this app on 127.0.0.1; `null` while nothing serves it. */
+  private val probePort: StateFlow<Int?> = MutableStateFlow(null),
 ) : AutoCloseable {
   private val log = LoggerFactory.getLogger(NativeHostLink::class.java)
   private val appVersion = appVersion.ifBlank { DEV_VERSION }
@@ -79,6 +84,7 @@ class NativeHostLink(
   private val pending = ConcurrentHashMap<String, Pending>()
   private val nextId = AtomicLong()
   private var server: ServerSocket? = null
+  private var portUpdates: Job? = null
 
   /** Whether a browser extension is connected now. */
   val isConnected: Boolean
@@ -107,6 +113,13 @@ class NativeHostLink(
         launch { serve(client, token.encodeToByteArray(), scope) }
       }
     }
+    // The health port opens after this link does, so browsers already connected are told then.
+    portUpdates =
+      scope.launch(Dispatchers.IO) {
+        probePort.collect { port ->
+          peers.forEach { it.send(NativeProtocol.status(appRunning = true, appVersion, port)) }
+        }
+      }
     log.info("Browser extension link on 127.0.0.1:{}", socket.localPort)
   }
 
@@ -201,6 +214,7 @@ class NativeHostLink(
   }
 
   override fun close() {
+    portUpdates?.cancel()
     runCatching { server?.close() }
     peers.forEach { it.close() }
     runCatching { Files.deleteIfExists(connectionFile) }
@@ -248,7 +262,7 @@ class NativeHostLink(
       }
       socket.soTimeout = 0
       peers += peer
-      peer.send(NativeProtocol.status(appRunning = true, appVersion))
+      peer.send(NativeProtocol.status(appRunning = true, appVersion, probePort.value))
       while (true) {
         val frame = NativeFraming.read(input) ?: break
         val message = NativeProtocol.parse(frame)
@@ -287,7 +301,7 @@ class NativeHostLink(
       type == null -> peer.send(error(NativeErrorCode.BAD_REQUEST, "No string type", id))
       id == null -> peer.send(error(NativeErrorCode.BAD_REQUEST, "No usable id", null))
       type == NativeProtocol.HELLO ->
-        peer.send(NativeProtocol.hello(id, appVersion, appRunning = true))
+        peer.send(NativeProtocol.hello(id, appVersion, appRunning = true, probePort.value))
       type == NativeProtocol.JOB_FOR_URL -> answerJobForUrl(peer, id, message.string("url"))
       forms != null && type in FormMessages.REQUESTS -> peer.send(forms.handle(type, id, message))
       else -> peer.send(error(NativeErrorCode.UNKNOWN_TYPE, "Unknown type $type", id))

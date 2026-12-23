@@ -163,14 +163,17 @@ compose.desktop {
         appCategory = "office"
       }
       // From `./gradlew :desktopCMP:suggestRuntimeModules`, plus java.logging (jcefmaven logs with
-      // java.util.logging).
-      // java.management: StartupLog reads the JVM start time.
+      // java.util.logging), java.management (StartupLog reads JVM start time), and java.xml /
+      // jdk.net / jdk.security.auth (dbus-java core & native-unixsocket transport on Linux).
       modules(
         "java.instrument",
         "java.logging",
         "java.management",
         "java.net.http",
         "java.sql",
+        "java.xml",
+        "jdk.net",
+        "jdk.security.auth",
         "jdk.unsupported",
       )
     }

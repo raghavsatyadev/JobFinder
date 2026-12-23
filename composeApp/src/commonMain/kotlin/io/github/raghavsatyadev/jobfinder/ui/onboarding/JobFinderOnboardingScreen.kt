@@ -10,12 +10,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowScaffold
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowState
@@ -28,10 +29,6 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_notifications_active_fill
 import io.github.raghavsatyadev.jobfinder.resources.ic_radar_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_security_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_work_filled
-import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_scan_error
-import io.github.raghavsatyadev.jobfinder.resources.onboarding_resume_upload_error
-import io.github.raghavsatyadev.jobfinder.shared.api.ApiFailure
-import io.github.raghavsatyadev.jobfinder.shared.model.ResumeInfo
 import io.github.raghavsatyadev.jobfinder.shared.repository.AtsRepository
 import io.github.raghavsatyadev.jobfinder.ui.jobs.JobsClock
 import io.github.raghavsatyadev.jobfinder.ui.platform.ConnectionDoctor
@@ -52,10 +49,7 @@ import io.github.raghavsatyadev.jobfinder.ui.sample.SampleMode
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeToggleButton
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.getKoin
 
@@ -81,7 +75,15 @@ fun JobFinderOnboardingScreen(
   val sampleMode = remember(koin) { koin.getOrNull<SampleMode>() }
   val clock = remember(koin) { koin.getOrNull<JobsClock>() }
   val savedSummary by OnboardingStore.summary.collectAsStateWithLifecycle()
-  val scope = rememberCoroutineScope()
+  val session = viewModel { OnboardingSessionViewModel(pairing, ats, filePicker) }
+  val sessionState by session.state.collectAsStateWithLifecycle()
+  var started by rememberSaveable { mutableStateOf(false) }
+  LaunchedEffect(Unit) {
+    if (!started) {
+      started = true
+      session.onScreenEntered()
+    }
+  }
 
   val pairedAddress by
     (pairing?.address ?: remember { MutableStateFlow(null) }).collectAsStateWithLifecycle()
@@ -90,10 +92,6 @@ fun JobFinderOnboardingScreen(
   val savedComputers by
     (pairing?.computers ?: remember { MutableStateFlow(emptyList()) }).collectAsStateWithLifecycle()
   var foundComputers by remember { mutableStateOf<List<FoundComputer>>(emptyList()) }
-  var pairingBusy by remember { mutableStateOf(false) }
-  var approvalCode by remember { mutableStateOf<String?>(null) }
-  var pairingError by remember { mutableStateOf<String?>(null) }
-  var pairingJob by remember { mutableStateOf<Job?>(null) }
 
   var connectionChecks by remember { mutableStateOf<List<DoctorCheck>>(emptyList()) }
   var checkingConnection by remember { mutableStateOf(false) }
@@ -157,51 +155,11 @@ fun JobFinderOnboardingScreen(
         }
     }
 
-  var resumeInfo by remember { mutableStateOf<ResumeInfo?>(null) }
-  var resumeUploading by remember { mutableStateOf(false) }
-  var resumeError by remember { mutableStateOf<String?>(null) }
+  LaunchedEffect(pairedAddress) { session.refreshResumeIfNeeded(pairedAddress) }
 
-  LaunchedEffect(ats, pairedAddress) {
-    if (ats == null) return@LaunchedEffect
-    try {
-      resumeInfo = ats.getResume()
-    } catch (e: CancellationException) {
-      throw e
-    } catch (_: Exception) {
-      // Offline phone before pairing: ignore silently.
-    }
-  }
-
-  fun pairWithInput(raw: String) {
-    val phone = pairing ?: return
-    if (pairingBusy || raw.isBlank()) return
-    pairingJob?.cancel()
-    pairingJob = scope.launch {
-      pairingBusy = true
-      pairingError = null
-      approvalCode = null
-      val error =
-        try {
-          if (raw.trimStart().startsWith("{")) {
-            phone.pair(raw.trim())
-          } else {
-            phone.requestApproval(raw.trim()) { code -> approvalCode = code }
-          }
-        } catch (e: CancellationException) {
-          throw e
-        } catch (_: Exception) {
-          io.github.raghavsatyadev.jobfinder.ui.platform.PairingError.DESKTOP_DID_NOT_ANSWER
-        }
-      pairingBusy = false
-      approvalCode = null
-      if (error != null) {
-        pairingError = getString(error.messageResource)
-      }
-    }
-  }
-
-  val isPhone = pairing != null
+  // Not "has pairing": in sample mode the phone has no pairing either.
   val isDesktop = desktop != null
+  val isPhone = !isDesktop
 
   val liveState =
     JobFinderOnboardingLiveState(
@@ -211,9 +169,9 @@ fun JobFinderOnboardingScreen(
       pairedAddress = pairedAddress,
       phoneConnected = phoneConnected,
       foundComputers = foundComputers,
-      pairingBusy = pairingBusy,
-      approvalCode = approvalCode,
-      pairingError = pairingError,
+      pairingBusy = sessionState.pairingBusy,
+      approvalCode = sessionState.approvalCode,
+      pairingError = sessionState.pairingError,
       connectionChecks = connectionChecks,
       checkingConnection = checkingConnection,
       notificationsGranted = notificationsGranted,
@@ -222,55 +180,33 @@ fun JobFinderOnboardingScreen(
       setupSteps = setupSteps,
       modelBytes = setupAssistant?.modelBytes,
       modelTooBig = modelTooBig,
-      resumeInfo = resumeInfo,
-      resumeUploading = resumeUploading,
-      resumeError = resumeError,
+      resumeInfo = sessionState.resumeInfo,
+      resumeUploading = sessionState.resumeUploading,
+      resumeError = sessionState.resumeError,
       canPickResume = filePicker != null && ats != null && (!isPhone || pairedAddress != null),
       canStartSampleMode = sampleMode != null && !sampleMode.active,
+      sampleModeActive = sampleMode?.active == true,
       nowMillis = clock?.now() ?: 0L,
     )
 
   val actions =
     JobFinderOnboardingActions(
-      onPairDiscovered = { computer ->
-        val phone = pairing ?: return@JobFinderOnboardingActions
-        pairingError = null
-        if (computer.savedKey != null) {
-          phone.select(computer.savedKey)
-        } else {
-          pairWithInput(computer.address)
-        }
-      },
-      onScanQr = {
-        val phone = pairing ?: return@JobFinderOnboardingActions
-        if (pairingBusy) return@JobFinderOnboardingActions
-        scope.launch {
-          pairingError = null
-          val scanned =
-            try {
-              phone.scanCode()
-            } catch (e: CancellationException) {
-              throw e
-            } catch (_: Exception) {
-              pairingError = getString(Res.string.onboarding_phone_scan_error)
-              null
-            }
-          if (!scanned.isNullOrBlank()) pairWithInput(scanned)
-        }
-      },
-      onPairAddress = ::pairWithInput,
-      onCancelPairing = {
-        pairingJob?.cancel()
-        pairingBusy = false
-        approvalCode = null
-        pairingError = null
-      },
+      onPairDiscovered = session::pairDiscovered,
+      onScanQr = session::scanQr,
+      onPairAddress = session::pairWithInput,
+      onCancelPairing = session::cancelPairing,
       onCheckPhoneConnection = { checkTrigger++ },
       onOpenWifiSettings = { doctor?.openWifiSettings() },
       onStartSampleMode = {
+        session.cancelPairing()
+        session.clearErrors()
         OnboardingStore.skip()
         onSkip()
         sampleMode?.start()
+      },
+      onExitSampleMode = {
+        onSkip()
+        sampleMode?.exit()
       },
       onRequestNotifications = { notifications?.request() },
       onOpenNotificationSettings = { notifications?.openSettings() },
@@ -279,48 +215,8 @@ fun JobFinderOnboardingScreen(
       onFixDesktopNetworkAndFirewall = {
         setupAssistant?.fix(setOf(SetupStepKind.NETWORK, SetupStepKind.FIREWALL))
       },
-      onPickResume = {
-        val picker = filePicker ?: return@JobFinderOnboardingActions
-        val repo = ats ?: return@JobFinderOnboardingActions
-        if (resumeUploading) return@JobFinderOnboardingActions
-        scope.launch {
-          val picked =
-            try {
-              picker.pickResume()
-            } catch (e: CancellationException) {
-              throw e
-            } catch (_: Exception) {
-              null
-            } ?: return@launch
-          resumeUploading = true
-          resumeError = null
-          try {
-            resumeInfo = repo.uploadResume(picked.name, picked.bytes)
-          } catch (e: CancellationException) {
-            throw e
-          } catch (e: Exception) {
-            resumeError =
-              (e as? ApiFailure)?.message ?: getString(Res.string.onboarding_resume_upload_error)
-          } finally {
-            resumeUploading = false
-          }
-        }
-      },
-      onRemoveResume = {
-        val repo = ats ?: return@JobFinderOnboardingActions
-        if (resumeUploading) return@JobFinderOnboardingActions
-        scope.launch {
-          resumeError = null
-          try {
-            repo.deleteResume()
-            resumeInfo = null
-          } catch (e: CancellationException) {
-            throw e
-          } catch (e: Exception) {
-            resumeError = (e as? ApiFailure)?.message
-          }
-        }
-      },
+      onPickResume = session::pickAndUploadResume,
+      onRemoveResume = session::removeResume,
     )
 
   JobFinderOnboardingContent(
@@ -328,6 +224,8 @@ fun JobFinderOnboardingScreen(
     initialAnswers = savedSummary.answers,
     actions = actions,
     onComplete = { finalAnswers, stepIds ->
+      session.cancelPairing()
+      session.clearErrors()
       onFinished(
         OnboardingSummary(
           hasCompletedOnboarding = true,
@@ -336,7 +234,11 @@ fun JobFinderOnboardingScreen(
         )
       )
     },
-    onSkip = onSkip,
+    onSkip = {
+      session.cancelPairing()
+      session.clearErrors()
+      onSkip()
+    },
     modifier = modifier,
   )
 }

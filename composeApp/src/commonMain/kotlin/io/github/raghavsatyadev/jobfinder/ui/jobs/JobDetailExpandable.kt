@@ -251,6 +251,11 @@ internal fun MovableSection(
               onAdd = { onEvent(JobDetailEvent.AddNote(it)) },
               onEdit = { id, text -> onEvent(JobDetailEvent.EditNote(id, text)) },
               onDelete = { onEvent(JobDetailEvent.DeleteNote(it)) },
+              adding = state.addingNote,
+              savingNoteId = state.savingNoteId,
+              noteAddedTick = state.noteAddedTick,
+              noteEditedTick = state.noteEditedTick,
+              lastEditedNoteId = state.lastEditedNoteId,
             )
           }
         }

@@ -17,6 +17,7 @@ import io.github.raghavsatyadev.jobfinder.cache.OfflineTranslationRepository
 import io.github.raghavsatyadev.jobfinder.cache.PhoneCache
 import io.github.raghavsatyadev.jobfinder.cache.PhoneCacheDatabase
 import io.github.raghavsatyadev.jobfinder.cache.PhoneSync
+import io.github.raghavsatyadev.jobfinder.cache.SyncTarget
 import io.github.raghavsatyadev.jobfinder.cache.SyncedScanRepository
 import io.github.raghavsatyadev.jobfinder.pairing.AddressKeeper
 import io.github.raghavsatyadev.jobfinder.pairing.ApprovalPairing
@@ -154,21 +155,31 @@ fun clientModule(): Module = module {
   single {
     val remote = get<RemoteScanRepository>()
     PhoneSync(
-      jobs = RemoteJobsRepository(get()),
-      links = RemoteLinksRepository(get()),
-      sites = RemoteSitesRepository(get()),
+      target = {
+        val desktop = get<PairingStorage>().desktop.value
+        if (desktop == null) null
+        else {
+          val api = RemoteApi(get()) { desktop.endpoint }
+          SyncTarget(
+            computer = desktop.key,
+            jobs = RemoteJobsRepository(api),
+            links = RemoteLinksRepository(api),
+            sites = RemoteSitesRepository(api),
+            backups = RemoteBackupRepository(api),
+            settings = RemoteSettingsRepository(api),
+            matching = RemoteMatchingRepository(api),
+            ats = RemoteAtsRepository(api),
+            prompts = RemoteAiPromptsRepository(api),
+          )
+        }
+      },
       cache = get(),
       connected = remote.connected,
       events = remote.events,
       computers = get<PairingStorage>().computers.map { list -> list.map { it.key }.toSet() },
       scope = get(APP_SCOPE),
       log = { message, e -> get<ClientPlatform>().log(message, e) },
-      backups = RemoteBackupRepository(get()),
       importFiles = get(),
-      settings = RemoteSettingsRepository(get()),
-      matching = RemoteMatchingRepository(get()),
-      ats = RemoteAtsRepository(get()),
-      prompts = RemoteAiPromptsRepository(get()),
     )
   }
   single<ImportFiles> { FileImportFiles(get<ClientPlatform>().importsDir) }
@@ -179,15 +190,57 @@ fun clientModule(): Module = module {
   }
   single<JobsRepository> {
     val sync = get<PhoneSync>()
-    OfflineJobsRepository(RemoteJobsRepository(get()), get(), sync::requestSync, sync::syncNow)
+    OfflineJobsRepository(
+      remote = RemoteJobsRepository(get()),
+      cache = get(),
+      requestSync = sync::requestSync,
+      syncNow = sync::syncNow,
+      pendingLocks = sync.pendingLocks,
+      target = {
+        get<PairingStorage>().desktop.value?.let { desktop ->
+          val api = RemoteApi(get()) { desktop.endpoint }
+          SyncTarget(
+            computer = desktop.key,
+            jobs = RemoteJobsRepository(api),
+            links = RemoteLinksRepository(api),
+            sites = RemoteSitesRepository(api),
+          )
+        }
+      },
+      scope = get(APP_SCOPE),
+    )
   }
   single<LinksRepository> { OfflineLinksRepository(RemoteLinksRepository(get()), get()) }
   single<SitesRepository> { OfflineSitesRepository(RemoteSitesRepository(get()), get()) }
   single<NotesRepository> { OfflineNotesRepository(RemoteNotesRepository(get()), get()) }
-  single<MatchingRepository> { OfflineMatchingRepository(RemoteMatchingRepository(get()), get()) }
+  single<MatchingRepository> {
+    val sync = get<PhoneSync>()
+    OfflineMatchingRepository(
+      remote = RemoteMatchingRepository(get()),
+      cache = get(),
+      editLocks = sync.editLocks,
+      target = {
+        get<PairingStorage>().desktop.value?.let { desktop ->
+          desktop.key to RemoteMatchingRepository(RemoteApi(get()) { desktop.endpoint })
+        }
+      },
+      scope = get(APP_SCOPE),
+    )
+  }
   single<SettingsRepository> { OfflineSettingsRepository(RemoteSettingsRepository(get()), get()) }
   single<AiPromptsRepository> {
-    OfflineAiPromptsRepository(RemoteAiPromptsRepository(get()), get())
+    val sync = get<PhoneSync>()
+    OfflineAiPromptsRepository(
+      remote = RemoteAiPromptsRepository(get()),
+      cache = get(),
+      editLocks = sync.editLocks,
+      target = {
+        get<PairingStorage>().desktop.value?.let { desktop ->
+          desktop.key to RemoteAiPromptsRepository(RemoteApi(get()) { desktop.endpoint })
+        }
+      },
+      scope = get(APP_SCOPE),
+    )
   }
   single<AtsRepository> { OfflineAtsRepository(RemoteAtsRepository(get()), get()) }
   single<TipsRepository> { OfflineTipsRepository(RemoteTipsRepository(get()), get()) }

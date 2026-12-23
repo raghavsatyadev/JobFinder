@@ -1,4 +1,5 @@
 // Options page: connection switch and test, per-site switches, form answers, fallback reader permission.
+import { initAutoReconnectSwitch } from '../shared/autoReconnect';
 import {
   areFieldButtonsOn,
   getSites,
@@ -34,6 +35,12 @@ async function initConnection(): Promise<void> {
   const bridge = byId<HTMLInputElement>('bridge-toggle');
   bridge.checked = await isBridgeEnabled();
   bridge.addEventListener('change', () => void setBridgeEnabled(bridge.checked));
+
+  const autoReconnect = byId<HTMLInputElement>('auto-reconnect-toggle');
+  const syncAutoReconnect = () => (byId<HTMLFieldSetElement>('auto-reconnect').disabled = !bridge.checked);
+  syncAutoReconnect(); // It does nothing while the connection is off.
+  bridge.addEventListener('change', syncAutoReconnect);
+  void initAutoReconnectSwitch(autoReconnect, byId('auto-reconnect-note'));
 
   const test = byId<HTMLButtonElement>('test');
   const result = byId('test-result');

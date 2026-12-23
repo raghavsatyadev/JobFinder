@@ -44,10 +44,10 @@ import kotlinx.serialization.builtins.ListSerializer
  * copy lacks waits for the computer. [busy] is set while any of that runs.
  */
 class PhoneCache(
-  private val dao: PhoneCacheDao,
+  internal val dao: PhoneCacheDao,
   val computer: () -> String?,
   val online: () -> Boolean,
-  private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+  internal val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
   /** Runs the reads in the background; `null` (tests) skips them. */
   private val scope: CoroutineScope? = null,
 ) : PhoneCopy {
@@ -62,6 +62,12 @@ class PhoneCache(
 
   /** When each key was last asked in the background: at most once per [REFRESH_GAP_MS]. */
   private val asked = AtomicReference(persistentHashMapOf<String, Long>())
+  private val localWrites = LocalWriteTracker()
+
+  /** Snapshot token for [replaceStatus] and local mutation marker for concurrent syncs. */
+  fun writeMarker(): Long = localWrites.marker()
+
+  fun markWritten(computer: String, id: Long) = localWrites.mark(computer, id)
 
   /** Runs [block] with [busy] set. */
   suspend fun <T> busyWith(block: suspend () -> T): T {
@@ -104,13 +110,31 @@ class PhoneCache(
     computer()?.let { save(it, key, serializer, value) }
   }
 
+  /** Keeps [value] under [key] for [computer] explicitly. */
+  suspend fun <T> keepFor(computer: String, key: String, serializer: KSerializer<T>, value: T) {
+    save(computer, key, serializer, value)
+  }
+
   /** The kept answer under [key], or `null`. */
   suspend fun <T> kept(key: String, serializer: KSerializer<T>): T? =
     computer()?.let { load(it, key, serializer) }
 
+  /** The kept answer under [key] for [computer] explicitly, or `null`. */
+  suspend fun <T> keptFor(computer: String, key: String, serializer: KSerializer<T>): T? =
+    load(computer, key, serializer)
+
   /** Keeps [value] under [key] unless an answer is kept there already. */
   suspend fun <T> keepIfMissing(key: String, serializer: KSerializer<T>, value: T) {
-    val computer = computer() ?: return
+    computer()?.let { keepIfMissingFor(it, key, serializer, value) }
+  }
+
+  /** Keeps [value] under [key] for [computer] explicitly unless an answer is kept there already. */
+  suspend fun <T> keepIfMissingFor(
+    computer: String,
+    key: String,
+    serializer: KSerializer<T>,
+    value: T,
+  ) {
     if (dao.answer(computer, key) == null) save(computer, key, serializer, value)
   }
 
@@ -168,7 +192,7 @@ class PhoneCache(
       return kept
     }
     return try {
-      busyWith { remote() }.also { save(computer, it) }
+      busyWith { remote() }.also { if (computer() == computer) save(computer, it) }
     } catch (e: DesktopUnreachableException) {
       fallback(computer) ?: throw e
     }
@@ -253,10 +277,17 @@ class PhoneCache(
 
   /**
    * Replaces the kept jobs in [status] with [jobs], the whole list from the computer. Jobs with a
-   * change still waiting stay as the phone has them.
+   * change still waiting or written locally since [writtenSince] stay as the phone has them.
    */
-  suspend fun replaceStatus(computer: String, status: JobStatus, jobs: List<Job>) {
-    val waiting = dao.pending(computer).map { it.jobId }.toSet()
+  suspend fun replaceStatus(
+    computer: String,
+    status: JobStatus,
+    jobs: List<Job>,
+    writtenSince: Long = Long.MAX_VALUE,
+  ) {
+    val waiting =
+      dao.pending(computer).map { it.jobId }.toSet() +
+        localWrites.writtenSince(computer, writtenSince)
     storeJobs(computer, jobs.filter { it.id !in waiting })
     val keep = jobs.map { it.id } + waiting
     if (keep.isEmpty()) dao.deleteStatus(computer, status.wire)
@@ -322,12 +353,16 @@ class PhoneCache(
   suspend fun hasJobs(computer: String): Boolean = dao.jobCount(computer) > 0
 
   /** Moves a kept job to [status] now, as the computer will once the change reaches it. */
-  suspend fun setStatus(computer: String, id: Long, status: JobStatus): Job? =
-    edit(computer, id) { it.copy(status = status, updatedAt = clock()) }
+  suspend fun setStatus(computer: String, id: Long, status: JobStatus): Job? {
+    markWritten(computer, id)
+    return edit(computer, id) { it.copy(status = status, updatedAt = clock()) }
+  }
 
   /** Sets a kept job's labels; `updatedAt` stays, as on the computer. */
-  suspend fun setLabels(computer: String, id: Long, labels: List<JobLabel>): Job? =
-    edit(computer, id) { it.copy(labels = labels) }
+  suspend fun setLabels(computer: String, id: Long, labels: List<JobLabel>): Job? {
+    markWritten(computer, id)
+    return edit(computer, id) { it.copy(labels = labels) }
+  }
 
   /** Keeps a score the computer sent, so lists read from the copy show it before the next sync. */
   suspend fun setScore(computer: String, id: Long, score: AtsSummary?) {
@@ -362,7 +397,13 @@ class PhoneCache(
 
   suspend fun pending(computer: String): List<PendingChange> = dao.pending(computer)
 
+  suspend fun hasPending(id: Long): Boolean = dao.hasPending(id)
+
   suspend fun done(change: PendingChange) = dao.deletePending(change.id)
+
+  /** Removes queued changes for [jobId] and [kind] on [computer] after a newer online write. */
+  suspend fun clearPending(computer: String, jobId: Long, kind: String) =
+    dao.deletePendingFor(computer, jobId, kind)
 
   /**
    * Keeps [value] as a change to send under [key] ([MATCHING], [promptEdit]), in place of an older
@@ -371,12 +412,27 @@ class PhoneCache(
   suspend fun <T> queueEdit(key: String, serializer: KSerializer<T>, value: T) =
     keep(EDITS + key, serializer, value)
 
+  /** Keeps [value] as a change to send under [key] for [computer] explicitly. */
+  suspend fun <T> queueEditFor(
+    computer: String,
+    key: String,
+    serializer: KSerializer<T>,
+    value: T,
+  ) = keepFor(computer, EDITS + key, serializer, value)
+
   /** The change waiting under [key], or `null`. */
   suspend fun <T> queuedEdit(key: String, serializer: KSerializer<T>): T? =
     kept(EDITS + key, serializer)
 
+  /** The raw queued edit waiting under [key] for [computer], with [key] unprefixed, or `null`. */
+  suspend fun queuedEditFor(computer: String, key: String): CachedAnswer? =
+    dao.answer(computer, EDITS + key)?.copy(key = key)
+
   /** A newer change reached the computer: the one waiting under [key] must not overwrite it. */
   suspend fun dropEdit(key: String) = drop(EDITS + key)
+
+  /** Drops the queued edit under [key] for [computer] explicitly. */
+  suspend fun dropEditFor(computer: String, key: String) = dao.deleteAnswer(computer, EDITS + key)
 
   /** The changes waiting for [computer], their keys without the prefix. */
   suspend fun queuedEdits(computer: String): List<CachedAnswer> =
@@ -386,59 +442,13 @@ class PhoneCache(
   suspend fun editSent(edit: CachedAnswer) =
     dao.deleteAnswerIf(edit.computer, EDITS + edit.key, edit.json)
 
-  // Backups imported on the phone
-
-  /**
-   * Keeps [jobs] from an imported backup under negative ids, skipping those the computer's copy
-   * already has (by their id on the job board), and records [file] to send to the computer. A job
-   * imported before is refreshed under its id (keeping its status and labels), so importing again
-   * brings what an older app left out. Returns the jobs kept, with their negative ids.
-   */
-  suspend fun keepImport(computer: String, file: String, jobs: List<Job>): List<Job> {
-    val known =
-      dao.allJobs(computer).associate {
-        ApiJson.decodeFromString(Job.serializer(), it).let { job -> job.externalId to job }
-      }
-    val seen = mutableSetOf<String>()
-    val added = jobs.mapNotNull { job ->
-      if (!seen.add(job.externalId)) return@mapNotNull null
-      val kept = known[job.externalId]
-      when {
-        kept == null -> job.copy(id = -job.id)
-        // What the user changed here stays.
-        kept.id < 0 -> job.copy(id = kept.id, status = kept.status, labels = kept.labels)
-        else -> null
-      }
-    }
-    storeJobs(computer, added)
-    dao.addImport(PendingImport(0, computer, file, added.size, clock()))
-    return added
-  }
-
-  suspend fun imports(computer: String): List<PendingImport> = dao.imports(computer)
-
-  /** The ids of the jobs kept from [computer] itself (imported ones left out), by external id. */
-  suspend fun computerJobIds(computer: String): Map<String, Long> =
-    dao
-      .allJobs(computer)
-      .map { ApiJson.decodeFromString(Job.serializer(), it) }
-      .filter { it.id > 0 }
-      .associate { it.externalId to it.id }
-
-  /** Every job the copy keeps from [computer], with descriptions; imported ones left out. */
-  suspend fun computerJobs(computer: String): List<Job> =
-    dao.computerJobs(computer).map { it.toJob() }
-
-  /** [pending] reached the computer: its jobs come from the computer from now on. */
-  suspend fun importSent(pending: PendingImport) {
-    dao.deleteImport(pending.id)
-    if (dao.imports(pending.computer).isEmpty()) dao.deleteImportedJobs(pending.computer)
-  }
-
   /** Everything kept for [computer]. */
-  suspend fun forget(computer: String) = dao.forget(computer)
+  suspend fun forget(computer: String) {
+    localWrites.forget(computer)
+    dao.forget(computer)
+  }
 
-  private fun CachedJob.toJob(): Job =
+  internal fun CachedJob.toJob(): Job =
     ApiJson.decodeFromString(Job.serializer(), job).copy(description = description)
 
   companion object {

@@ -126,17 +126,22 @@ interface JobsDao {
   @Query("UPDATE jobs SET site_id = :toSiteId WHERE link_id = :linkId AND site_id = :fromSiteId")
   suspend fun moveToSite(linkId: Long, fromSiteId: Long, toSiteId: Long): Int
 
-  /** Deletes jobs the AI filtered out that have not changed since [before]. */
-  @Query("DELETE FROM jobs WHERE status = 'excluded_by_advanced_matching' AND updated_at < :before")
+  /** Deletes jobs the AI filtered out that have not changed since [before] and have no notes. */
+  @Query(
+    "DELETE FROM jobs WHERE status = 'excluded_by_advanced_matching' AND updated_at < :before " +
+      "AND NOT EXISTS (SELECT 1 FROM notes WHERE notes.job_id = jobs.id)"
+  )
   suspend fun deleteExcludedBefore(before: Long): Int
 
   /**
-   * Jobs the user has not touched (new, processing or filtered out, no label) whose stored
-   * description matches the LIKE [pattern]; for removing postings that turned out to be gone.
+   * Jobs the user has not touched (new, processing or filtered out, no label, no notes) whose
+   * stored description matches the LIKE [pattern]; for removing postings that turned out to be
+   * gone.
    */
   @Query(
     "SELECT id FROM jobs WHERE status IN ('new', 'processing', 'excluded_by_advanced_matching') " +
-      "AND labels = '[]' AND description LIKE :pattern"
+      "AND labels = '[]' AND description LIKE :pattern " +
+      "AND NOT EXISTS (SELECT 1 FROM notes WHERE notes.job_id = jobs.id)"
   )
   suspend fun untouchedWithDescriptionLike(pattern: String): List<Long>
 

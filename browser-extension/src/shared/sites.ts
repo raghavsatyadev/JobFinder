@@ -1,6 +1,6 @@
 // Per-site switches. A site is on only when it is in settings AND its host permission is granted,
 // so a popup that closes mid-prompt can never leave a half-enabled site behind.
-import { getSites, setSites } from './settings';
+import { getSites, isAutoReconnectEnabled, setSites } from './settings';
 
 /** Job boards offered in the options page; any other site can be turned on from the popup. */
 export const KNOWN_SITES = [
@@ -65,6 +65,11 @@ function hostOf(url: string): string | undefined {
   }
 }
 
+/** This computer's own addresses. */
+export function isLoopback(host: string): boolean {
+  return /^127\./.test(host) || host === '[::1]' || host === 'localhost' || host.endsWith('.localhost');
+}
+
 /** The site a URL belongs to: a known board or ATS if it matches, else the host without "www.". */
 export function siteForUrl(url: string): string | undefined {
   const host = hostOf(url);
@@ -117,6 +122,8 @@ export async function areSitesOn(sites: string[]): Promise<boolean> {
 
 export async function turnSiteOff(site: string): Promise<void> {
   await setSites((await getSites()).filter((s) => s !== site));
+  // Auto-reconnect still needs the permission for this computer.
+  if (isLoopback(site) && (await isAutoReconnectEnabled())) return;
   // Fails harmlessly when the origin is only covered by the fallback reader's <all_urls> grant.
   await chrome.permissions.remove({ origins: originsFor(site) }).catch(() => false);
 }

@@ -1,9 +1,11 @@
 # JobFinder native messaging protocol, version 1
 
 The JobFinder Helper extension (Chrome and Edge) talks to the JobFinder native host
-`io.github.raghavsatyadev.jobfinder` through Chrome native messaging. There are no network ports.
-The browser starts the host process when the extension connects and stops it when the port closes.
-The types in `src/shared/protocol.ts` mirror this document.
+`io.github.raghavsatyadev.jobfinder` through Chrome native messaging. The browser starts the host
+process when the extension connects and stops it when the port closes. When the user opts in to
+auto-reconnect, the extension also probes JobFinder's loopback health route (`http://127.0.0.1:47822/health`)
+while the app is closed so it can reconnect once the app restarts. The types in
+`src/shared/protocol.ts` mirror this document.
 
 ## Transport
 
@@ -81,6 +83,7 @@ Reply to `hello`. The extension shows "Connected" only after this arrives.
 | `id` | string | The request's `id`. |
 | `appVersion` | string | JobFinder app version. |
 | `appRunning` | boolean, optional | Default `true`. Send `false` when the host started but cannot reach the JobFinder app. |
+| `probePort` | number, optional | The app's health port on `127.0.0.1` (`1`–`65535`). Sent only while the app serves it; without it the app cannot be found by auto-reconnect. |
 
 ```json
 { "v": 1, "type": "hello", "id": "e-6f1c…", "appVersion": "0.0.25", "appRunning": true }
@@ -88,12 +91,14 @@ Reply to `hello`. The extension shows "Connected" only after this arrives.
 
 ### `status` (host → extension)
 
-Sent whenever the host gains or loses the app (the app starts or quits). No `id`, no reply.
+Sent whenever the host gains or loses the app (the app starts or quits), and when the app's health
+port opens or closes. No `id`, no reply.
 
 | Field | Type | Notes |
 | --- | --- | --- |
 | `appRunning` | boolean | |
 | `appVersion` | string, optional | |
+| `probePort` | number, optional | The app's health port on `127.0.0.1` (`1`–`65535`). Sent only while the app serves it; without it the app cannot be found by auto-reconnect. |
 
 When the app quits, the host sends `status` with `appRunning: false`. The extension then closes the
 port, so the host exits with the app. Exiting the host without a `status` has the same effect.
@@ -336,10 +341,25 @@ A side never answers an `error` with another `error`. The host may answer `jobFo
 While the helper is not installed or blocks the extension, it retries after 1 s, doubling up to 60 s,
 and also checks once a minute through an alarm. A `hello` reply resets the backoff.
 
-While the app is not running there is no automatic retry: the host is a `JobFinder.exe` process, so
-each retry would start it again after the user quit the app. The extension connects again when the
-browser starts, the popup opens, **Try again** or **Test connection** is clicked, autofill or AI
-help needs the app, or, at most once in 5 minutes, a page of a site that is on loads or a form is sent there.
+While the app is not running there is no automatic native-host retry: the host is a `JobFinder.exe`
+process, so each retry would start it again after the user quit the app. By default, the extension
+connects again when the browser starts, the popup opens, **Try again** or **Test connection** is
+clicked, autofill or AI help needs the app, or, at most once in 5 minutes, a page of a site that is
+on loads or a form is sent there.
+
+If the user clicks **Reconnect by itself when JobFinder restarts** in the popup or options page and
+grants the optional `http://127.0.0.1/*` permission, the worker schedules a 1-minute `chrome.alarms`
+probe while the state is `app_not_running` (after a 15-second cooldown from quit). Each tick calls
+`GET http://127.0.0.1:<probePort>/health` (the last port the app sent, else `47822`; no redirects, 2 s
+timeout) and calls the
+normal native-messaging connect path only when the JSON response is `{"status":"ok","app":"jobfinder"}`.
+If the helper then still finds the app closed, the next connection waits 2 minutes, doubling up to an
+hour, so the browser does not start a `JobFinder.exe` every minute. Connecting, or a check that finds
+the port closed, ends the wait. Probing stops as soon as the extension connects, is turned off, or
+loses the `http://127.0.0.1/*` permission.
+
+`/health` answers `403` unless `Host` is `127.0.0.1` or `localhost` and any `Origin` is this computer
+or one of the two JobFinder Helper ids.
 
 ## Permissions and privacy
 
@@ -348,12 +368,17 @@ help needs the app, or, at most once in 5 minutes, a page of a site that is on l
   `*://*.site/*`).
 - `readPage` needs permission for the target origin. In practice the user turns on the fallback
   reader in the options page once, which grants `<all_urls>` after an explanation. Without it,
-  `readPage` works only for sites the user turned on, and replies `no_permission` for the rest.
+  `readPage` works only for sites the user turned on, and replies `no_permission` for the rest. The
+  `http://127.0.0.1/*` permission of auto-reconnect does not count: pages on this computer, also ones
+  reached by a redirect, need the fallback reader or their own site turned on.
 - Pages read by `readPage` open with the user's normal browser session (cookies, logins).
 - `getCookies` needs the optional `cookies` permission, which the "Share my job board sign-ins"
   switch in the options requests together with the known job boards' origins. Cookies are read
   only for the sites in the request that the extension holds a host permission for.
-- Page data goes only to the native host. The extension makes no network requests of its own.
+- Page data goes only to the native host. The extension makes no external network requests; only if
+  the user turns on auto-reconnect does it request `http://127.0.0.1/*` (covered by `<all_urls>` in
+  `optional_host_permissions`) and send `GET http://127.0.0.1:<probePort>/health` on this PC while
+  the app is closed.
 - On sites that are on, a content script (registered with `chrome.scripting.registerContentScripts`
   for exactly those sites, in all frames) saves form answers on send and shows the Autofill and AI
   help buttons. Both can be turned off in the options. Saved answers stay in the app on the PC and

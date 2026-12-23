@@ -1,7 +1,10 @@
 // User settings in chrome.storage.local.
+import { LOCAL_PROBE } from './constants';
 
 const BRIDGE_KEY = 'bridgeEnabled';
 const SITES_KEY = 'sites';
+const AUTO_RECONNECT_KEY = 'autoReconnect';
+const PROBE_PORT_KEY = 'probePort';
 
 export async function isBridgeEnabled(): Promise<boolean> {
   const got = await chrome.storage.local.get(BRIDGE_KEY);
@@ -57,4 +60,34 @@ export function onSitesChange(listener: () => void): void {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes[SITES_KEY]) listener();
   });
+}
+
+/** Check 127.0.0.1 while the app is closed so the extension reconnects after restart. Off by default. */
+export async function isAutoReconnectEnabled(): Promise<boolean> {
+  const got = await chrome.storage.local.get(AUTO_RECONNECT_KEY);
+  return got[AUTO_RECONNECT_KEY] === true;
+}
+
+export function setAutoReconnectEnabled(on: boolean): Promise<void> {
+  return chrome.storage.local.set({ [AUTO_RECONNECT_KEY]: on });
+}
+
+export function onAutoReconnectChange(listener: (on: boolean) => void): void {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    const change = changes[AUTO_RECONNECT_KEY];
+    if (area === 'local' && change) listener(change.newValue === true);
+  });
+}
+
+export async function getProbePort(): Promise<number> {
+  const got = await chrome.storage.local.get(PROBE_PORT_KEY);
+  const port = got[PROBE_PORT_KEY];
+  return typeof port === 'number' && Number.isInteger(port) && port >= 1 && port <= 65535
+    ? port
+    : LOCAL_PROBE.defaultPort;
+}
+
+export function setProbePort(port: number): Promise<void> {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return Promise.resolve();
+  return chrome.storage.local.set({ [PROBE_PORT_KEY]: port });
 }

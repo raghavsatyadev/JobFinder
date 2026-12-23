@@ -58,6 +58,7 @@ import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_connected_t
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_connecting
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_connection_ok
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_connection_waiting
+import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_sample_text
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_scan_qr
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_switch_computer
 import io.github.raghavsatyadev.jobfinder.resources.onboarding_phone_test_connection
@@ -70,6 +71,7 @@ import io.github.raghavsatyadev.jobfinder.resources.pairing_found_title
 import io.github.raghavsatyadev.jobfinder.resources.pairing_manual_hint
 import io.github.raghavsatyadev.jobfinder.resources.pairing_manual_label
 import io.github.raghavsatyadev.jobfinder.resources.pairing_manual_submit
+import io.github.raghavsatyadev.jobfinder.resources.sample_banner_exit
 import io.github.raghavsatyadev.jobfinder.resources.sample_entry_button
 import io.github.raghavsatyadev.jobfinder.ui.pairing.text
 import io.github.raghavsatyadev.jobfinder.ui.platform.DoctorCheck
@@ -96,7 +98,9 @@ internal fun PhoneConnectStepBody(
   val switching = answers.flag(JobFinderOnboardingKeys.FLAG_SWITCH_COMPUTER)
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    if (live.isPaired && !switching) {
+    if (live.sampleModeActive) {
+      SampleModeCard(onExit = actions.onExitSampleMode)
+    } else if (live.isPaired && !switching) {
       ConnectedComputerCard(
         live = live,
         actions = actions,
@@ -117,6 +121,26 @@ internal fun PhoneConnectStepBody(
           onUpdateAnswers { it.withFlag(JobFinderOnboardingKeys.FLAG_SWITCH_COMPUTER, false) }
         },
       )
+    }
+  }
+}
+
+/** Sample mode has no pairing; leaving it restarts the app on the pairing screen. */
+@Composable
+private fun SampleModeCard(onExit: () -> Unit) {
+  Surface(
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    shape = RoundedCornerShape(20.dp),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      Text(
+        text = stringResource(Res.string.onboarding_phone_sample_text),
+        style = MaterialTheme.typography.bodyMedium,
+      )
+      Button(onClick = onExit, shapes = ButtonDefaults.shapes()) {
+        Text(stringResource(Res.string.sample_banner_exit))
+      }
     }
   }
 }
@@ -410,6 +434,21 @@ private fun PhoneConnectUnpairedLightPreview() {
             listOf(FoundComputer("1", "WORKSTATION", "192.168.1.20:47821", savedKey = null)),
           canStartSampleMode = true,
         ),
+      answers = OnboardingAnswers(),
+      onUpdateAnswers = {},
+      actions = JobFinderOnboardingActions(),
+      modifier = Modifier.padding(16.dp),
+    )
+  }
+}
+
+@Preview(name = "Phone Connect Sample Mode Light", widthDp = 412, showBackground = true)
+@Composable
+private fun PhoneConnectSampleModeLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    PhoneConnectStepBody(
+      live =
+        JobFinderOnboardingLiveState(isPhone = true, isDesktop = false, sampleModeActive = true),
       answers = OnboardingAnswers(),
       onUpdateAnswers = {},
       actions = JobFinderOnboardingActions(),

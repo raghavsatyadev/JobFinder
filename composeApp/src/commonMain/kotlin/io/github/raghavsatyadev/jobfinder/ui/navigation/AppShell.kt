@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -235,10 +236,10 @@ fun AppShellContent(
         // page) has the whole height, so the bar never covers its last card.
         val atRoot = stacks.getValue(current).size <= 1
         FloatingFrame(current, atRoot, select) {
-          Destinations(stacks.getValue(current), desktop, directive, entries)
+          Destinations(current, stacks, desktop, directive, entries)
         }
       } else {
-        Destinations(stacks.getValue(current), desktop, directive, entries)
+        Destinations(current, stacks, desktop, directive, entries)
       }
     }
   }
@@ -369,11 +370,13 @@ private val FLOATING_BAR_GAP = 12.dp
 
 @Composable
 private fun Destinations(
-  backStack: NavBackStack<NavKey>,
+  current: TopLevel,
+  stacks: Map<TopLevel, NavBackStack<NavKey>>,
   desktop: Boolean,
   directive: PaneScaffoldDirective,
   entries: (NavKey) -> NavEntry<NavKey>,
 ) {
+  val backStack = stacks.getValue(current)
   val listDetail = rememberListDetailSceneStrategy<NavKey>(directive = directive)
   // On the computer, and whenever list and detail sit side by side, a job opens at once: the
   // card-to-detail transform there moved every piece across the window.
@@ -383,19 +386,25 @@ private fun Destinations(
 
   SharedTransitionLayout {
     val sharedScope = this@SharedTransitionLayout.takeUnless { instant }
-    val decoratedEntries =
-      rememberDecoratedNavEntries(
-        backStack = backStack,
-        entryDecorators =
-          listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-          ),
-        entryProvider = entries,
-      )
+    // Decorate each tab's stack with its own decorators so switching tabs does not clear the other
+    // tabs' view models or saved state.
+    val decoratedByTab =
+      TopLevel.entries.associateWith { tab ->
+        key(tab) {
+          rememberDecoratedNavEntries(
+            backStack = stacks.getValue(tab),
+            entryDecorators =
+              listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+              ),
+            entryProvider = entries,
+          )
+        }
+      }
     val sceneState =
       rememberSceneState(
-        entries = decoratedEntries,
+        entries = decoratedByTab.getValue(current),
         sceneStrategies = listOf(listDetail),
         sharedTransitionScope = sharedScope,
         onBack = onBack,

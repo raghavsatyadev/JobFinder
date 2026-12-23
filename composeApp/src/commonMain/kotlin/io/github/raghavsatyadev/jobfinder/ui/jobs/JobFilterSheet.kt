@@ -33,6 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -48,6 +50,7 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_filter_clear
 import io.github.raghavsatyadev.jobfinder.resources.jobs_filter_labels
 import io.github.raghavsatyadev.jobfinder.resources.jobs_filter_title
 import io.github.raghavsatyadev.jobfinder.resources.jobs_filter_work_mode
+import io.github.raghavsatyadev.jobfinder.shared.api.ApiJson
 import io.github.raghavsatyadev.jobfinder.shared.model.ApplyMethod
 import io.github.raghavsatyadev.jobfinder.shared.model.JobFilter
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
@@ -146,7 +149,7 @@ internal fun JobFilterSheetBody(
   onApply: (JobFilter) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var draft by remember(filter) { mutableStateOf(filter) }
+  var draft by rememberSaveable(filter, stateSaver = JobFilterSaver) { mutableStateOf(filter) }
   Column(modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
     Text(
       stringResource(Res.string.jobs_filter_title),
@@ -201,6 +204,12 @@ internal fun JobFilterSheetBody(
     }
   }
 }
+
+private val JobFilterSaver =
+  Saver<JobFilter, String>(
+    save = { ApiJson.encodeToString(JobFilter.serializer(), it) },
+    restore = { ApiJson.decodeFromString(JobFilter.serializer(), it) },
+  )
 
 internal fun <T> List<T>.toggle(item: T): List<T> = if (item in this) this - item else this + item
 

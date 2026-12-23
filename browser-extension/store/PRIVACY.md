@@ -9,8 +9,9 @@ handles and where that data goes.
 ## Summary
 
 - The extension sends data **only to the JobFinder app on your own computer**, through the
-  browser's native messaging. It has no server, opens no network ports and makes no network
-  requests of its own.
+  browser's native messaging. It has no remote server and sends no data off your computer. Only if
+  you turn on "Reconnect by itself when JobFinder restarts" does it ask for `http://127.0.0.1/*`
+  to check whether the local app is running again.
 - The developer receives **no data** from the extension. There are no analytics, ads, trackers or
   accounts.
 - Every feature that reads data is **off until you turn it on**, and the browser asks you for

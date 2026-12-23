@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.jobfinder
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -20,7 +19,6 @@ import androidx.compose.ui.window.WindowExceptionHandlerFactory
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sun.jna.Platform
 import io.github.raghavsatyadev.appkit.desktop.tray.TrayFlyoutWindow
 import io.github.raghavsatyadev.appkit.desktop.tray.TrayIcon
@@ -47,6 +45,7 @@ import io.github.raghavsatyadev.jobfinder.desktop.scan.ScanServices
 import io.github.raghavsatyadev.jobfinder.desktop.server.DevApprovals
 import io.github.raghavsatyadev.jobfinder.desktop.server.EmbeddedServer
 import io.github.raghavsatyadev.jobfinder.desktop.server.LanAnnouncer
+import io.github.raghavsatyadev.jobfinder.desktop.server.databasePath
 import io.github.raghavsatyadev.jobfinder.desktop.server.serverModule
 import io.github.raghavsatyadev.jobfinder.desktop.server.usesOllama
 import io.github.raghavsatyadev.jobfinder.desktop.setup.DesktopOllamaSetup
@@ -55,18 +54,20 @@ import io.github.raghavsatyadev.jobfinder.desktop.setup.NetworkSetup
 import io.github.raghavsatyadev.jobfinder.desktop.setup.PowerShell
 import io.github.raghavsatyadev.jobfinder.desktop.setup.SetupMemory
 import io.github.raghavsatyadev.jobfinder.desktop.ui.AppWindowIcon
+import io.github.raghavsatyadev.jobfinder.desktop.ui.DatabaseStartup
+import io.github.raghavsatyadev.jobfinder.desktop.ui.DatabaseState
+import io.github.raghavsatyadev.jobfinder.desktop.ui.DatabaseUnlockScreen
 import io.github.raghavsatyadev.jobfinder.desktop.ui.DesktopAiProblems
 import io.github.raghavsatyadev.jobfinder.desktop.ui.LoginBrowserState
 import io.github.raghavsatyadev.jobfinder.desktop.ui.LoginBrowserWindow
 import io.github.raghavsatyadev.jobfinder.desktop.ui.MainWindowRequests
+import io.github.raghavsatyadev.jobfinder.desktop.ui.PairingApproval
+import io.github.raghavsatyadev.jobfinder.desktop.ui.RestoreApproval
 import io.github.raghavsatyadev.jobfinder.desktop.ui.buildTrayIcon
 import io.github.raghavsatyadev.jobfinder.desktop.ui.desktopUiModule
+import io.github.raghavsatyadev.jobfinder.desktop.ui.prepareDatabaseForCommand
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.app_icon
-import io.github.raghavsatyadev.jobfinder.resources.pairing_request_notify_text
-import io.github.raghavsatyadev.jobfinder.resources.pairing_request_notify_title
-import io.github.raghavsatyadev.jobfinder.resources.restore_request_notify_text
-import io.github.raghavsatyadev.jobfinder.resources.restore_request_notify_title
 import io.github.raghavsatyadev.jobfinder.resources.tray_hidden_text
 import io.github.raghavsatyadev.jobfinder.resources.tray_hidden_title
 import io.github.raghavsatyadev.jobfinder.server.ai.AiHealth
@@ -91,8 +92,6 @@ import io.github.raghavsatyadev.jobfinder.server.service.ats.AtsService
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProblem
 import io.github.raghavsatyadev.jobfinder.shared.repository.LinksRepository
 import io.github.raghavsatyadev.jobfinder.ui.navigation.TopLevel
-import io.github.raghavsatyadev.jobfinder.ui.pairing.PairingApprovalDialog
-import io.github.raghavsatyadev.jobfinder.ui.pairing.RestoreApprovalDialog
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiProblems
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
@@ -108,7 +107,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
@@ -118,9 +116,6 @@ import org.koin.dsl.module
 import org.koin.dsl.onClose
 import org.koin.mp.KoinPlatform
 import org.slf4j.LoggerFactory
-
-/** Exit code when another instance already holds the profile. */
-private const val EXIT_ALREADY_RUNNING = 3
 
 /** The data folder, for `logback.xml`. */
 private const val DATA_DIR_PROPERTY = "jobfinder.dataDir"
@@ -135,13 +130,13 @@ fun main(args: Array<String>) {
   Thread.setDefaultUncaughtExceptionHandler { thread, error ->
     log.error("Uncaught exception in {}", thread.name, error)
   }
-  val lock = SingleInstanceLock.tryAcquire(paths.instanceLock)
-  if (lock == null) {
-    System.err.println("$APP_NAME is already running (lock ${paths.instanceLock}).")
-    exitProcess(EXIT_ALREADY_RUNNING)
-  }
   val runtime = CefRuntime(paths)
   val devCommands = DevCommands(runtime)
+  val requestShow =
+    !devCommands.handles(args.toList()) &&
+      args.firstOrNull() !in setOf("serve", "scan") &&
+      START_HIDDEN_ARG !in args
+  val lock = SingleInstanceLock.acquireOrExit(paths.instanceLock, APP_NAME, requestShow)
   val exitCode =
     try {
       when {
@@ -151,7 +146,8 @@ fun main(args: Array<String>) {
             extraModules =
               listOf(desktopModule(runtime, paths.root), serverModule(paths.root), desktopUiModule)
           )
-          serve(args.getOrNull(1)?.toLongOrNull())
+          if (!prepareDatabaseForCommand(databasePath(paths.root))) 1
+          else serve(args.getOrNull(1)?.toLongOrNull())
         }
         args.firstOrNull() == "scan" -> {
           startCefBeforeDatabase(runtime)
@@ -159,7 +155,8 @@ fun main(args: Array<String>) {
             extraModules =
               listOf(desktopModule(runtime, paths.root), serverModule(paths.root), desktopUiModule)
           )
-          scanCommand(args.getOrNull(1)?.toLongOrNull())
+          if (!prepareDatabaseForCommand(databasePath(paths.root))) 1
+          else scanCommand(args.getOrNull(1)?.toLongOrNull())
         }
         else -> {
           initDiagnostics()
@@ -168,7 +165,7 @@ fun main(args: Array<String>) {
             extraModules =
               listOf(desktopModule(runtime, paths.root), serverModule(paths.root), desktopUiModule)
           )
-          runApp(runtime, startHidden = START_HIDDEN_ARG in args)
+          runApp(runtime, lock, startHidden = START_HIDDEN_ARG in args)
           0
         }
       }
@@ -200,38 +197,45 @@ private fun startCefBeforeDatabase(runtime: CefRuntime) {
  * tray.
  */
 @OptIn(ExperimentalComposeUiApi::class)
-private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
+private fun runApp(runtime: CefRuntime, lock: SingleInstanceLock, startHidden: Boolean) {
   val log = LoggerFactory.getLogger("jobfinder")
   val koin = KoinPlatform.getKoin()
   ProcessPriority.lower()
-  val server = koin.get<EmbeddedServer>()
-  val scans = koin.get<ScanServices>()
+  // These open the database, so they are made only after `database` says it can be opened.
+  var server: EmbeddedServer? = null
+  var scans: ScanServices? = null
+  var mcp: McpServerHost? = null
+  val database = koin.get<DatabaseStartup>()
   val windows = koin.get<MainWindowRequests>()
   val login = koin.get<LoginBrowserState>()
   val tray = koin.get<TrayIcon>()
   val pairing = koin.get<PairingRequests>()
   val restores = koin.get<RestoreRequests>()
-  server.start()
-  scans.start()
-  Thread(
-      {
-        NativeHostRegistration.register(AppPaths.default().root)
-        BundledExtension.sync(AppPaths.default().root)
-      },
-      "native-host-registration",
-    )
-    .apply { isDaemon = true }
-    .start()
   val devScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-  koin.get<JobRetention>().start(devScope)
-  koin.get<NewJobsRecheck>().start(devScope)
-  val mcp = koin.get<McpServerHost>()
-  devScope.launch { mcp.start() }
-  devScope.launch { runCatching { koin.get<CustomBoards>().splitCatchAll() } }
-  if (DevApprovals.enabled()) DevApprovals.start(devScope, pairing, restores)
+  lock.watchShowRequests(devScope) { windows.show() }
+  fun startServices() {
+    server = koin.get<EmbeddedServer>().also { it.start() }
+    scans = koin.get<ScanServices>().also { it.start() }
+    Thread(
+        {
+          NativeHostRegistration.register(AppPaths.default().root)
+          BundledExtension.sync(AppPaths.default().root)
+        },
+        "native-host-registration",
+      )
+      .apply { isDaemon = true }
+      .start()
+    koin.get<JobRetention>().start(devScope)
+    koin.get<NewJobsRecheck>().start(devScope)
+    val mcpHost = koin.get<McpServerHost>().also { mcp = it }
+    devScope.launch { mcpHost.start() }
+    devScope.launch { runCatching { koin.get<CustomBoards>().splitCatchAll() } }
+    if (DevApprovals.enabled()) DevApprovals.start(devScope, pairing, restores)
+  }
   try {
     // Compose would end the process here, before the clean-up below runs; main() ends it instead.
     application(exitProcessOnExit = false) {
+      val databaseReady = database.state == DatabaseState.Ready
       var visible by remember { mutableStateOf(!startHidden || !tray.available) }
       var toldAboutTray by remember { mutableStateOf(false) }
       // Fades the main window to and from the tray; a new request cancels the running one.
@@ -239,6 +243,8 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
       var motion by remember { mutableStateOf<WindowMotion?>(null) }
       var transition by remember { mutableStateOf<Job?>(null) }
       LaunchedEffect(Unit) { windows.quits.collect { exitApplication() } }
+      LaunchedEffect(Unit) { database.open(onReady = ::startServices) }
+      LaunchedEffect(database.state) { if (database.state is DatabaseState.Failed) visible = true }
       // Compose's default shows a modal error dialog, which can open behind the window and then
       // blocks every click, the close button included. Log the error and quit instead.
       val crashes = WindowExceptionHandlerFactory { _ ->
@@ -253,7 +259,7 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
         Window(
           onCloseRequest = {
             val fader = motion
-            if (tray.available && fader != null) {
+            if (databaseReady && tray.available && fader != null) {
               transition?.cancel()
               transition = scope.launch {
                 fader.hide()
@@ -294,8 +300,18 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
               dark = savedDarkTheme(),
               motion = windowMotion,
             ) {
-              App(navigation = windows.destinations)
-              LogStartupTime()
+              if (!databaseReady) {
+                DatabaseUnlockScreen(
+                  state = database.state,
+                  onRetry = { scope.launch { database.open(onReady = ::startServices) } },
+                  onStartEmpty = {
+                    scope.launch { database.open(startEmpty = true, onReady = ::startServices) }
+                  },
+                )
+              } else {
+                App(navigation = windows.destinations)
+                LogStartupTime()
+              }
             }
           }
           // Outside App(): give the approval dialogs the app's theme, dark included.
@@ -332,65 +348,13 @@ private fun runApp(runtime: CefRuntime, startHidden: Boolean) {
       .apply { isDaemon = true }
       .start()
     devScope.cancel()
-    scans.close()
+    scans?.close()
+    mcp?.stop()
+    server?.close()
     koin.get<CefBrowserPool>().close()
-    mcp.stop()
-    server.close()
     // Last: no scan or API call can load a model again after this.
     OllamaQuit.unloadModels()
   }
-}
-
-/**
- * Shows a phone's pairing request over the main window: brings the window forward, tells the user
- * through the tray, and expires the request once nobody answers in time.
- */
-@Composable
-private fun PairingApproval(pairing: PairingRequests, windows: MainWindowRequests, tray: TrayIcon) {
-  val request by pairing.pending.collectAsStateWithLifecycle()
-  val current = request ?: return
-  LaunchedEffect(current.id) {
-    windows.show()
-    tray.notify(
-      getString(Res.string.pairing_request_notify_title),
-      getString(Res.string.pairing_request_notify_text, current.deviceName),
-      sound = true,
-    )
-    while (true) {
-      delay(PAIRING_EXPIRY_CHECK_MS)
-      pairing.expireOld()
-    }
-  }
-  PairingApprovalDialog(
-    current.deviceName,
-    current.code,
-    onAllow = { pairing.approve(current.id) },
-    onDeny = { pairing.deny(current.id) },
-  )
-}
-
-/** Shows a phone's request to replace everything here with its backup, like a pairing request. */
-@Composable
-private fun RestoreApproval(
-  restores: RestoreRequests,
-  windows: MainWindowRequests,
-  tray: TrayIcon,
-) {
-  val request by restores.pending.collectAsStateWithLifecycle()
-  val current = request ?: return
-  LaunchedEffect(current.id) {
-    windows.show()
-    tray.notify(
-      getString(Res.string.restore_request_notify_title),
-      getString(Res.string.restore_request_notify_text),
-      sound = true,
-    )
-  }
-  RestoreApprovalDialog(
-    current.manifest,
-    onAllow = { restores.approve(current.id) },
-    onDeny = { restores.deny(current.id) },
-  )
 }
 
 private val trayHiddenTitle by lazy { runBlocking { getString(Res.string.tray_hidden_title) } }
@@ -418,7 +382,12 @@ private fun desktopModule(runtime: CefRuntime, dataDir: File) = module {
     val sites = get<LocalSitesRepository>()
     ExtensionSignIns(get(), get()) { sites.listSites().flatMap { it.urls } }
   }
-  single { buildTrayIcon(APP_NAME, get()) { get<SetupAssistant>() } }
+  single { DatabaseStartup(databasePath(dataDir)) { get() } }
+  single {
+    buildTrayIcon(APP_NAME, get()) {
+      if (get<DatabaseStartup>().state == DatabaseState.Ready) get<SetupAssistant>() else null
+    }
+  }
   single { SetupMemory(dataDir.resolve(SETUP_FILE).toPath()) }
   single<AiProblems> { DesktopAiProblems(get(), dataDir.resolve(AI_MUTE_FILE).toPath()) }
   single<SetupAssistant> {
@@ -489,9 +458,6 @@ private const val AI_MUTE_FILE = "ai-warnings-muted.txt"
 /** The main window's first size, in dp. */
 private const val MAIN_WIDTH = 1280
 private const val MAIN_HEIGHT = 860
-
-/** How often an unanswered pairing request is checked for expiry. */
-private const val PAIRING_EXPIRY_CHECK_MS = 5_000L
 
 /** How long clean-up may take after the last window closes. */
 private const val SHUTDOWN_LIMIT_MS = 20_000L

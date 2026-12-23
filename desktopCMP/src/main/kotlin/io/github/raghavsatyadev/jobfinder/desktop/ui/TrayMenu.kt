@@ -30,7 +30,7 @@ private const val TRAY_WINDOW_CLASS = "jobfinder.tray"
 internal fun buildTrayIcon(
   appName: String,
   windows: MainWindowRequests,
-  setupProvider: () -> SetupAssistant,
+  setupProvider: () -> SetupAssistant?,
 ): TrayIcon {
   val menu = runBlocking {
     listOf(
@@ -51,7 +51,7 @@ internal fun buildTrayIcon(
         dividerBefore = true,
       ) {
         windows.show()
-        setupProvider().show(true)
+        setupProvider()?.show(true)
       } +
       TrayMenuItem(
         label = getString(Res.string.tray_quit),

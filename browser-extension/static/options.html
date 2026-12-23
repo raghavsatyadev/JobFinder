@@ -16,8 +16,9 @@
       <section aria-labelledby="connection-heading">
         <h2 id="connection-heading">Connection</h2>
         <p class="hint">
-          The extension talks only to the JobFinder app on this PC, through the browser's native messaging. It opens
-          no network ports and sends page data nowhere else.
+          The extension talks to the JobFinder app on this PC through the browser's native messaging. It sends page data
+          nowhere else. If you turn on auto-reconnect below, it also checks <code>127.0.0.1</code> on this PC when the
+          app is closed so it can reconnect when JobFinder restarts.
         </p>
         <div id="status" class="status" role="status" aria-live="polite">
           <span class="dot" aria-hidden="true"></span>
@@ -29,6 +30,13 @@
           <input id="bridge-toggle" type="checkbox" role="switch" />
           <span>Connect to the JobFinder app</span>
         </label>
+        <fieldset id="auto-reconnect">
+          <label class="toggle">
+            <input id="auto-reconnect-toggle" type="checkbox" role="switch" aria-describedby="auto-reconnect-note" />
+            <span>Reconnect by itself when JobFinder restarts</span>
+          </label>
+          <p id="auto-reconnect-note" class="hint" role="status" aria-live="polite"></p>
+        </fieldset>
         <button id="test" type="button" class="filled">Test connection</button>
         <p id="test-result" class="hint" aria-live="polite"></p>
       </section>

@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.android.tools.screenshot.PreviewTest
 import io.github.raghavsatyadev.jobfinder.ui.fake.FakeSetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.help.HelpScreen
+import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
 import io.github.raghavsatyadev.jobfinder.ui.platform.PairingInfo
 import io.github.raghavsatyadev.jobfinder.ui.platform.PcProfile
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
@@ -154,7 +155,13 @@ fun SetupOnlineFirstScreenshot() {
 @Composable
 fun HelpDesktopScreenshot() {
   ScreenshotHost(
-    extraModules = listOf(module { single<SetupAssistant> { FakeSetupAssistant() } })
+    extraModules =
+      listOf(
+        module {
+          single<SetupAssistant> { FakeSetupAssistant() }
+          single<DesktopFeatures> { PreviewDesktop }
+        }
+      )
   ) {
     HelpScreen()
   }

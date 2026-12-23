@@ -2,12 +2,6 @@ package io.github.raghavsatyadev.jobfinder.server.service
 
 import androidx.room3.withWriteTransaction
 import io.github.raghavsatyadev.jobfinder.server.ai.PromptBook
-import io.github.raghavsatyadev.jobfinder.server.db.AiUsageDailyEntity
-import io.github.raghavsatyadev.jobfinder.server.db.AtsReviewEntity
-import io.github.raghavsatyadev.jobfinder.server.db.CompanyRatingsEntity
-import io.github.raghavsatyadev.jobfinder.server.db.CompanySalaryEntity
-import io.github.raghavsatyadev.jobfinder.server.db.FormAnswerEntity
-import io.github.raghavsatyadev.jobfinder.server.db.JobEntity
 import io.github.raghavsatyadev.jobfinder.server.db.LinkEntity
 import io.github.raghavsatyadev.jobfinder.server.db.NoteEntity
 import io.github.raghavsatyadev.jobfinder.server.db.ResumeEntity
@@ -25,14 +19,7 @@ import io.github.raghavsatyadev.jobfinder.shared.backup.BackupFiles
 import io.github.raghavsatyadev.jobfinder.shared.backup.BackupFormatException
 import io.github.raghavsatyadev.jobfinder.shared.backup.DeviceBackupKeys
 import io.github.raghavsatyadev.jobfinder.shared.backup.FullBackup
-import io.github.raghavsatyadev.jobfinder.shared.model.BackupAiUsage
-import io.github.raghavsatyadev.jobfinder.shared.model.BackupAtsReview
-import io.github.raghavsatyadev.jobfinder.shared.model.BackupCompanyRatings
-import io.github.raghavsatyadev.jobfinder.shared.model.BackupCompanySalary
 import io.github.raghavsatyadev.jobfinder.shared.model.BackupData
-import io.github.raghavsatyadev.jobfinder.shared.model.BackupFormAnswer
-import io.github.raghavsatyadev.jobfinder.shared.model.BackupJob
-import io.github.raghavsatyadev.jobfinder.shared.model.BackupLink
 import io.github.raghavsatyadev.jobfinder.shared.model.BackupManifest
 import io.github.raghavsatyadev.jobfinder.shared.model.BackupNote
 import io.github.raghavsatyadev.jobfinder.shared.model.BackupResume
@@ -69,7 +56,7 @@ import org.slf4j.LoggerFactory
  * files saved to [backupDir] are locked with this computer's own key ([BackupCrypto]).
  */
 class BackupService(
-  private val db: ServerDatabase,
+  internal val db: ServerDatabase,
   private val settings: () -> SettingsRepository,
   private val matching: MatchingRepository,
   private val noteFiles: NoteFiles,
@@ -170,7 +157,7 @@ class BackupService(
 
   // Export
 
-  private suspend fun settingsBackup(parts: Set<SettingsPart>): SettingsBackup {
+  internal suspend fun settingsBackup(parts: Set<SettingsPart>): SettingsBackup {
     val sites = db.sitesDao().listAll().associate { it.id to it.name }
     return SettingsBackup(
         appVersion = appVersion,
@@ -195,7 +182,7 @@ class BackupService(
       .only(parts)
   }
 
-  private suspend fun full(formAnswers: Boolean = true): ByteArray {
+  internal suspend fun full(formAnswers: Boolean = true): ByteArray {
     val notes = db.notesDao().listAll()
     val files = mutableMapOf<String, ByteArray>()
     val backupNotes = notes.map { note ->
@@ -271,7 +258,7 @@ class BackupService(
   }
 
   /** Applies every part [backup] holds except searches; returns the parts applied. */
-  private suspend fun applySettings(backup: SettingsBackup): Set<SettingsPart> = buildSet {
+  internal suspend fun applySettings(backup: SettingsBackup): Set<SettingsPart> = buildSet {
     backup.searches?.let { add(SettingsPart.SEARCHES) }
     backup.matching?.let {
       matching.updateConfig(it)
@@ -406,87 +393,10 @@ class BackupService(
     dao.insertAll(added)
   }
 
-  private suspend fun replace(backup: FullBackup): ImportSummary {
-    val savedBefore = write(BEFORE_PREFIX, full())
-    val data = backup.data
-    val siteIds = siteMap(data)
-    // The resume first: a different one would drop the reviews put back below.
-    val applied =
-      applySettings(
-        backup.settings.only(
-          setOf(
-            SettingsPart.MATCHING,
-            SettingsPart.SCANNER,
-            SettingsPart.RESUME,
-            SettingsPart.AI,
-            SettingsPart.PROMPTS,
-            SettingsPart.DETAIL_LAYOUT,
-          )
-        )
-      )
-    val notes = mutableListOf<Pair<Long, BackupNote>>()
-    var jobs = 0
-    db.withWriteTransaction {
-      db.notesDao().deleteAll()
-      db.atsReviewsDao().deleteAll()
-      // Kept by job id: the restored jobs may reuse ids, so old translations would show on them.
-      db.translationsDao().deleteAll()
-      db.jobsDao().deleteAll()
-      db.linksDao().deleteAll()
-      db.insightsDao().deleteRatings()
-      db.insightsDao().deleteSalaries()
-      db.aiUsageDao().deleteAll()
-      val links = data.links.mapNotNull { l -> siteIds[l.siteId]?.let { l.toEntity(l.id, it) } }
-      db.linksDao().insertAll(links)
-      val linkIds = links.map { it.id }.toSet()
-      val kept =
-        data.jobs.mapNotNull { j ->
-          siteIds[j.siteId]?.let { j.toEntity(j.id, it, j.linkId?.takeIf { l -> l in linkIds }) }
-        }
-      db.jobsDao().insertAll(kept)
-      jobs = kept.size
-      val jobIds = kept.map { it.id }.toSet()
-      for (note in data.notes) {
-        if (note.jobId !in jobIds) continue
-        db
-          .notesDao()
-          .insert(
-            NoteEntity(
-              id = note.id,
-              jobId = note.jobId,
-              text = note.text,
-              createdAt = note.createdAt,
-            )
-          )
-        notes += note.id to note
-      }
-      db
-        .atsReviewsDao()
-        .insertAll(data.atsReviews.filter { it.jobId in jobIds }.map { it.toEntity(it.jobId) })
-      data.companyRatings.forEach { db.insightsDao().upsertRatings(it.toEntity()) }
-      data.companySalaries.forEach { db.insightsDao().upsertSalary(it.toEntity()) }
-      db.aiUsageDao().insertAll(data.aiUsage.map { it.toEntity() })
-      // A backup without answers (the phone's) keeps the ones here, unlinked from replaced jobs.
-      if (data.formAnswers.isNotEmpty()) {
-        db.formAnswersDao().deleteAll()
-        db
-          .formAnswersDao()
-          .insertAll(data.formAnswers.map { it.toEntity(it.jobId?.takeIf { j -> j in jobIds }) })
-      }
-    }
-    restoreFiles(notes, backup.files)
-    return ImportSummary(
-      searchesAdded = data.links.size,
-      jobsAdded = jobs,
-      notesAdded = notes.size,
-      settings = applied.toList(),
-      replaced = true,
-      savedBefore = savedBefore.toString(),
-    )
-  }
+  private suspend fun replace(backup: FullBackup): ImportSummary = replaceBackup(backup)
 
   /** Copies each added note's attachments into the notes folder and points the note at them. */
-  private suspend fun restoreFiles(
+  internal suspend fun restoreFiles(
     notes: List<Pair<Long, BackupNote>>,
     files: Map<String, ByteArray>,
   ) {
@@ -513,7 +423,7 @@ class BackupService(
    * The backup's site ids to this database's, by board name. A board unknown here is a custom board
    * from the other computer: it is made again from one of its searches' addresses.
    */
-  private suspend fun siteMap(data: BackupData): Map<Long, Long> {
+  internal suspend fun siteMap(data: BackupData): Map<Long, Long> {
     val here = db.sitesDao().listAll().associate { it.name to it.id }
     return data.sites
       .mapNotNull { s ->
@@ -531,7 +441,7 @@ class BackupService(
    * Saves [bytes] to [backupDir], locked with this computer's key when it has one. Never with the
    * API keys: files left on disk every day must not carry them; "Export everything" does.
    */
-  private suspend fun write(prefix: String, bytes: ByteArray): Path {
+  internal suspend fun write(prefix: String, bytes: ByteArray): Path {
     val key = deviceKeys?.get()
     val (content, extension) =
       if (key == null) bytes to "zip"
@@ -577,111 +487,3 @@ class BackupService(
       )
   }
 }
-
-private fun LinkEntity.toBackup() =
-  BackupLink(id, url, title, siteId, createdAt, scrapeFailureCount, lastScrapedAt)
-
-private fun BackupLink.toEntity(id: Long, siteId: Long) =
-  LinkEntity(id, url, title, siteId, createdAt, scrapeFailureCount, lastScrapedAt)
-
-private fun JobEntity.toBackup() =
-  BackupJob(
-    id,
-    externalId,
-    externalUrl,
-    siteId,
-    linkId,
-    title,
-    companyName,
-    companyLogo,
-    location,
-    salary,
-    jobType,
-    tags,
-    description,
-    status,
-    labels,
-    excludeReason,
-    createdAt,
-    updatedAt,
-  )
-
-private fun BackupJob.toEntity(id: Long, siteId: Long, linkId: Long?) =
-  JobEntity(
-    id,
-    externalId,
-    externalUrl,
-    siteId,
-    linkId,
-    title,
-    companyName,
-    companyLogo,
-    location,
-    salary,
-    jobType,
-    tags,
-    description,
-    status,
-    labels,
-    excludeReason,
-    createdAt,
-    updatedAt,
-  )
-
-private fun AtsReviewEntity.toBackup() =
-  BackupAtsReview(jobId, resumeHash, overall, atsMatch, shortlisted, failed, review, createdAt)
-
-private fun BackupAtsReview.toEntity(jobId: Long) =
-  AtsReviewEntity(jobId, resumeHash, overall, atsMatch, shortlisted, failed, review, createdAt)
-
-private fun CompanyRatingsEntity.toBackup() =
-  BackupCompanyRatings(companyKey, ratings, ambitionBoxSlug, failed, fetchedAt)
-
-private fun BackupCompanyRatings.toEntity() =
-  CompanyRatingsEntity(companyKey, ratings, ambitionBoxSlug, failed, fetchedAt)
-
-private fun CompanySalaryEntity.toBackup() =
-  BackupCompanySalary(companyKey, titleKey, salary, fetchedAt)
-
-private fun BackupCompanySalary.toEntity() =
-  CompanySalaryEntity(companyKey, titleKey, salary, fetchedAt)
-
-private fun AiUsageDailyEntity.toBackup() =
-  BackupAiUsage(usageDate, inputTokens, outputTokens, updatedAt)
-
-private fun BackupAiUsage.toEntity() =
-  AiUsageDailyEntity(date, inputTokens, outputTokens, updatedAt)
-
-private fun FormAnswerEntity.toBackup() =
-  BackupFormAnswer(
-    jobId,
-    site,
-    url,
-    label,
-    name,
-    elementId,
-    placeholder,
-    ariaLabel,
-    inputType,
-    questionKey,
-    value,
-    createdAt,
-    updatedAt,
-  )
-
-private fun BackupFormAnswer.toEntity(jobId: Long?) =
-  FormAnswerEntity(
-    jobId = jobId,
-    site = site,
-    url = url,
-    label = label,
-    name = name,
-    elementId = elementId,
-    placeholder = placeholder,
-    ariaLabel = ariaLabel,
-    inputType = inputType,
-    questionKey = questionKey,
-    value = value,
-    createdAt = createdAt,
-    updatedAt = updatedAt,
-  )

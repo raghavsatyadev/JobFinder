@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -45,6 +48,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_archive
@@ -105,6 +112,24 @@ internal fun JobsHeroHeader(
 ) {
   var searchExpanded by rememberSaveable { mutableStateOf(state.searchText.isNotEmpty()) }
   val showSearch = searchExpanded || state.searchText.isNotEmpty()
+  // True only from the tap that opens the search, so a restored search never pops the keyboard up.
+  var focusSearch by remember { mutableStateOf(false) }
+  val searchFocus = remember { FocusRequester() }
+
+  fun closeSearch() {
+    searchExpanded = false
+    if (state.searchText.isNotEmpty()) onEvent(JobsListEvent.Search(""))
+    onSearchFocus(false)
+  }
+
+  // Back closes an open search before it leaves the screen. Previews have no back dispatcher.
+  if (LocalNavigationEventDispatcherOwner.current != null) {
+    NavigationBackHandler(
+      state = rememberNavigationEventState(NavigationEventInfo.None),
+      isBackEnabled = showSearch,
+      onBackCompleted = ::closeSearch,
+    )
+  }
 
   val heroTitle =
     when {
@@ -150,11 +175,10 @@ internal fun JobsHeroHeader(
           showSearch = showSearch,
           onToggle = {
             if (showSearch) {
-              searchExpanded = false
-              if (state.searchText.isNotEmpty()) onEvent(JobsListEvent.Search(""))
-              onSearchFocus(false)
+              closeSearch()
             } else {
               searchExpanded = true
+              focusSearch = true
             }
           },
         )
@@ -175,6 +199,12 @@ internal fun JobsHeroHeader(
       enter = expandVertically() + fadeIn(),
       exit = shrinkVertically() + fadeOut(),
     ) {
+      LaunchedEffect(Unit) {
+        if (focusSearch) {
+          focusSearch = false
+          searchFocus.requestFocus()
+        }
+      }
       OutlinedTextField(
         value = state.searchText,
         onValueChange = { onEvent(JobsListEvent.Search(it)) },
@@ -198,7 +228,7 @@ internal fun JobsHeroHeader(
         singleLine = true,
         shape = CircleShape,
         modifier =
-          Modifier.fillMaxWidth().padding(end = 8.dp).onFocusChanged {
+          Modifier.fillMaxWidth().padding(end = 8.dp).focusRequester(searchFocus).onFocusChanged {
             onSearchFocus(it.isFocused)
           },
       )

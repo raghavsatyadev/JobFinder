@@ -78,8 +78,8 @@ class OfflineBackupRepository(
   private suspend fun phoneCopy(): ByteArray? {
     val computer = cache.computer() ?: return null
     val jobs = cache.computerJobs(computer).takeIf { it.isNotEmpty() } ?: return null
-    val sites = cache.kept("sites", ListSerializer(Site.serializer())).orEmpty()
-    val links = cache.kept("links", ListSerializer(Link.serializer())).orEmpty()
+    val sites = cache.keptFor(computer, "sites", ListSerializer(Site.serializer())).orEmpty()
+    val links = cache.keptFor(computer, "links", ListSerializer(Link.serializer())).orEmpty()
     val siteNames = sites.associate { it.id to it.name }
     val data =
       BackupData(
@@ -95,8 +95,8 @@ class OfflineBackupRepository(
           links.mapNotNull { link ->
             siteNames[link.siteId]?.let { BackupSearch(link.title, link.url, it) }
           },
-        matching = cache.kept("matching", AdvancedMatchingConfig.serializer()),
-        scanner = cache.kept("scanner", ScannerSettings.serializer()),
+        matching = cache.keptFor(computer, "matching", AdvancedMatchingConfig.serializer()),
+        scanner = cache.keptFor(computer, "scanner", ScannerSettings.serializer()),
       )
     val manifest =
       BackupManifest(
@@ -117,7 +117,7 @@ class OfflineBackupRepository(
     }
     // Refused here when it is no backup, before anything is kept.
     val backup = withContext(Dispatchers.Default) { BackupFiles.decodeFull(bytes) }
-    val siteIds = siteIds(backup.data.sites.associate { it.id to it.name })
+    val siteIds = siteIds(computer, backup.data.sites.associate { it.id to it.name })
     val reviews = backup.data.atsReviews.filterNot { it.failed }.associateBy { it.jobId }
     val jobs =
       backup.data.jobs.map { job ->
@@ -131,15 +131,16 @@ class OfflineBackupRepository(
     val name = files.write(bytes)
     val added = cache.keepImport(computer, name, jobs)
     // The full reviews, so the job detail shows them before the computer has the jobs.
-    for (job in added) {
-      val review = reviews[-job.id]?.review?.let(::readReview) ?: continue
-      cache.keep(
+    for ((job, backupId) in added) {
+      val review = reviews[backupId]?.review?.let(::readReview) ?: continue
+      cache.keepFor(
+        computer,
         "ats:${job.id}",
         AtsStatus.serializer(),
         AtsStatus(AtsState.READY, review.copy(jobId = job.id)),
       )
     }
-    keepInsights(backup.data, added)
+    keepInsights(computer, backup.data, added.map { it.job })
     // Jobs the phone had: the backup's review and company details where none is kept, so their
     // detail shows them offline too.
     val had = jobs.mapNotNull { job ->
@@ -147,14 +148,15 @@ class OfflineBackupRepository(
     }
     for ((job, backupId) in had) {
       val review = reviews[backupId]?.review?.let(::readReview) ?: continue
-      cache.keepIfMissing(
+      cache.keepIfMissingFor(
+        computer,
         "ats:${job.id}",
         AtsStatus.serializer(),
         AtsStatus(AtsState.READY, review.copy(jobId = job.id)),
       )
     }
-    keepInsights(backup.data, had.map { it.first }, onlyIfMissing = true)
-    keepSettings(backup, siteIds)
+    keepInsights(computer, backup.data, had.map { it.first }, onlyIfMissing = true)
+    keepSettings(computer, backup, siteIds)
     val sent = cache.online() && sync() && cache.imports(computer).none { it.file == name }
     return ImportSummary(
       searchesAdded = 0,
@@ -166,6 +168,7 @@ class OfflineBackupRepository(
 
   /** Company ratings and salaries from the backup, for the job detail of [jobs]. */
   private suspend fun keepInsights(
+    computer: String,
     data: BackupData,
     jobs: List<Job>,
     onlyIfMissing: Boolean = false,
@@ -197,9 +200,9 @@ class OfflineBackupRepository(
         }
       val status = InsightsStatus(InsightsState.READY, insights)
       if (onlyIfMissing) {
-        cache.keepIfMissing("insights:${job.id}", InsightsStatus.serializer(), status)
+        cache.keepIfMissingFor(computer, "insights:${job.id}", InsightsStatus.serializer(), status)
       } else {
-        cache.keep("insights:${job.id}", InsightsStatus.serializer(), status)
+        cache.keepFor(computer, "insights:${job.id}", InsightsStatus.serializer(), status)
       }
     }
   }
@@ -208,7 +211,11 @@ class OfflineBackupRepository(
    * The backup's searches and settings, where the phone has none yet (it never synced): the screens
    * show them until the computer's own arrive.
    */
-  private suspend fun keepSettings(backup: FullBackup, siteIds: Map<Long, Long>) {
+  private suspend fun keepSettings(
+    computer: String,
+    backup: FullBackup,
+    siteIds: Map<Long, Long>,
+  ) {
     val links =
       backup.data.links.map {
         Link(
@@ -222,13 +229,13 @@ class OfflineBackupRepository(
         )
       }
     if (links.isNotEmpty()) {
-      cache.keepIfMissing(PhoneCache.LINKS, ListSerializer(Link.serializer()), links)
+      cache.keepIfMissingFor(computer, PhoneCache.LINKS, ListSerializer(Link.serializer()), links)
     }
     backup.settings.scanner?.let {
-      cache.keepIfMissing(PhoneCache.SCANNER, ScannerSettings.serializer(), it)
+      cache.keepIfMissingFor(computer, PhoneCache.SCANNER, ScannerSettings.serializer(), it)
     }
     backup.settings.matching?.let {
-      cache.keepIfMissing(PhoneCache.MATCHING, AdvancedMatchingConfig.serializer(), it)
+      cache.keepIfMissingFor(computer, PhoneCache.MATCHING, AdvancedMatchingConfig.serializer(), it)
     }
     backup.settings.resume?.let { resume ->
       val info =
@@ -242,7 +249,7 @@ class OfflineBackupRepository(
               ResumeFlag.entries.firstOrNull { it.name == flag }
             },
         )
-      cache.keepIfMissing(PhoneCache.RESUME, ResumeInfo.serializer().nullable, info)
+      cache.keepIfMissingFor(computer, PhoneCache.RESUME, ResumeInfo.serializer().nullable, info)
     }
   }
 
@@ -257,10 +264,11 @@ class OfflineBackupRepository(
     }
 
   /** The backup's site ids to the computer's, by board name, from the kept site list. */
-  private suspend fun siteIds(names: Map<Long, String>): Map<Long, Long> {
+  private suspend fun siteIds(computer: String, names: Map<Long, String>): Map<Long, Long> {
     val here =
-      cache.kept("sites", ListSerializer(Site.serializer()))?.associate { it.name to it.id }
-        ?: return emptyMap()
+      cache.keptFor(computer, "sites", ListSerializer(Site.serializer()))?.associate {
+        it.name to it.id
+      } ?: return emptyMap()
     return names.mapNotNull { (id, name) -> here[name]?.let { id to it } }.toMap()
   }
 }

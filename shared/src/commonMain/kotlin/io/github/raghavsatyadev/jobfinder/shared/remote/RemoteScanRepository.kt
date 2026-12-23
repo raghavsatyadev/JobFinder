@@ -7,6 +7,8 @@ import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.Link
 import io.github.raghavsatyadev.jobfinder.shared.model.ScanState
 import io.github.raghavsatyadev.jobfinder.shared.repository.ScanRepository
+import io.ktor.client.plugins.ResponseException
+import io.ktor.client.plugins.sse.SSEClientException
 import io.ktor.client.plugins.sse.sse
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.bearerAuth
@@ -57,6 +59,7 @@ class RemoteScanRepository(
   }
 
   private suspend fun listen(endpoint: RemoteEndpoint) {
+    var authRejected = false
     while (true) {
       try {
         api.http.sse(
@@ -70,16 +73,21 @@ class RemoteScanRepository(
             }
           },
         ) {
+          authRejected = false
           _connected.value = true
           incoming.collect { message -> message.data?.let { publish(it) } }
         }
       } catch (e: CancellationException) {
         throw e
+      } catch (e: SSEClientException) {
+        authRejected = e.response?.status?.value in AUTH_REJECTED_STATUSES
+      } catch (e: ResponseException) {
+        authRejected = e.response.status.value in AUTH_REJECTED_STATUSES
       } catch (_: Exception) {
-        // Desktop off, asleep or unreachable: try again shortly.
+        authRejected = false
       }
       _connected.value = false
-      delay(reconnectDelay)
+      delay(if (authRejected) AUTH_REJECTED_DELAY else reconnectDelay)
     }
   }
 
@@ -118,5 +126,7 @@ class RemoteScanRepository(
   private companion object {
     const val EVENT_BUFFER = 64
     const val SOCKET_TIMEOUT_MS = 60_000L
+    val AUTH_REJECTED_STATUSES = setOf(401, 403)
+    val AUTH_REJECTED_DELAY = 60.seconds
   }
 }

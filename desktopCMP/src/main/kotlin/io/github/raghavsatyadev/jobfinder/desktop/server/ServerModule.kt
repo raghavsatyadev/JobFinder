@@ -87,6 +87,7 @@ import io.github.raghavsatyadev.jobfinder.shared.repository.TranslationRepositor
 import io.github.raghavsatyadev.jobfinder.ui.help.helpMarkdown
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
 import java.io.File
+import java.nio.file.Path
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -106,7 +107,7 @@ import org.koin.dsl.onClose
  * @param dataDir `%LOCALAPPDATA%\jobfinder-data`.
  */
 fun serverModule(dataDir: File) = module {
-  single<ServerDatabase> { ServerDatabaseFactory.create(dataDir.resolve(DB_FILE).toPath()) } onClose
+  single<ServerDatabase> { ServerDatabaseFactory.create(databasePath(dataDir)) } onClose
     {
       it?.close()
     }
@@ -439,9 +440,13 @@ fun serverModule(dataDir: File) = module {
       appVersion = System.getProperty(APP_VERSION_PROPERTY).orEmpty(),
       jobs = get(),
       forms = FormMessages(get()),
+      probePort = get<McpServerHost>().healthPort,
     )
   }
 }
+
+/** The database in the data folder, for [ServerDatabaseFactory]. */
+fun databasePath(dataDir: File): Path = dataDir.resolve(DB_FILE).toPath()
 
 /** Background work of the ATS scorer and the company insights reader. */
 private val ATS_SCOPE = named("atsScope")

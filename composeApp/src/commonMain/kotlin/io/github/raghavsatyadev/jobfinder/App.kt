@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -28,10 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -124,6 +125,8 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
       } else {
         val address by pairing.address.collectAsStateWithLifecycle()
         val adding by pairing.adding.collectAsStateWithLifecycle()
+        val screensHolder = viewModel { ComputerScreensHolder() }
+        LaunchedEffect(address) { if (address == null) screensHolder.clearAll() }
         // Back on the pairing screen opened to add a computer returns to the app.
         NavigationBackHandler(
           state = rememberNavigationEventState(NavigationEventInfo.None),
@@ -131,7 +134,8 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
           onBackCompleted = { pairing.showPairingScreen(false) },
         )
         AnimatedContent(address != null && !adding, label = "pairing") { paired ->
-          if (paired) PairedApp(pairing, doctor, copy, navigation) else PairingScreen()
+          if (paired) PairedApp(pairing, doctor, copy, screensHolder, navigation)
+          else PairingScreen()
         }
       }
       if (updates != null) AppUpdatePrompt(updates)
@@ -149,6 +153,7 @@ private fun PairedApp(
   pairing: PhonePairing,
   doctor: ConnectionDoctor?,
   copy: PhoneCopy?,
+  screensHolder: ComputerScreensHolder,
   navigation: Flow<TopLevel>,
 ) {
   val connected by pairing.connected.collectAsStateWithLifecycle()
@@ -172,11 +177,12 @@ private fun PairedApp(
         onFix = { doctor?.show(true) },
       )
     }
+    val activeComputerKey = computers.firstOrNull { it.active }?.key
+    val screens = screensHolder.ownerFor(activeComputerKey)
+    LaunchedEffect(activeComputerKey) { screensHolder.retireAllExcept(activeComputerKey) }
     Box(if (showBanner) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier) {
       // Each computer gets fresh screens: no list or setting from the one before stays on show.
-      key(computers.firstOrNull { it.active }?.key) {
-        val screens = remember { ComputerScreens() }
-        DisposableEffect(screens) { onDispose { screens.viewModelStore.clear() } }
+      key(activeComputerKey) {
         CompositionLocalProvider(
           LocalViewModelStoreOwner provides screens,
           LocalComputerOffline provides unreachable,
@@ -219,6 +225,34 @@ private fun CopyBusyBar(copy: PhoneCopy, modifier: Modifier = Modifier) {
 /** The view models of one computer's screens. */
 private class ComputerScreens : ViewModelStoreOwner {
   override val viewModelStore = ViewModelStore()
+}
+
+/** Keeps the active computer's [ViewModelStore] across configuration changes (rotation, theme). */
+private class ComputerScreensHolder : ViewModel() {
+  private val stores = mutableMapOf<String?, ComputerScreens>()
+
+  fun ownerFor(key: String?): ViewModelStoreOwner = stores.getOrPut(key) { ComputerScreens() }
+
+  fun retireAllExcept(key: String?) {
+    val iterator = stores.entries.iterator()
+    while (iterator.hasNext()) {
+      val (storedKey, screens) = iterator.next()
+      if (storedKey != key) {
+        iterator.remove()
+        screens.viewModelStore.clear()
+      }
+    }
+  }
+
+  fun clearAll() {
+    val all = stores.values.toList()
+    stores.clear()
+    all.forEach { it.viewModelStore.clear() }
+  }
+
+  override fun onCleared() {
+    clearAll()
+  }
 }
 
 private const val BANNER_DELAY_MS = 6_000L

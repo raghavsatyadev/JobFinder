@@ -32,10 +32,10 @@ import io.github.raghavsatyadev.jobfinder.ui.onboarding.setupGuideConnectStepSho
 import io.github.raghavsatyadev.jobfinder.ui.onboarding.setupGuideShowing
 import io.github.raghavsatyadev.jobfinder.ui.platform.PhonePairing
 import io.github.raghavsatyadev.jobfinder.ui.theme.savedDarkTheme
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
@@ -43,8 +43,9 @@ import org.koin.android.ext.android.inject
 class MainActivity : ComponentActivity() {
   /** Not bound in sample mode, where there is no computer to pair with. */
   private val pairing: PhonePairing? by lazy { getKoin().getOrNull() }
-  private val navigation =
-    MutableSharedFlow<TopLevel>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+  private val filePicker: AndroidFilePicker? by lazy { getKoin().getOrNull() }
+  private val navigationChannel = Channel<TopLevel>(Channel.CONFLATED)
+  private val navigation = navigationChannel.receiveAsFlow()
   private val localNetwork: LocalNetworkAccess by inject()
   private val notifications: AndroidNotificationPermission by inject()
   private val launchNotificationPrompt: () -> Unit = {
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     if (savedInstanceState == null) handle(intent)
+    filePicker?.attach(this)
     notifications.attach(launchNotificationPrompt)
     setContent {
       // Tells the system (and macrobenchmarks) when the first screen is drawn: TTFD / fully drawn.
@@ -122,6 +124,7 @@ class MainActivity : ComponentActivity() {
   }
 
   override fun onDestroy() {
+    filePicker?.detach(this)
     notifications.detach(launchNotificationPrompt)
     super.onDestroy()
   }
@@ -132,7 +135,7 @@ class MainActivity : ComponentActivity() {
   }
 
   private fun handle(intent: Intent) {
-    if (intent.action == ACTION_OPEN_JOBS) navigation.tryEmit(TopLevel.Jobs)
+    if (intent.action == ACTION_OPEN_JOBS) navigationChannel.trySend(TopLevel.Jobs)
     // Any app can send this link to a debug build, so it never replaces an existing pairing.
     val pairing = pairing ?: return
     debugPairingCode(intent)

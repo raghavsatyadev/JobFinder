@@ -124,7 +124,8 @@ fun androidModule(): Module = module {
       )
     )
   }
-  single<FilePicker> { AndroidFilePicker(get()) }
+  single { AndroidFilePicker(get()) }
+  single<FilePicker> { get<AndroidFilePicker>() }
   single<LanDiscovery> { NsdDiscovery(get<Context>().getSystemService(NsdManager::class.java)) }
   single<DeviceBackupKeys> {
     AndroidDeviceBackupKeys(get<Context>().noBackupFilesDir.resolve(BACKUP_KEY_FILE))

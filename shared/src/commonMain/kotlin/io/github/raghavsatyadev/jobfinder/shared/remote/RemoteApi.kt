@@ -97,7 +97,11 @@ class RemoteApi(val http: HttpClient, private val endpoint: () -> RemoteEndpoint
       403 -> ApiFailure(ApiErrorCode.UNAUTHORIZED)
       in 500..599 ->
         ApiFailure(ApiErrorCode.UNAVAILABLE, "The desktop app returned an error (HTTP $status).")
-      else -> ApiFailure(ApiErrorCode.INTERNAL, "The desktop app sent an unexpected answer.")
+      else ->
+        ApiFailure(
+          ApiErrorCode.INTERNAL,
+          "The desktop app sent an unexpected answer. Update both apps and try again.",
+        )
     }
 
   suspend fun <T> get(

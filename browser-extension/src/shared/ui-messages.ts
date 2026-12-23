@@ -32,7 +32,9 @@ export type UiRequest =
   /** From a content script: a form was sent with these fields and values. */
   | { kind: 'formSubmitted'; fields: FieldInfo[] }
   /** From a content script: draft an answer for one field. */
-  | { kind: 'draftAnswer'; field: FieldInfo; current?: string };
+  | { kind: 'draftAnswer'; field: FieldInfo; current?: string }
+  /** E2E only (`__E2E__`): trigger one local probe immediately instead of waiting for the alarm. */
+  | { kind: 'e2eProbeNow' };
 
 export function reconnect(): Promise<ConnectionInfo> {
   return chrome.runtime.sendMessage({ kind: 'reconnect' } satisfies UiRequest);

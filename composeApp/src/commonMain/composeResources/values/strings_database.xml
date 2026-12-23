@@ -1,0 +1,13 @@
+<resources>
+    <!-- Shown when the desktop app starts and its database cannot be opened. -->
+    <string name="database_opening">Opening your data…</string>
+    <string name="database_opening_keyring">Opening your data… If your computer asks for your keyring password, enter it.</string>
+    <string name="database_keyring_locked">Your system keyring is locked, so JobFinder cannot open your encrypted data. Unlock your keyring and try again.</string>
+    <string name="database_keyring_timeout">Your system keyring took too long to answer. Unlock your keyring and try again.</string>
+    <string name="database_keyring_unavailable">JobFinder cannot reach your system keyring to open your encrypted data. Make sure your keyring service (such as GNOME Keyring, KWallet or KeePassXC) is running and try again.</string>
+    <string name="database_key_missing">The key to your encrypted data is not in your unlocked keyrings. If you use more than one keyring, unlock the other one and try again.</string>
+    <string name="database_open_failed">JobFinder could not open your data. Check that the disk is not full and that you can write to the data folder, then try again.</string>
+    <string name="database_start_empty">Start with empty data</string>
+    <string name="database_start_empty_title">Start with empty data?</string>
+    <string name="database_start_empty_text">Your jobs, searches and settings will not be in the app. The old data is kept in the “secrets/unreadable_database” folder, but it can only be read with the missing key.</string>
+</resources>
