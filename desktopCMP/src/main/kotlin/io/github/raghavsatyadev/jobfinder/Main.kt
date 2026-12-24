@@ -370,7 +370,7 @@ private fun desktopModule(runtime: CefRuntime, dataDir: File) = module {
       get(),
       get(),
       get(),
-      fallback = ExtensionPageFallback(get<NativeHostLink>()),
+      fallback = ExtensionPageFallback { get<NativeHostLink>() },
       cooldown = RefreshCooldown(File(dataDir, "refresh-cooldown.txt")),
     )
   }
