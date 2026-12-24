@@ -26,6 +26,14 @@ val signingProps =
     rootProject.file("secret.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
   }
 
+// One APK per ABI; bundle tasks turn splits off (Play splits the .aab itself).
+val enableAbiSplits =
+  providers
+    .gradleProperty("enableAbiSplits")
+    .map { it.toBoolean() }
+    .orElse(gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) })
+    .get()
+
 android {
   experimentalProperties["android.experimental.enableScreenshotTest"] = true
   namespace = libs.versions.nameSpace.get()
@@ -46,8 +54,22 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     // No phones run 32-bit x86; x86_64 stays for the emulator.
-    ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+    // With ABI splits on, splits.abi picks the ABIs; AGP rejects both together.
+    if (!enableAbiSplits) {
+      ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+    }
   }
+  splits {
+    abi {
+      isEnable = enableAbiSplits
+      reset()
+      if (enableAbiSplits) {
+        include("arm64-v8a", "armeabi-v7a", "x86_64")
+        isUniversalApk = false
+      }
+    }
+  }
+
   flavorDimensions += "isPlayStoreVersion"
   productFlavors {
     create("Prod") {

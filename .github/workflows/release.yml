@@ -47,7 +47,10 @@ jobs:
           cp "$(ls artifacts/jobfinder-msi/*.msi | head -1)" "out/JobFinder-v$app.msi"
           cp "$(ls artifacts/jobfinder-exe/*.exe | head -1)" "out/JobFinder-v$app.exe"
           cp "$(ls artifacts/jobfinder-deb/*.deb | head -1)" "out/JobFinder-v$app-amd64.deb"
-          cp "$(ls artifacts/jobfinder-apk/*.apk | head -1)" "out/JobFinder-v$app.apk"
+          for f in $(find artifacts/jobfinder-apk -name "*.apk" | sort); do
+            abi=$(basename "$f" | grep -oE 'arm64-v8a|armeabi-v7a|x86_64|x86' | head -1 || true)
+            cp "$f" "out/JobFinder-v$app${abi:+-$abi}.apk"
+          done
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -l out
 
