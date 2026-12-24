@@ -108,6 +108,7 @@ android {
     getByName("release") {
       isMinifyEnabled = true
       isShrinkResources = true
+      vcsInfo { include = false }
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       if (signingProps.getProperty("storeFile") != null) {
         signingConfig = signingConfigs.getByName("release")
@@ -122,9 +123,23 @@ android {
       isDebuggable = false
     }
   }
+  androidResources { localeFilters += listOf("en") }
+  dependenciesInfo {
+    includeInApk = false
+    includeInBundle = false
+  }
   packaging {
     // DebugProbesKt.bin is only read by the coroutines debug agent, which the app never attaches.
-    resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin") }
+    resources {
+      excludes +=
+        listOf(
+          "/META-INF/{AL2.0,LGPL2.1}",
+          "DebugProbesKt.bin",
+          "kotlin-tooling-metadata.json",
+          "META-INF/native-image/**",
+          "META-INF/third_party_licenses/**",
+        )
+    }
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
 }
