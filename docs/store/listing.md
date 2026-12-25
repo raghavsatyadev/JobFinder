@@ -52,7 +52,7 @@ JobFinder checks your saved searches on the job boards you use, and shows you th
 There is no account and no server. Your searches, jobs, resume and notes stay on your computer.
 
 FIND NEW JOBS FAST
-Paste the link of a search results page from a job board. JobFinder checks it on a schedule, from every hour to once a day, and tells you when new jobs show up. It works with LinkedIn, Indeed, Glassdoor, Naukri, Dice, ZipRecruiter, Wellfound, Built In, Hiring Cafe, Remote OK, Remotive, We Work Remotely, USA Jobs and more; any other board works as a custom board. Searches run with your own job site sign-ins, so you see the same jobs you see when you search yourself.
+Paste the link of a search results page from a job board. JobFinder checks it on a schedule, from every hour to once a day, and tells you when new jobs show up. It works with 13 active built-in boards: LinkedIn, Indeed, Glassdoor, Remote OK, We Work Remotely, Dice, Flexjobs, Remotive, Remoteio, Built In, Robert Half, USA Jobs, and Hiring Cafe; any other board (such as Wellfound) works as a custom board. Searches run with your own job site sign-ins, so you see the same jobs you see when you search yourself.
 
 FILTER OUT WHAT YOU DO NOT WANT
 Describe the jobs to skip in plain words ("no Java, remote only, at least $60K") and list companies to skip. The AI moves jobs that do not match to Filtered out and says why.

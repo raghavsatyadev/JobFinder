@@ -34,9 +34,10 @@ https://www.linkedin.com/jobs/search/?keywords=Senior%20Android%20Developer&loca
 
 ## Boards
 
-LinkedIn, Indeed, Glassdoor, Naukri, Dice, ZipRecruiter, Wellfound, Built In, Hiring Cafe,
-Remote OK, Remotive, We Work Remotely, USA Jobs and more have built-in readers. Other boards work
-too: the AI reads their pages, which is slower and uses AI quota.
+13 active boards have built-in readers: LinkedIn, Glassdoor, Indeed, Remote OK, We Work Remotely,
+Dice, Flexjobs, Remotive, Remoteio, Built In, Robert Half, USA Jobs, and Hiring Cafe. (Older
+readers for Bestjobs, Echojobs, Naukri, and ZipRecruiter are deprecated.) Any other board, such as
+Wellfound, works as a custom board: the AI reads its pages, which is slower and uses AI quota.
 
 ## A search stopped working
 

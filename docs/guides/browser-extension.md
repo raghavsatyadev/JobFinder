@@ -22,6 +22,5 @@ See and edit the answers it keeps in **Settings → Form answers**, and choose t
 3. Turn on **Developer mode**, choose **Load unpacked** and pick the extension folder.
 
 The extension talks only to the desktop app on the same computer, through the browser's native
-messaging (plus an optional `127.0.0.1` check if you turn on auto-reconnect). It sends page data
-nowhere else. More in
+messaging. The browser extension has permission to contact 127.0.0.1, which is this computer only, so it can reconnect to the JobFinder desktop app. It does not use this permission to contact any other computer. More in
 [browser-extension/README.md](../../browser-extension/README.md).

@@ -42,9 +42,10 @@ http_headers = { "Authorization" = "Bearer <token>" }
 
 ## Use it
 
-Ask the agent to "set up JobFinder", "craft job searches for me" or "tune my AI filter". It asks
-for your target roles, places, salary and skills, and confirms before it deletes searches or keys
-or replaces your filter. Signing in to the job sites is the one step only you can do.
+Ask the agent to "set up JobFinder", "craft job searches for me", "tune my AI filter", run the
+`check_job_fit` prompt, or search and compare Hugging Face GGUF local models. It asks for your
+target roles, places, salary and skills, and confirms before it deletes searches or keys or
+replaces your filter. Signing in to the job sites is the one step only you can do.
 
 The tools change your real app. **New token** stops every agent set up with the old one.
 

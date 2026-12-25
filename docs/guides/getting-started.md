@@ -28,7 +28,7 @@ app while things download.
 
 ## 3. Use it
 
-- New jobs arrive in **New**. Jobs the AI filter skipped go to **Filtered out** with the reason.
+- New jobs arrive in **Top Matches** (with **Saved** and **Applied** tabs beside it). Jobs the AI filter skipped go to **Filtered out** with the reason.
 - Open a job to read it, see its ATS review, company details and ghost-job check, then apply on
   the job site. Move it to **Applied** or **Archived**, or star it.
 - Sort by date or ATS score, and filter by board, search, label and work mode.

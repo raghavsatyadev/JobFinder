@@ -1,33 +1,20 @@
 # Screenshots
 
-Sample data only. Made with `./gradlew :desktopCMP:demoTour` and the scripts in
-[docs/video/scripts](../video/scripts).
+Sample data only. Desktop screenshots were captured with `./gradlew :desktopCMP:demoTour` on in-memory sample data (`DemoData`). Phone screenshots were captured on an Android emulator in built-in sample mode (`Try with sample jobs`).
 
 ## Desktop
 
 | | Light | Dark |
-|---|---|---|
-| Jobs | ![](desktop/jobs-light.png) | ![](desktop/jobs-dark.png) |
-| Filter jobs | ![](desktop/filters-light.png) | ![](desktop/filters-dark.png) |
-| A job | ![](desktop/job-light.png) | ![](desktop/job-dark.png) |
-| ATS review | ![](desktop/ats-light.png) | ![](desktop/ats-dark.png) |
-| Improve the resume for a job | ![](desktop/improve-light.png) | ![](desktop/improve-dark.png) |
-| Company ratings and pay | ![](desktop/company-light.png) | ![](desktop/company-dark.png) |
-| Searches | ![](desktop/searches-light.png) | ![](desktop/searches-dark.png) |
-| AI filters | ![](desktop/ai-filters-light.png) | ![](desktop/ai-filters-dark.png) |
-| Settings | ![](desktop/settings-light.png) | ![](desktop/settings-dark.png) |
-| Settings: AI | ![](desktop/free-ai-light.png) | ![](desktop/free-ai-dark.png) |
-| Settings: Resume | ![](desktop/resume-light.png) | ![](desktop/resume-dark.png) |
-| Settings: Backup and move | ![](desktop/backup-light.png) | ![](desktop/backup-dark.png) |
-| Settings: Form answers | ![](desktop/form-answers-light.png) | ![](desktop/form-answers-dark.png) |
-| Settings: AI agents (MCP) | ![](desktop/agents-light.png) | ![](desktop/agents-dark.png) |
-| Settings: Phone pairing | ![](desktop/pairing-light.png) | ![](desktop/pairing-dark.png) |
-| Help | ![](desktop/help-light.png) | ![](desktop/help-dark.png) |
-| Set up this computer | ![](desktop/setup-light.png) | ![](desktop/setup-dark.png) |
+| --- | --- | --- |
+| Top Matches | ![Top Matches light](desktop/jobs-light.png) | ![Top Matches dark](desktop/jobs-dark.png) |
+| ATS Bento review | ![ATS review light](desktop/ats-light.png) | ![ATS review dark](desktop/ats-dark.png) |
+| Inline resume improve | ![Resume improve light](desktop/improve-light.png) | ![Resume improve dark](desktop/improve-dark.png) |
+| AI filters | ![AI filters light](desktop/ai-filters-light.png) | ![AI filters dark](desktop/ai-filters-dark.png) |
+| Settings: AI | ![AI settings light](desktop/free-ai-light.png) | ![AI settings dark](desktop/free-ai-dark.png) |
 
 ## Phone
 
-| Jobs | ATS review | Searches |
-|---|---|---|
-| ![](phone/jobs-light.png) | ![](phone/ats-light.png) | ![](phone/searches-light.png) |
-| ![](phone/jobs-dark.png) | ![](phone/ats-dark.png) | ![](phone/searches-dark.png) |
+| Top Matches | ATS review | Searches | Pairing |
+| --- | --- | --- | --- |
+| ![Phone Top Matches light](phone/jobs-light.png) | ![Phone ATS light](phone/ats-light.png) | ![Phone Searches light](phone/searches-light.png) | ![Phone Pairing light](phone/pairing-light.png) |
+| ![Phone Top Matches dark](phone/jobs-dark.png) | ![Phone ATS dark](phone/ats-dark.png) | ![Phone Searches dark](phone/searches-dark.png) | ![Phone Pairing dark](phone/pairing-dark.png) |

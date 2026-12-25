@@ -6,8 +6,9 @@ command-line tools can take work off it. **None of them needs a payment card.**
 
 ## Free online keys
 
-Add them in **Settings → Free online AI**. The app checks each key with the provider and keeps it
-with Windows data protection; keys never go into logs, the database or the phone.
+Add them in **Settings > Free online AI**. The app checks each key with the provider and keeps it
+with Windows DPAPI (or macOS Keychain); keys never go into logs, the database or the phone. On Linux
+there is no system key store yet, so only the local Ollama model is available there.
 
 | Provider | Where to get a key | Free use |
 |---|---|---|
@@ -22,7 +23,8 @@ itself.
 
 ## Free tool on your computer, no key
 
-- **OpenCode CLI** with its free models. Install it, then turn it on in Settings → Free online AI.
+- **OpenCode CLI v2** with its free models. Install it, then turn it on in Settings > Free online AI.
+- **Hugging Face GGUF local models**: search, download, and run an accuracy check against your current local model.
 
 ## Which AI does which work
 
