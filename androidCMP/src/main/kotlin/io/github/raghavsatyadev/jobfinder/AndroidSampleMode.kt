@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.edit
 import io.github.raghavsatyadev.jobfinder.ui.fake.DemoData
+import io.github.raghavsatyadev.jobfinder.ui.onboarding.closeUnfinishedSetupGuide
 import io.github.raghavsatyadev.jobfinder.ui.sample.SampleMode
 import org.koin.core.module.Module
 
@@ -22,6 +23,7 @@ class AndroidSampleMode(private val context: Context) : SampleMode {
 
   private fun switchTo(on: Boolean) {
     // Written now, not later: the process ends below.
+    if (on) closeUnfinishedSetupGuide()
     prefs.edit(commit = true) { putBoolean(KEY, on) }
     val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
     context.startActivity(Intent.makeRestartActivityTask(launch.component))

@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.jobfinder
 
 import android.app.Application
+import com.russhwolf.settings.SharedPreferencesSettings
 import io.github.raghavsatyadev.appkit.diagnostics.AndroidDiagnosticsPlatform
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsConfig
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
@@ -10,6 +11,7 @@ import io.github.raghavsatyadev.jobfinder.client.clientModule
 import io.github.raghavsatyadev.jobfinder.pairing.AddressKeeper
 import io.github.raghavsatyadev.jobfinder.pairing.CurrentActivity
 import io.github.raghavsatyadev.jobfinder.ui.onboarding.closeUnfinishedSetupGuide
+import io.github.raghavsatyadev.jobfinder.ui.onboarding.useOnboardingSettings
 import io.github.raghavsatyadev.jobfinder.ui.sample.SampleMode
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
@@ -18,6 +20,13 @@ import org.koin.dsl.module
 class JobFinderApplication : Application() {
   override fun onCreate() {
     super.onCreate()
+    // Commit onboarding writes synchronously so sample mode's immediate exit() never drops them.
+    useOnboardingSettings(
+      SharedPreferencesSettings(
+        getSharedPreferences("${packageName}_preferences", MODE_PRIVATE),
+        commit = true,
+      )
+    )
     val sample = AndroidSampleMode(this)
     // Choosing sample jobs inside the setup guide restarts the process, which can drop the guide's
     // still-pending "done" write. Being in sample mode means the guide is behind the user.

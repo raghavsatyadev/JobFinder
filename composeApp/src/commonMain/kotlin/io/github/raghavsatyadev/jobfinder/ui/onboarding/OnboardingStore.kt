@@ -23,6 +23,14 @@ object JobFinderOnboardingKeys {
 }
 
 /**
+ * Uses [store] for setup-guide persistence instead of the no-arg default. On Android, pass a
+ * `SharedPreferencesSettings(..., commit = true)` so writes survive an immediate process restart.
+ */
+fun useOnboardingSettings(store: Settings) {
+  OnboardingStore.useSettings(store)
+}
+
+/**
  * Marks a setup guide that was never finished as done. A function, so app modules can call it
  * without AppKit's onboarding types on their classpath.
  */
@@ -55,13 +63,16 @@ object OnboardingStore : OnboardingPreferences {
   private const val KEY_COMPLETED = "onboarding.completed"
   private const val KEY_STEPS = "onboarding.completedSteps"
 
-  private val settings: Settings? by lazy {
+  private var settingsOverride: Settings? = null
+  private val defaultSettings: Settings? by lazy {
     try {
       Settings()
     } catch (_: Exception) {
       null
     }
   }
+  private val settings: Settings?
+    get() = settingsOverride ?: defaultSettings
 
   private val _summary by lazy { MutableStateFlow(loadSummary()) }
   val summary: StateFlow<OnboardingSummary>
@@ -70,6 +81,13 @@ object OnboardingStore : OnboardingPreferences {
   private val _showOnboarding by lazy { MutableStateFlow(!_summary.value.hasCompletedOnboarding) }
   val showOnboarding: StateFlow<Boolean>
     get() = _showOnboarding.asStateFlow()
+
+  internal fun useSettings(store: Settings) {
+    settingsOverride = store
+    val loaded = loadSummary()
+    _summary.value = loaded
+    _showOnboarding.value = !loaded.hasCompletedOnboarding
+  }
 
   override suspend fun readSummary(): OnboardingSummary = _summary.value
 
