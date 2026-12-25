@@ -21,12 +21,14 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.jobfinder.App
 import io.github.raghavsatyadev.jobfinder.fakeRepositoriesModule
 import io.github.raghavsatyadev.jobfinder.initKoin
 import io.github.raghavsatyadev.jobfinder.ui.fake.DemoData
 import io.github.raghavsatyadev.jobfinder.ui.fake.FakeSetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.navigation.TopLevel
+import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeStore
 import java.io.File
 import kotlin.system.exitProcess
 import kotlinx.coroutines.Dispatchers
@@ -78,6 +80,12 @@ fun main(args: Array<String>) {
             size[3].toFloat(),
             out,
             size.getOrNull(4) == "phone",
+            initialDark =
+              steps
+                .drop(1)
+                .firstOrNull { it.startsWith("theme ") }
+                ?.split(Regex("\\s+"))
+                ?.getOrNull(1) == "dark",
           )
         try {
           tour.run(steps.drop(1))
@@ -100,18 +108,20 @@ private class Tour(
   density: Float,
   val out: File,
   phone: Boolean,
+  initialDark: Boolean,
 ) {
   private val backend = DemoData.backend()
   private val setup = FakeSetupAssistant()
   private val navigation = MutableSharedFlow<TopLevel>(extraBufferCapacity = 4)
   private val owners = Owners()
-  private val dark = mutableStateOf(false)
+  private val dark = mutableStateOf(initialDark)
   private val scene: ImageComposeScene
   private val ffmpeg: Process
   private var frame = 0L
   private var pointer = Offset(width / 2f, height / 2f)
 
   init {
+    ThemeStore.useTransient(if (initialDark) AppThemeMode.DARK else AppThemeMode.LIGHT)
     val desktop = if (phone) emptyList() else listOf(demoDesktopModule(setup))
     initKoin(extraModules = listOf(fakeRepositoriesModule(backend), demoStoresModule()) + desktop)
     scene =
@@ -165,7 +175,11 @@ private class Tour(
       val a = line.split(Regex("\\s+"))
       println("> $line")
       when (a[0]) {
-        "theme" -> dark.value = a[1] == "dark"
+        "theme" -> {
+          val isDark = a[1] == "dark"
+          dark.value = isDark
+          ThemeStore.set(if (isDark) AppThemeMode.DARK else AppThemeMode.LIGHT)
+        }
         "nav" -> navigation.emit(TopLevel.valueOf(a[1]))
         "wait" -> frames(a[1].toDouble())
         "move" -> glide(Offset(a[1].toFloat(), a[2].toFloat()), a.getOrNull(3)?.toDouble() ?: 0.5)

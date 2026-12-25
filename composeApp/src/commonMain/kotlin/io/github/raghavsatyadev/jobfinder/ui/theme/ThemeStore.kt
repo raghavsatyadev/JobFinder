@@ -16,8 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 object ThemeStore {
   private const val KEY = "ui.theme"
 
+  private var transientMode: AppThemeMode? = null
+
   // Null where the platform store can't start (previews, screenshot tests): then it stays dark.
   private val settings: Settings? by lazy {
+    if (transientMode != null) return@lazy null
     try {
       Settings()
     } catch (_: Exception) {
@@ -26,15 +29,21 @@ object ThemeStore {
   }
 
   private val _mode by lazy {
-    MutableStateFlow(AppThemeMode.fromStorage(settings?.getStringOrNull(KEY)))
+    MutableStateFlow(transientMode ?: AppThemeMode.fromStorage(settings?.getStringOrNull(KEY)))
   }
 
   val mode: StateFlow<AppThemeMode>
     get() = _mode.asStateFlow()
 
+  /** Uses [initial] in memory only, without reading or writing the platform preferences store. */
+  fun useTransient(initial: AppThemeMode) {
+    transientMode = initial
+    _mode.value = initial
+  }
+
   fun set(mode: AppThemeMode) {
     _mode.value = mode
-    settings?.putString(KEY, mode.toStorage())
+    if (transientMode == null) settings?.putString(KEY, mode.toStorage())
   }
 }
 
