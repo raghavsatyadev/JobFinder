@@ -79,7 +79,7 @@ internal object McpPromptTools {
     add(
       McpTool(
         "try_ai_prompt",
-        "Runs instructions once on the newest job in New without saving them, and returns what the AI answered. Works for 'matching' and 'ats_review'. Can take a few minutes on the local model.",
+        "Runs instructions once on the newest job in Top Matches without saving them, and returns what the AI answered. Works for 'matching' and 'ats_review'. Can take a few minutes on the local model.",
         McpSchema.obj(
           "id" to
             McpSchema.string("Prompt id.", PromptId.entries.filter { it.tryable }.map { it.wire }),

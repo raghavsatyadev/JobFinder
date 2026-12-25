@@ -47,7 +47,7 @@ class JobReports(
     val entity =
       jobs.get(jobId) ?: throw ApiException(ApiErrorCode.NOT_FOUND, "The job was not found.")
     if (entity.status != JobStatus.NEW.wire) {
-      throw ApiException(ApiErrorCode.BAD_REQUEST, "Only jobs in New can be reported.")
+      throw ApiException(ApiErrorCode.BAD_REQUEST, "Only jobs in Top Matches can be reported.")
     }
     val job = entity.toModel()
     val result =

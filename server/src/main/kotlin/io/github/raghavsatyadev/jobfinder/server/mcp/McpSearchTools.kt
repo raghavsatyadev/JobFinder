@@ -133,7 +133,7 @@ internal object McpSearchTools {
     add(
       McpTool(
         "set_ai_filter",
-        "Saves the AI filter. New jobs are checked with it, and jobs already in New are checked again in the background. Read help topic ai-filter first and confirm the text with the user.",
+        "Saves the AI filter. New jobs are checked with it, and jobs already in Top Matches are checked again in the background. Read help topic ai-filter first and confirm the text with the user.",
         McpSchema.obj(
           "description" to
             McpSchema.string(

@@ -1,7 +1,7 @@
 # AI filter
 
 Job boards show jobs that do not fit. For each new job the AI reads the title, company, place and
-description and your filter, then keeps the job in **New** or moves it to **Filtered out** with the
+description and your filter, then keeps the job in **Top Matches** or moves it to **Filtered out** with the
 reason. Edit the filter in **AI filters**.
 
 Before the AI, two rules apply: a company on your skip list is filtered out at once, and a job
@@ -26,10 +26,10 @@ Example:
 
 - **Try it on a job**, under the filter's AI instructions, runs your text on the newest job without
   saving it.
-- On a job in New, **Shouldn't be in New** asks the AI to check it again with your note, and moves
+- On a job in Top Matches, **Shouldn't be in Top Matches** asks the AI to check it again with your note, and moves
   the job when you are right.
-- When you change the filter or the skip list, the jobs already in New are checked again. Jobs you
-  moved to New yourself stay.
+- When you change the filter or the skip list, the jobs already in Top Matches are checked again. Jobs you
+  moved to Top Matches yourself stay.
 
 The text the app gives the AI for each kind of work (filter, ATS review, tips, resume edits) can be
 changed too, under **AI instructions**, with a reset to the default.

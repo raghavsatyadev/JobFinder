@@ -6,7 +6,7 @@ Education headings, roles without dates, no email or phone, too short or too lon
 
 ## The ATS review
 
-For each job in New the AI writes an ATS review against your resume:
+For each job in Top Matches the AI writes an ATS review against your resume:
 
 - An overall score and the keyword match: each keyword found exactly, as a variant, or missing.
 - How relevant your experience is, the quality of your achievements, education fit and career

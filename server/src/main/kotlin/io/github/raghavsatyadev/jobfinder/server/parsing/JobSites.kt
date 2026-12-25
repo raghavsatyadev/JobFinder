@@ -39,7 +39,7 @@ object JobSites {
       if (pathname == blacklisted || "$pathname/" == blacklisted) {
         throw JobSiteException(
           "Looks like the URL you are trying to save does not contain any search params. Make " +
-            "sure to configure your desired filters like role/tech stach, location, etc. on " +
+            "sure to configure your desired filters like role/tech stack, location, etc. on " +
             "${parsed.hostname} and try again. Optionally add the last 24h filter when possible."
         )
       }

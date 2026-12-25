@@ -6,13 +6,13 @@
     <string name="jobs_sort">Sort jobs</string>
     <string name="jobs_sort_latest">Latest first</string>
     <string name="jobs_sort_oldest">Oldest first</string>
-    <string name="jobs_report">Shouldn’t be in New</string>
+    <string name="jobs_report">Shouldn’t be in Top Matches</string>
     <string name="jobs_report_hint">The AI checks this job again against your AI filter. If it agrees, the job moves to Filtered out.</string>
     <string name="jobs_report_note">Why it doesn’t fit (optional)</string>
     <string name="jobs_report_send">Check again</string>
     <string name="jobs_report_checking">Checking with the AI. This can take a few minutes.</string>
     <string name="jobs_report_right">You were right. The job moved to Filtered out.</string>
-    <string name="jobs_report_wrong">The AI thinks this job fits your filter. It stays in New.</string>
+    <string name="jobs_report_wrong">The AI thinks this job fits your filter. It stays in Top Matches.</string>
     <string name="jobs_report_move_anyway">Move it anyway</string>
     <string name="jobs_report_close">Close</string>
     <string name="jobs_report_failed">The AI could not check it. Try again in a while.</string>
@@ -143,7 +143,7 @@
     <string name="jobs_msg_archived">Job archived</string>
     <string name="jobs_msg_applied">Moved to Applied</string>
     <string name="jobs_msg_deleted">Job deleted</string>
-    <string name="jobs_msg_restored">Moved back to New</string>
+    <string name="jobs_msg_restored">Moved back to Top Matches</string>
     <string name="jobs_msg_archived_all">%1$d jobs archived</string>
     <string name="jobs_msg_deleted_all">%1$d jobs deleted</string>
     <string name="jobs_msg_failed">That did not work. Try again.</string>
