@@ -97,15 +97,15 @@ fun PairingContent(
         Modifier.align(Alignment.TopCenter)
           .widthIn(max = 520.dp)
           .fillMaxWidth()
-          .padding(horizontal = 24.dp, vertical = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+          .padding(horizontal = 24.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           Icon(
             vectorResource(Res.drawable.ic_devices_filled),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(56.dp),
+            modifier = Modifier.size(48.dp),
           )
           Spacer(Modifier.weight(1f))
           if (state.canClose) {
