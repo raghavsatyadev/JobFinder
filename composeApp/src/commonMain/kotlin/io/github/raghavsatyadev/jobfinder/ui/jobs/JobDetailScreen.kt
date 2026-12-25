@@ -30,10 +30,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.motion.LocalFlyToTargetState
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
 import io.github.raghavsatyadev.jobfinder.resources.common_stale
@@ -91,11 +93,22 @@ fun JobDetailView(jobId: Long, preview: Job?, onClose: () -> Unit) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
   val close by rememberUpdatedState(onClose)
+  val fly by rememberUpdatedState(LocalFlyToTargetState.current)
+  val flights = LocalAppliedFlights.current
+  // Mark applied is gone once the job is applied, so where it was is read at the tap.
+  var appliedFrom by remember { mutableStateOf<Offset?>(null) }
   LaunchedEffect(viewModel) {
     viewModel.effects.collect { effect ->
       when (effect) {
         JobDetailEffect.Close -> close()
-        is JobDetailEffect.Message -> effect.message.text()?.let { snackbar.showSnackbar(it) }
+        is JobDetailEffect.Message -> {
+          // Only after the status was saved: a failed save sends `Failed` instead.
+          if (effect.message == JobsMessage.StatusChanged(JobStatus.APPLIED)) {
+            flights.launch(fly, appliedFrom)
+            appliedFrom = null
+          }
+          effect.message.text()?.let { snackbar.showSnackbar(it) }
+        }
       }
     }
   }
@@ -106,7 +119,12 @@ fun JobDetailView(jobId: Long, preview: Job?, onClose: () -> Unit) {
     state = state,
     now = clock.now(),
     snackbar = snackbar,
-    onEvent = viewModel::onEvent,
+    onEvent = { event ->
+      if (event == JobDetailEvent.ChangeStatus(JobStatus.APPLIED)) {
+        appliedFrom = fly?.sourceBounds(AppliedFlight.SOURCE)?.center
+      }
+      viewModel.onEvent(event)
+    },
     onClose = onClose,
     canImproveResume = canImproveResume,
     resumeImproveInline = { id, expanded, hide, onStateChange ->

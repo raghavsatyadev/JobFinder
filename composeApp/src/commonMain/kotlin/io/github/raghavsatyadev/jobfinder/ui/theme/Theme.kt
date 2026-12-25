@@ -10,6 +10,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.motion.LocalReduceMotion as AppKitReduceMotion
 
 private val appShapes =
   Shapes(
@@ -31,7 +32,11 @@ fun AppTheme(
   reduceMotion: Boolean = false,
   content: @Composable () -> Unit,
 ) {
-  CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+  CompositionLocalProvider(
+    LocalReduceMotion provides reduceMotion,
+    // AppKit's motion pieces (FlyToTarget, CountUp) read their own flag: keep it the same.
+    AppKitReduceMotion provides reduceMotion,
+  ) {
     MaterialExpressiveTheme(
       colorScheme = if (darkTheme) BrandDarkScheme else BrandLightScheme,
       typography = appTypography(darkTheme = darkTheme),

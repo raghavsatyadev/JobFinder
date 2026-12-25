@@ -130,7 +130,20 @@ fun AiFiltersContent(
   prompts: (@Composable () -> Unit)? = null,
 ) {
   Scaffold(
-    topBar = { TopAppBar(title = { Text(stringResource(Res.string.filters_title)) }) },
+    topBar = {
+      TopAppBar(
+        title = {
+          // On a wide window the title starts where the centred 820 dp form's text starts: the
+          // title slot begins 16 dp in and ends 4 dp short, so an 800 dp centred box lines up.
+          Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Text(
+              stringResource(Res.string.filters_title),
+              modifier = Modifier.widthIn(max = 800.dp).fillMaxWidth(),
+            )
+          }
+        }
+      )
+    },
     snackbarHost = { SnackbarHost(snackbarHostState) },
     contentWindowInsets = screenInsets(),
     bottomBar = {

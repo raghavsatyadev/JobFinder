@@ -76,6 +76,7 @@ import io.github.raghavsatyadev.jobfinder.shared.model.ResumeSection
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumeImproveRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumePdfRepository
 import io.github.raghavsatyadev.jobfinder.ui.components.LuminousReasoningStrip
+import io.github.raghavsatyadev.jobfinder.ui.components.animateCountFrom
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.platform.FilePicker
 import io.github.raghavsatyadev.jobfinder.ui.resume.PdfOutcome
@@ -280,13 +281,11 @@ fun ResumeImproveInlineContent(
             )
           plan != null && plan.edits.isEmpty() -> Muted(stringResource(Res.string.improve_none))
           plan != null -> {
+            // Rises from today's match to the one with the ticked fixes, and rolls on each tick.
+            val projected = animateCountFrom(plan.baseMatch, plan.projectedMatch(state.taken))
             Text(
-              stringResource(
-                Res.string.improve_match,
-                plan.baseMatch,
-                plan.projectedMatch(state.taken),
-              ),
-              style = MaterialTheme.typography.titleMedium,
+              stringResource(Res.string.improve_match, plan.baseMatch, projected),
+              style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
             )
             Muted(stringResource(Res.string.improve_hint))
             plan.edits.forEach { edit ->

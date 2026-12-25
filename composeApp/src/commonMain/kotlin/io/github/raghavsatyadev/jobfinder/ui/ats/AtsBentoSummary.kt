@@ -14,6 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,10 +38,14 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_overall
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsReview
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordMatch
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
+import io.github.raghavsatyadev.jobfinder.ui.components.animateCountFrom
 import io.github.raghavsatyadev.jobfinder.ui.components.luminousLayeredBackdrop
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
+
+/** The match each job's summary last showed, so a new review counts from the old figure. */
+private val lastShownMatch = mutableMapOf<Long, Int>()
 
 /**
  * Intent-adaptive Bento summary for an [AtsReview]: a luminous hero verdict tile paired with a 2-up
@@ -54,6 +60,11 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
   val preferred = review.keywords.filter { it.priority == KeywordPriority.PREFERRED }
   val preferredHit = preferred.count { it.match != KeywordMatch.MISSING }
   val hasBlockers = review.disqualifiers.isNotEmpty()
+  // The match this job showed last stays still; a new review after a resume change rolls from it,
+  // even when the review card was gone while the new review was written.
+  val firstMatch = remember(review.jobId) { lastShownMatch[review.jobId] ?: summary.atsMatch }
+  SideEffect { lastShownMatch[review.jobId] = summary.atsMatch }
+  val shownMatch = animateCountFrom(firstMatch, summary.atsMatch)
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     // Hero verdict tile with translucent "1 + 1 = 3" hue-shifted layering
@@ -107,12 +118,12 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.SemiBold,
           )
           Text(
-            stringResource(Res.string.ats_match, summary.atsMatch),
+            stringResource(Res.string.ats_match, shownMatch),
             style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
           )
           LinearProgressIndicator(
-            progress = { (summary.atsMatch / 100f).coerceIn(0f, 1f) },
+            progress = { (shownMatch / 100f).coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth(),
             drawStopIndicator = {},
           )

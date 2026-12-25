@@ -44,6 +44,7 @@ import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownPadding
 import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.motion.flySource
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new_filled
@@ -231,6 +232,8 @@ private data class ActionSpec(
   val role: ActionRole,
   val enabled: Boolean,
   val onClick: () -> Unit,
+  /** Registers the button as where a flight with this key starts. */
+  val flyKey: Any? = null,
 )
 
 /**
@@ -256,6 +259,7 @@ internal fun Actions(job: Job, busy: Boolean, onEvent: (JobDetailEvent) -> Unit)
         role = ActionRole.TONAL,
         enabled = !busy,
         onClick = { onEvent(JobDetailEvent.ChangeStatus(JobStatus.APPLIED)) },
+        flyKey = AppliedFlight.SOURCE,
       )
     } else null
 
@@ -277,7 +281,8 @@ internal fun Actions(job: Job, busy: Boolean, onEvent: (JobDetailEvent) -> Unit)
 }
 
 @Composable
-private fun ActionButton(spec: ActionSpec, modifier: Modifier = Modifier) {
+private fun ActionButton(spec: ActionSpec, buttonModifier: Modifier = Modifier) {
+  val modifier = spec.flyKey?.let { buttonModifier.flySource(it) } ?: buttonModifier
   val shapes = ButtonDefaults.shapes(shape = ActionButtonCorner)
   val content: @Composable () -> Unit = {
     Icon(spec.icon, contentDescription = null, modifier = Modifier.size(ActionIconSize))

@@ -69,6 +69,7 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import io.github.raghavsatyadev.appkit.motion.FlyToTargetHost
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
@@ -89,9 +90,11 @@ import io.github.raghavsatyadev.jobfinder.ui.components.LocalSharedTransitionSco
 import io.github.raghavsatyadev.jobfinder.ui.components.ScrollBars
 import io.github.raghavsatyadev.jobfinder.ui.filters.AiFiltersContent
 import io.github.raghavsatyadev.jobfinder.ui.filters.AiFiltersPreviewData
+import io.github.raghavsatyadev.jobfinder.ui.jobs.AppliedFlights
 import io.github.raghavsatyadev.jobfinder.ui.jobs.JobDetailPlaceholderContent
 import io.github.raghavsatyadev.jobfinder.ui.jobs.JobsListContent
 import io.github.raghavsatyadev.jobfinder.ui.jobs.JobsPreviewData
+import io.github.raghavsatyadev.jobfinder.ui.jobs.LocalAppliedFlights
 import io.github.raghavsatyadev.jobfinder.ui.links.LinksContent
 import io.github.raghavsatyadev.jobfinder.ui.links.LinksPreviewData
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
@@ -200,46 +203,53 @@ fun AppShellContent(
     !sideBySide &&
       NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(windowInfo) ==
         NavigationSuiteType.NavigationBar
-  CompositionLocalProvider(LocalScrollBars provides bars) {
-    NavigationSuiteScaffold(
-      layoutType = if (floating) NavigationSuiteType.None else NavigationSuiteType.NavigationRail,
-      navigationSuiteItems = {
-        TopLevel.entries.forEach { destination ->
-          val selected = destination == current
-          item(
-            selected = selected,
-            onClick = { select(destination) },
-            icon = {
-              Icon(
-                vectorResource(if (selected) destination.selectedIcon else destination.icon),
-                contentDescription = null,
-              )
-            },
-            label = {
-              // One line at any font scale: shrink the label rather than break a word.
-              Text(
-                stringResource(destination.label),
-                maxLines = 1,
-                autoSize =
-                  TextAutoSize.StepBased(
-                    minFontSize = 8.sp,
-                    maxFontSize = LocalTextStyle.current.fontSize,
-                  ),
-              )
-            },
-          )
-        }
-      },
-    ) {
-      if (floating) {
-        // Only a destination's root screen shows the tab bar: an inner screen (a job, a settings
-        // page) has the whole height, so the bar never covers its last card.
-        val atRoot = stacks.getValue(current).size <= 1
-        FloatingFrame(current, atRoot, select) {
+  val appliedFlights = remember { AppliedFlights() }
+  CompositionLocalProvider(
+    LocalScrollBars provides bars,
+    LocalAppliedFlights provides appliedFlights,
+  ) {
+    // Tokens fly over every pane: from a job's Mark applied to the list's Applied chip.
+    FlyToTargetHost {
+      NavigationSuiteScaffold(
+        layoutType = if (floating) NavigationSuiteType.None else NavigationSuiteType.NavigationRail,
+        navigationSuiteItems = {
+          TopLevel.entries.forEach { destination ->
+            val selected = destination == current
+            item(
+              selected = selected,
+              onClick = { select(destination) },
+              icon = {
+                Icon(
+                  vectorResource(if (selected) destination.selectedIcon else destination.icon),
+                  contentDescription = null,
+                )
+              },
+              label = {
+                // One line at any font scale: shrink the label rather than break a word.
+                Text(
+                  stringResource(destination.label),
+                  maxLines = 1,
+                  autoSize =
+                    TextAutoSize.StepBased(
+                      minFontSize = 8.sp,
+                      maxFontSize = LocalTextStyle.current.fontSize,
+                    ),
+                )
+              },
+            )
+          }
+        },
+      ) {
+        if (floating) {
+          // Only a destination's root screen shows the tab bar: an inner screen (a job, a settings
+          // page) has the whole height, so the bar never covers its last card.
+          val atRoot = stacks.getValue(current).size <= 1
+          FloatingFrame(current, atRoot, select) {
+            Destinations(current, stacks, desktop, directive, entries)
+          }
+        } else {
           Destinations(current, stacks, desktop, directive, entries)
         }
-      } else {
-        Destinations(current, stacks, desktop, directive, entries)
       }
     }
   }
