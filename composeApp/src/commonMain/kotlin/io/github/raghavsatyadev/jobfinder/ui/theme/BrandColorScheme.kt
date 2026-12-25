@@ -9,13 +9,13 @@ import androidx.compose.ui.graphics.Color
 // Light
 private val primaryLight = Color(0xFF0854ED)
 private val onPrimaryLight = Color(0xFFFFFFFF)
-private val primaryContainerLight = Color(0xFFDCE1FF)
+private val primaryContainerLight = Color(0xFFC5D6FF)
 private val onPrimaryContainerLight = Color(0xFF001D61)
 private val inversePrimaryLight = Color(0xFFB6C4FF)
 
 private val secondaryLight = Color(0xFF545D7E)
 private val onSecondaryLight = Color(0xFFFFFFFF)
-private val secondaryContainerLight = Color(0xFFDBE1FF)
+private val secondaryContainerLight = Color(0xFFE7EAF4)
 private val onSecondaryContainerLight = Color(0xFF18223F)
 
 private val tertiaryLight = Color(0xFF006D38)

@@ -5,28 +5,33 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,8 +45,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -239,6 +247,7 @@ internal fun JobsHeroHeader(
   }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeroFocusStrip(state: JobsListUiState, onSelect: (JobStatus?) -> Unit) {
   val newCount = state.counts[JobStatus.NEW] ?: 0
@@ -246,52 +255,71 @@ private fun HeroFocusStrip(state: JobsListUiState, onSelect: (JobStatus?) -> Uni
   val isSecondaryView =
     !state.starred && state.status != JobStatus.NEW && state.status != JobStatus.APPLIED
 
-  Row(
-    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(end = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
+  FlowRow(
+    modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
-    FilterChip(
+    val matchesBase = stringResource(Res.string.jobs_hero_tab_matches)
+    val savedBase = stringResource(Res.string.jobs_hero_tab_saved)
+    val appliedBase = stringResource(Res.string.jobs_hero_tab_applied)
+    HeroFocusChip(
       selected = !state.starred && state.status == JobStatus.NEW,
+      label = if (newCount > 0) "$matchesBase ($newCount)" else matchesBase,
       onClick = { onSelect(JobStatus.NEW) },
-      label = {
-        val base = stringResource(Res.string.jobs_hero_tab_matches)
-        Text(if (newCount > 0) "$base ($newCount)" else base)
-      },
     )
-    FilterChip(
+    HeroFocusChip(
       selected = state.starred,
+      label = if (state.starredCount > 0) "$savedBase (${state.starredCount})" else savedBase,
       onClick = { onSelect(null) },
-      label = {
-        val base = stringResource(Res.string.jobs_hero_tab_saved)
-        Text(if (state.starredCount > 0) "$base (${state.starredCount})" else base)
-      },
     )
-    FilterChip(
+    HeroFocusChip(
       selected = !state.starred && state.status == JobStatus.APPLIED,
+      label = if (appliedCount > 0) "$appliedBase ($appliedCount)" else appliedBase,
       onClick = { onSelect(JobStatus.APPLIED) },
-      label = {
-        val base = stringResource(Res.string.jobs_hero_tab_applied)
-        Text(if (appliedCount > 0) "$base ($appliedCount)" else base)
-      },
     )
     if (isSecondaryView) {
       val secondaryCount = state.counts[state.status] ?: 0
-      FilterChip(
+      val base = stringResource(state.status.label)
+      HeroFocusChip(
         selected = true,
+        label = if (secondaryCount > 0) "$base ($secondaryCount)" else base,
         onClick = { onSelect(JobStatus.NEW) },
-        label = {
-          val base = stringResource(state.status.label)
-          Text(if (secondaryCount > 0) "$base ($secondaryCount)" else base)
-        },
-        trailingIcon = {
-          Icon(
-            vectorResource(Res.drawable.ic_close_filled),
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-          )
-        },
+        closable = true,
       )
+    }
+  }
+}
+
+@Composable
+private fun HeroFocusChip(
+  selected: Boolean,
+  label: String,
+  onClick: () -> Unit,
+  closable: Boolean = false,
+) {
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    onClick = onClick,
+    shape = RoundedCornerShape(8.dp),
+    color = if (selected) colors.secondaryContainer else colors.surface.copy(alpha = 0f),
+    contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+    border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
+    modifier =
+      Modifier.heightIn(min = 32.dp).semantics {
+        this.selected = selected
+        role = Role.Tab
+      },
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+      if (closable) {
+        Spacer(Modifier.width(6.dp))
+        Icon(vectorResource(Res.drawable.ic_close_filled), null, Modifier.size(16.dp))
+      }
     }
   }
 }
