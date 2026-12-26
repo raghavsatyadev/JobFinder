@@ -7,6 +7,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -37,10 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.StatusPill
 import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.jobfinder.resources.Res
+import io.github.raghavsatyadev.jobfinder.resources.common_collapsed
+import io.github.raghavsatyadev.jobfinder.resources.common_expanded
 import io.github.raghavsatyadev.jobfinder.resources.ic_expand_more_filled
 import io.github.raghavsatyadev.jobfinder.resources.prompt_ats_review_hint
 import io.github.raghavsatyadev.jobfinder.resources.prompt_ats_review_title
@@ -120,6 +125,8 @@ internal fun PromptItem(
       bottomStart = if (index == count - 1) outer else inner,
       bottomEnd = if (index == count - 1) outer else inner,
     )
+  val expandedState =
+    stringResource(if (open) Res.string.common_expanded else Res.string.common_collapsed)
   Surface(
     shape = shape,
     color = container,
@@ -128,9 +135,10 @@ internal fun PromptItem(
     Column {
       Row(
         Modifier.fillMaxWidth()
+          .semantics { stateDescription = expandedState }
           .clickable(
             interactionSource = interaction,
-            indication = null,
+            indication = LocalIndication.current,
             role = Role.Button,
           ) {
             onEvent(AiPromptsEvent.Toggle(prompt.id))

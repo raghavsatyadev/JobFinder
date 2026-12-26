@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
  * rolls when it really changes.
  */
 @Composable
-fun animateCountFrom(from: Int, target: Int): Int {
-  val delta by animateCountUp(target - from)
+fun animateCountFrom(from: Int, target: Int, start: Boolean = true): Int {
+  val delta by animateCountUp(target - from, start = start)
   return from + delta.roundToInt()
 }

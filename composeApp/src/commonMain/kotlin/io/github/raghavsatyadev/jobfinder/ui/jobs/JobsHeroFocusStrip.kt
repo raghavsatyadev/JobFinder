@@ -17,7 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.motion.animateCountUp
 import io.github.raghavsatyadev.appkit.motion.flyTarget
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
@@ -35,9 +34,9 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_applied
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_matches
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_saved
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
+import io.github.raghavsatyadev.jobfinder.ui.components.animateCountFrom
 import io.github.raghavsatyadev.jobfinder.ui.components.label
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -52,8 +51,10 @@ internal fun HeroFocusStrip(state: JobsListUiState, onSelect: (JobStatus?) -> Un
   val appliedCount = state.counts[JobStatus.APPLIED] ?: 0
   val isSecondaryView =
     !state.starred && state.status != JobStatus.NEW && state.status != JobStatus.APPLIED
+  val first = remember { appliedCount }
   // Held while a token flies, so the figure changes when it lands.
-  val shownApplied by animateCountUp(appliedCount, start = LocalAppliedFlights.current.inAir == 0)
+  val shownApplied =
+    animateCountFrom(first, appliedCount, start = LocalAppliedFlights.current.inAir == 0)
 
   FlowRow(
     modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
@@ -75,7 +76,7 @@ internal fun HeroFocusStrip(state: JobsListUiState, onSelect: (JobStatus?) -> Un
     )
     HeroFocusChip(
       selected = !state.starred && state.status == JobStatus.APPLIED,
-      label = if (appliedCount > 0) "$appliedBase (${shownApplied.roundToInt()})" else appliedBase,
+      label = if (shownApplied > 0) "$appliedBase ($shownApplied)" else appliedBase,
       onClick = { onSelect(JobStatus.APPLIED) },
       modifier = Modifier.flyTarget(AppliedFlight.TARGET),
     )

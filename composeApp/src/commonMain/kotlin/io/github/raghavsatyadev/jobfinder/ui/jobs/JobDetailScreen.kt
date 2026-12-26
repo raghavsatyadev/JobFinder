@@ -68,6 +68,8 @@ import io.github.raghavsatyadev.jobfinder.ui.components.stale
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.translate.TranslationBar
 import io.github.raghavsatyadev.jobfinder.ui.translate.shownTranslation
+import kotlinx.coroutines.Job as CoroutineJob
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.koinInject
@@ -98,6 +100,7 @@ fun JobDetailView(jobId: Long, preview: Job?, onClose: () -> Unit) {
   // Mark applied is gone once the job is applied, so where it was is read at the tap.
   var appliedFrom by remember { mutableStateOf<Offset?>(null) }
   LaunchedEffect(viewModel) {
+    var snackbarJob: CoroutineJob? = null
     viewModel.effects.collect { effect ->
       when (effect) {
         JobDetailEffect.Close -> close()
@@ -107,7 +110,10 @@ fun JobDetailView(jobId: Long, preview: Job?, onClose: () -> Unit) {
             flights.launch(fly, appliedFrom)
             appliedFrom = null
           }
-          effect.message.text()?.let { snackbar.showSnackbar(it) }
+          effect.message.text()?.let { message ->
+            snackbarJob?.cancel()
+            snackbarJob = launch { snackbar.showSnackbar(message) }
+          }
         }
       }
     }

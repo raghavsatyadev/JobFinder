@@ -23,6 +23,8 @@
     <string name="common_save">Save</string>
     <string name="common_delete">Delete</string>
     <string name="common_close">Close</string>
+    <string name="common_expanded">Expanded</string>
+    <string name="common_collapsed">Collapsed</string>
     <string name="common_stale">Showing older data</string>
     <string name="common_error_generic">Something went wrong. Check that the desktop app is running and try again.</string>
 </resources>

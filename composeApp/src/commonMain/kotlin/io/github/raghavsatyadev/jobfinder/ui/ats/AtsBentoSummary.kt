@@ -1,5 +1,8 @@
 package io.github.raghavsatyadev.jobfinder.ui.ats
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,10 +42,11 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_overall
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsReview
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordMatch
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
-import io.github.raghavsatyadev.jobfinder.ui.components.animateCountFrom
 import io.github.raghavsatyadev.jobfinder.ui.components.luminousLayeredBackdrop
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
+import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 /** The match each job's summary last showed, so a new review counts from the old figure. */
@@ -64,7 +69,20 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
   // even when the review card was gone while the new review was written.
   val firstMatch = remember(review.jobId) { lastShownMatch[review.jobId] ?: summary.atsMatch }
   SideEffect { lastShownMatch[review.jobId] = summary.atsMatch }
-  val shownMatch = animateCountFrom(firstMatch, summary.atsMatch)
+  val enabled = animationsEnabled()
+  val anim = remember(review.jobId) { Animatable(firstMatch.toFloat()) }
+  LaunchedEffect(anim, summary.atsMatch, enabled) {
+    if (!enabled) {
+      anim.snapTo(summary.atsMatch.toFloat())
+    } else {
+      anim.animateTo(
+        targetValue = summary.atsMatch.toFloat(),
+        animationSpec =
+          spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+      )
+    }
+  }
+  val shownMatch = anim.value.roundToInt()
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     // Hero verdict tile with translucent "1 + 1 = 3" hue-shifted layering

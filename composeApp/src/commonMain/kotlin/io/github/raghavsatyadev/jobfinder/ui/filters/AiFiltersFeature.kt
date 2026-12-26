@@ -12,6 +12,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,13 +54,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.jobfinder.resources.Res
+import io.github.raghavsatyadev.jobfinder.resources.common_collapsed
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
+import io.github.raghavsatyadev.jobfinder.resources.common_expanded
 import io.github.raghavsatyadev.jobfinder.resources.filters_companies_intro
 import io.github.raghavsatyadev.jobfinder.resources.filters_companies_title
 import io.github.raghavsatyadev.jobfinder.resources.filters_intro
@@ -319,6 +323,8 @@ private fun FilterPromptItem(state: AiFiltersUiState, onEvent: (AiFiltersEvent) 
       animationSpec = motion.fastEffectsSpec(),
       label = "filter prompt row",
     )
+  val expandedState =
+    stringResource(if (open) Res.string.common_expanded else Res.string.common_collapsed)
   Surface(
     shape = MaterialTheme.shapes.medium,
     color = container,
@@ -327,9 +333,10 @@ private fun FilterPromptItem(state: AiFiltersUiState, onEvent: (AiFiltersEvent) 
     Column {
       Row(
         Modifier.fillMaxWidth()
+          .semantics { stateDescription = expandedState }
           .clickable(
             interactionSource = interaction,
-            indication = null,
+            indication = LocalIndication.current,
             role = Role.Button,
           ) {
             open = !open
