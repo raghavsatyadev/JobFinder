@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -222,30 +223,40 @@ internal fun SaveBar(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit)
       modifier =
         Modifier.widthIn(max = 820.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-      Row(
+      // The buttons drop under the note when large text leaves it too little room.
+      val noteWidth = 80.dp * LocalDensity.current.fontScale
+      FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
       ) {
         Text(
           stringResource(Res.string.filters_unsaved),
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSecondaryContainer,
-          modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+          modifier =
+            Modifier.weight(1f).widthIn(min = noteWidth).semantics {
+              liveRegion = LiveRegionMode.Polite
+            },
         )
-        TextButton(onClick = { onEvent(AiFiltersEvent.Discard) }, enabled = !state.saving) {
-          Text(stringResource(Res.string.filters_discard))
-        }
-        Button(
-          onClick = { onEvent(AiFiltersEvent.Save) },
-          enabled = state.canSave,
-          shapes = ButtonDefaults.shapes(),
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          if (state.saving) {
-            LoadingIndicator(Modifier.size(ButtonDefaults.IconSize))
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+          TextButton(onClick = { onEvent(AiFiltersEvent.Discard) }, enabled = !state.saving) {
+            Text(stringResource(Res.string.filters_discard))
           }
-          Text(stringResource(Res.string.filters_save))
+          Button(
+            onClick = { onEvent(AiFiltersEvent.Save) },
+            enabled = state.canSave,
+            shapes = ButtonDefaults.shapes(),
+          ) {
+            if (state.saving) {
+              LoadingIndicator(Modifier.size(ButtonDefaults.IconSize))
+              Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            }
+            Text(stringResource(Res.string.filters_save))
+          }
         }
       }
     }

@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -35,12 +36,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -288,6 +291,8 @@ internal fun Tabs(selected: AddTab, onSelect: (AddTab) -> Unit) {
       AddTab.HUGGING_FACE to Res.string.models_tab_hf,
       AddTab.LINK to Res.string.models_tab_link,
     )
+  // Large text needs the whole tab width, or "Hugging" splits on a narrow phone.
+  val sidePadding = if (LocalDensity.current.fontScale > 1f) 0.dp else 4.dp
   // Secondary tabs: they switch views inside this section, below the screen's own level.
   SecondaryTabRow(
     selectedTabIndex = tabs.indexOfFirst { it.first == selected }.coerceAtLeast(0),
@@ -297,10 +302,21 @@ internal fun Tabs(selected: AddTab, onSelect: (AddTab) -> Unit) {
       Tab(
         selected = tab == selected,
         onClick = { onSelect(tab) },
-        text = { Text(stringResource(label), maxLines = 1) },
         selectedContentColor = MaterialTheme.colorScheme.primary,
         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+      ) {
+        // No side padding, unlike Tab(text): a third of the dialog is narrow for "Hugging Face".
+        Box(
+          Modifier.heightIn(min = 48.dp).padding(horizontal = sidePadding),
+          contentAlignment = Alignment.Center,
+        ) {
+          Text(
+            stringResource(label),
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center,
+          )
+        }
+      }
     }
   }
 }

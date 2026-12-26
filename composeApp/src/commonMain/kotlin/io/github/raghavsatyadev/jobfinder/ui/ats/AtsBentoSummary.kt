@@ -6,6 +6,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -94,12 +95,15 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
           .padding(16.dp)
     ) {
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(
+        FlowRow(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+          itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-          StatusPill(stringResource(verdict.label), verdict.tone)
+          Box(Modifier.padding(end = 8.dp)) {
+            StatusPill(stringResource(verdict.label), verdict.tone)
+          }
           Text(
             stringResource(Res.string.ats_overall, oneDecimal(summary.overall)),
             style = MaterialTheme.typography.headlineSmall,

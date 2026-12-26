@@ -370,8 +370,8 @@ private fun MenuRow(section: SettingsSection, chosen: Boolean, onOpen: (Settings
       leadingContent = {
         Surface(
           shape = CircleShape,
-          color = if (chosen) colors.primaryContainer else colors.secondaryContainer,
-          contentColor = if (chosen) colors.onPrimaryContainer else colors.onSecondaryContainer,
+          color = colors.primaryContainer,
+          contentColor = colors.onPrimaryContainer,
           modifier = Modifier.size(40.dp),
         ) {
           Box(contentAlignment = Alignment.Center) {

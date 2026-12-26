@@ -107,7 +107,8 @@ internal fun LinksToolbar(
     OutlinedTextField(
       value = view.query,
       onValueChange = { onChange(view.copy(query = it)) },
-      placeholder = { Text(stringResource(Res.string.links_view_search), maxLines = 1) },
+      // No line limit: large text wraps the placeholder instead of cutting it.
+      placeholder = { Text(stringResource(Res.string.links_view_search)) },
       leadingIcon = {
         Icon(vectorResource(Res.drawable.ic_search_filled), contentDescription = null)
       },
