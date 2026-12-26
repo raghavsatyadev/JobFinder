@@ -1,7 +1,7 @@
 /* Material 3 Expressive look, in JobFinder's Royal Indigo + Warm Ochre-Gold scheme. */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --primary: #3b4cca;
   --on-primary: #ffffff;
   --primary-container: #dfe1ff;
@@ -31,32 +31,31 @@
   font-variation-settings: 'opsz' 16, 'ROND' 15, 'GRAD' var(--font-grad);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary: #bac3ff;
-    --on-primary: #0a1d8f;
-    --primary-container: #2839b0;
-    --on-primary-container: #e2e6ff;
-    --secondary: #c9c1e2;
-    --secondary-container: #3d3856;
-    --on-secondary-container: #e8e1ff;
-    --tertiary: #ffd07b;
-    --tertiary-container: #4a3410;
-    --on-tertiary-container: #ffe0b2;
-    --surface: #12141e;
-    --surface-lowest: #0d0f17;
-    --surface-low: #181b27;
-    --surface-high: #242838;
-    --surface-highest: #2a2f42;
-    --on-surface: #e5e6f0;
-    --on-surface-variant: #c4c6d6;
-    --outline: #8e90a2;
-    --outline-variant: #434658;
-    --ok: #78d892;
-    --warn: #ffd07b;
-    --bad: #ffb4ab;
-    --font-grad: -25;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: #bac3ff;
+  --on-primary: #0a1d8f;
+  --primary-container: #2839b0;
+  --on-primary-container: #e2e6ff;
+  --secondary: #c9c1e2;
+  --secondary-container: #3d3856;
+  --on-secondary-container: #e8e1ff;
+  --tertiary: #ffd07b;
+  --tertiary-container: #4a3410;
+  --on-tertiary-container: #ffe0b2;
+  --surface: #12141e;
+  --surface-lowest: #0d0f17;
+  --surface-low: #181b27;
+  --surface-high: #242838;
+  --surface-highest: #2a2f42;
+  --on-surface: #e5e6f0;
+  --on-surface-variant: #c4c6d6;
+  --outline: #8e90a2;
+  --outline-variant: #434658;
+  --ok: #78d892;
+  --warn: #ffd07b;
+  --bad: #ffb4ab;
+  --font-grad: -25;
 }
 
 * {

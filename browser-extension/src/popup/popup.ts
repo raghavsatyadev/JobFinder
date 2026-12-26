@@ -1,5 +1,6 @@
 // Toolbar popup: connection state, the current tab's job, and the switch for the current site.
 import { initAutoReconnectSwitch } from '../shared/autoReconnect';
+import { applyTheme, getTheme, onThemeChange } from '../shared/settings';
 import { isSiteOn, siteForUrl, turnSiteOff, turnSiteOn } from '../shared/sites';
 import { getConnection, getTabJob, onConnectionChange, onTabJobChange, type ConnectionInfo, type TabJob } from '../shared/state';
 import { renderStatus } from '../shared/statusText';
@@ -21,6 +22,9 @@ const autofill = byId<HTMLButtonElement>('autofill');
 const autofillResult = byId('autofill-result');
 
 async function init(): Promise<void> {
+  applyTheme(await getTheme());
+  onThemeChange((theme) => applyTheme(theme));
+
   const showConnection = (info: ConnectionInfo) => {
     renderStatus(status, info);
     const hideAuto = info.state === 'off' || info.state === 'host_not_installed' || info.state === 'forbidden';

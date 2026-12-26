@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -307,7 +308,7 @@ private fun ProviderRow(
         .selectable(
           selected = selected,
           interactionSource = interaction,
-          indication = null,
+          indication = LocalIndication.current,
           enabled = enabled,
           role = Role.RadioButton,
           onClick = onClick,

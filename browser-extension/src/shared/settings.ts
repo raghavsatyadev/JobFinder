@@ -91,3 +91,28 @@ export function setProbePort(port: number): Promise<void> {
   if (!Number.isInteger(port) || port < 1 || port > 65535) return Promise.resolve();
   return chrome.storage.local.set({ [PROBE_PORT_KEY]: port });
 }
+
+export type ThemeMode = 'light' | 'dark';
+const THEME_KEY = 'theme';
+
+export async function getTheme(): Promise<ThemeMode> {
+  const got = await chrome.storage.local.get(THEME_KEY);
+  return got[THEME_KEY] === 'dark' ? 'dark' : 'light';
+}
+
+export function setTheme(theme: ThemeMode): Promise<void> {
+  return chrome.storage.local.set({ [THEME_KEY]: theme });
+}
+
+export function onThemeChange(listener: (theme: ThemeMode) => void): void {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    const change = changes[THEME_KEY];
+    if (area === 'local' && change) listener(change.newValue === 'dark' ? 'dark' : 'light');
+  });
+}
+
+export function applyTheme(theme: ThemeMode, doc: Document = document): void {
+  doc.documentElement.dataset.theme = theme;
+  const meta = doc.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (meta) meta.content = theme;
+}

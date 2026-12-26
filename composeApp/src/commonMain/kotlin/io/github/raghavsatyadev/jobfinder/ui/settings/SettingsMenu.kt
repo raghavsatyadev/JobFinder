@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -387,7 +388,11 @@ private fun MenuRow(section: SettingsSection, chosen: Boolean, onOpen: (Settings
       },
       colors = ListItemDefaults.colors(containerColor = Color.Transparent),
       modifier =
-        Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button) {
+        Modifier.clickable(
+          interactionSource = interaction,
+          indication = LocalIndication.current,
+          role = Role.Button,
+        ) {
           onOpen(section)
         },
     )

@@ -2,7 +2,7 @@
 // their results. Lives in a shadow root so the page's styles never reach it. Nothing goes into a
 // field until the user presses Insert, and nothing is ever submitted.
 import { describeAutofill, describeProblem } from '../shared/formText';
-import { areFieldButtonsOn } from '../shared/settings';
+import { areFieldButtonsOn, getTheme, onThemeChange, type ThemeMode } from '../shared/settings';
 import type { AutofillResult, DraftResult, UiRequest } from '../shared/ui-messages';
 import { describeControl, fillControl, isControl, typeOf, type Control } from './fields';
 
@@ -15,7 +15,7 @@ const DRAFT_MAX_ROWS = 12;
 const DRAFT_CHARS_PER_ROW = 60;
 
 const STYLE = `
-:host { all: initial; position: fixed; z-index: 2147483647; font: 13px/1.4 'Google Sans Flex', 'Google Sans', system-ui, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
+:host { all: initial; position: fixed; z-index: 2147483647; color-scheme: light; font: 13px/1.4 'Google Sans Flex', 'Google Sans', system-ui, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
 .box { color: #1a1b23; background: #faf9f5; border: 1px solid #c7c5d3; border-radius: 14px; box-shadow: 0 2px 8px rgba(18,20,30,.14); padding: 4px; max-width: 360px; }
 .row { display: flex; gap: 4px; }
 button { font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: #dfe1ff; color: #142288; }
@@ -27,14 +27,13 @@ button.plain { background: transparent; color: #3b4cca; }
 .box.wide { box-sizing: border-box; max-width: none; }
 textarea { box-sizing: border-box; width: 100%; min-height: 72px; max-height: 50vh; font: inherit; border: 1px solid #c7c5d3; border-radius: 8px; padding: 6px; resize: vertical; color: inherit; background: transparent; }
 .error { color: #b3261e; }
-@media (prefers-color-scheme: dark) {
-  .box { color: #e5e6f0; background: #181b27; border-color: #434658; }
-  button { background: #2839b0; color: #e2e6ff; }
-  button:hover { background: #3447c8; }
-  button.plain { color: #bac3ff; background: transparent; }
-  textarea { border-color: #434658; }
-  .error { color: #ffb4ab; }
-}`;
+:host([data-theme='dark']) { color-scheme: dark; }
+:host([data-theme='dark']) .box { color: #e5e6f0; background: #181b27; border-color: #434658; }
+:host([data-theme='dark']) button { background: #2839b0; color: #e2e6ff; }
+:host([data-theme='dark']) button:hover { background: #3447c8; }
+:host([data-theme='dark']) button.plain { color: #bac3ff; background: transparent; }
+:host([data-theme='dark']) textarea { border-color: #434658; }
+:host([data-theme='dark']) .error { color: #ffb4ab; }`;
 
 export class FieldButtons {
   private host: HTMLElement | null = null;
@@ -45,8 +44,15 @@ export class FieldButtons {
   private hideTimer: ReturnType<typeof setTimeout> | undefined;
   /** The field the box just handed the focus back to: no new box for that focus. */
   private returning: Control | null = null;
+  private theme: ThemeMode = 'light';
+  private themeReady = false;
 
   attach(doc: Document): void {
+    if (!this.themeReady) {
+      this.themeReady = true;
+      void getTheme().then((theme) => this.setTheme(theme));
+      onThemeChange((theme) => this.setTheme(theme));
+    }
     doc.addEventListener('focusin', (e) => void this.onFocus(e.target), true);
     doc.addEventListener('focusout', (e) => this.onBlur(e.target), true);
     doc.addEventListener('keydown', (e) => {
@@ -92,6 +98,7 @@ export class FieldButtons {
     this.host?.remove();
     const host = doc.createElement('jobfinder-helper');
     host.setAttribute('data-jobfinder', 'buttons');
+    host.dataset.theme = this.theme;
     const root = host.attachShadow({ mode: 'open' });
     const style = doc.createElement('style');
     style.textContent = STYLE;
@@ -103,6 +110,11 @@ export class FieldButtons {
     parent.append(host);
     this.host = host;
     this.root = root;
+  }
+
+  private setTheme(theme: ThemeMode): void {
+    this.theme = theme;
+    if (this.host) this.host.dataset.theme = theme;
   }
 
   private hide(refocus: boolean): void {

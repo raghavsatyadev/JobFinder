@@ -1,13 +1,17 @@
 // Options page: connection switch and test, per-site switches, form answers, fallback reader permission.
 import { initAutoReconnectSwitch } from '../shared/autoReconnect';
 import {
+  applyTheme,
   areFieldButtonsOn,
   getSites,
+  getTheme,
   isBridgeEnabled,
   isRecordingAnswers,
+  onThemeChange,
   setBridgeEnabled,
   setFieldButtonsOn,
   setRecordingAnswers,
+  setTheme,
 } from '../shared/settings';
 import {
   ALL_URLS,
@@ -125,6 +129,22 @@ async function initForms(): Promise<void> {
   buttons.addEventListener('change', () => void setFieldButtonsOn(buttons.checked));
 }
 
+async function initTheme(): Promise<void> {
+  const toggle = byId<HTMLInputElement>('theme-toggle');
+  const sync = (theme: 'light' | 'dark') => {
+    applyTheme(theme);
+    toggle.checked = theme === 'dark';
+  };
+  sync(await getTheme());
+  onThemeChange(sync);
+  toggle.addEventListener('change', () => {
+    const theme = toggle.checked ? 'dark' : 'light';
+    applyTheme(theme);
+    void setTheme(theme);
+  });
+}
+
+void initTheme();
 void initConnection();
 void initForms();
 void initSites();
