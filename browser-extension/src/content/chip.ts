@@ -20,7 +20,7 @@ const STYLE = `
 .row { display: flex; gap: 4px; }
 button { font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: #dfe1ff; color: #142288; }
 button:hover { background: #ccd1ff; }
-button:focus-visible { outline: 2px solid #3b4cca; outline-offset: 1px; }
+button:focus-visible, textarea:focus-visible { outline: 2px solid #3b4cca; outline-offset: 1px; }
 button.plain { background: transparent; color: #3b4cca; }
 .panel { padding: 6px 4px 2px; }
 .panel p { margin: 0 0 6px; }
@@ -33,6 +33,7 @@ textarea { box-sizing: border-box; width: 100%; min-height: 72px; max-height: 50
 :host([data-theme='dark']) button:hover { background: #3447c8; }
 :host([data-theme='dark']) button.plain { color: #bac3ff; background: transparent; }
 :host([data-theme='dark']) textarea { border-color: #434658; }
+:host([data-theme='dark']) :is(button, textarea):focus-visible { outline-color: #bac3ff; }
 :host([data-theme='dark']) .error { color: #ffb4ab; }`;
 
 export class FieldButtons {

@@ -13,6 +13,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -43,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -357,24 +359,45 @@ private fun Scores(review: AtsReview) {
       Res.string.ats_score_trajectory to s.trajectory,
     )
   CollapsibleAtsCard(stringResource(Res.string.ats_scores_title)) {
-    rows.forEach { (label, value) ->
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-          stringResource(label),
-          style = MaterialTheme.typography.bodyMedium,
-          modifier = Modifier.width(168.dp),
-        )
-        LinearProgressIndicator(
-          progress = { (value / 10).toFloat() },
-          modifier = Modifier.weight(1f),
-          drawStopIndicator = {},
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(
-          stringResource(Res.string.ats_score_value, oneDecimal(value)),
-          style = MaterialTheme.typography.labelLarge,
-        )
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+      // On a narrow or large-text screen a label column would leave no room for the bar.
+      val stacked = maxWidth < 420.dp || LocalDensity.current.fontScale > 1.25f
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rows.forEach { (label, value) -> ScoreRow(stringResource(label), value, stacked) }
       }
+    }
+  }
+}
+
+@Composable
+private fun ScoreRow(label: String, value: Double, stacked: Boolean) {
+  val score = stringResource(Res.string.ats_score_value, oneDecimal(value))
+  if (stacked) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(score, style = MaterialTheme.typography.labelLarge)
+      }
+      LinearProgressIndicator(
+        progress = { (value / 10).toFloat() },
+        modifier = Modifier.fillMaxWidth(),
+        drawStopIndicator = {},
+      )
+    }
+  } else {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        label,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.weight(0.45f),
+      )
+      LinearProgressIndicator(
+        progress = { (value / 10).toFloat() },
+        modifier = Modifier.weight(0.55f),
+        drawStopIndicator = {},
+      )
+      Spacer(Modifier.width(12.dp))
+      Text(score, style = MaterialTheme.typography.labelLarge)
     }
   }
 }

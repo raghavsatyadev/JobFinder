@@ -1,5 +1,8 @@
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,7 +20,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -34,9 +41,10 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_applied
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_matches
 import io.github.raghavsatyadev.jobfinder.resources.jobs_hero_tab_saved
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
-import io.github.raghavsatyadev.jobfinder.ui.components.animateCountFrom
 import io.github.raghavsatyadev.jobfinder.ui.components.label
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
+import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -51,10 +59,26 @@ internal fun HeroFocusStrip(state: JobsListUiState, onSelect: (JobStatus?) -> Un
   val appliedCount = state.counts[JobStatus.APPLIED] ?: 0
   val isSecondaryView =
     !state.starred && state.status != JobStatus.NEW && state.status != JobStatus.APPLIED
-  val first = remember { appliedCount }
+  // The counts load after the screen, so the first real figure is shown as is, not rolled up.
+  val countsReady = state.counts.isNotEmpty() || (!state.loading && !state.failed)
+  var seeded by remember { mutableStateOf(false) }
+  val applied = remember { Animatable(appliedCount.toFloat()) }
+  val animate = animationsEnabled()
   // Held while a token flies, so the figure changes when it lands.
-  val shownApplied =
-    animateCountFrom(first, appliedCount, start = LocalAppliedFlights.current.inAir == 0)
+  val landed = LocalAppliedFlights.current.inAir == 0
+  LaunchedEffect(countsReady, appliedCount, landed, animate) {
+    if (!countsReady) return@LaunchedEffect
+    if (!seeded || !animate) {
+      applied.snapTo(appliedCount.toFloat())
+      seeded = true
+    } else if (landed) {
+      applied.animateTo(
+        appliedCount.toFloat(),
+        spring(stiffness = Spring.StiffnessLow, visibilityThreshold = 0.5f),
+      )
+    }
+  }
+  val shownApplied = if (seeded) applied.value.roundToInt() else appliedCount
 
   FlowRow(
     modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
