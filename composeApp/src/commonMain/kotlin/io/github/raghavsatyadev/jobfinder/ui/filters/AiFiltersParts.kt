@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -219,16 +220,17 @@ internal fun SaveBar(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit)
     Surface(
       color = MaterialTheme.colorScheme.secondaryContainer,
       contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-      shape = MaterialTheme.shapes.extraLarge,
+      shape = MaterialTheme.shapes.large,
       modifier =
         Modifier.widthIn(max = 820.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-      // The buttons drop under the note when large text leaves it too little room.
-      val noteWidth = 80.dp * LocalDensity.current.fontScale
+      // Buttons wrap below the note (and onto separate lines if needed) when space is tight.
+      val noteWidth = 100.dp * LocalDensity.current.fontScale
       FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
       ) {
         Text(
           stringResource(Res.string.filters_unsaved),
@@ -239,9 +241,10 @@ internal fun SaveBar(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit)
               liveRegion = LiveRegionMode.Polite
             },
         )
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+          itemVerticalAlignment = Alignment.CenterVertically,
         ) {
           TextButton(onClick = { onEvent(AiFiltersEvent.Discard) }, enabled = !state.saving) {
             Text(stringResource(Res.string.filters_discard))
@@ -264,4 +267,5 @@ internal fun SaveBar(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit)
 }
 
 /** The room the floating save bar takes over the end of the form. */
-internal val SaveBarSpace = 80.dp
+@Composable
+internal fun saveBarSpace(): Dp = 84.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)

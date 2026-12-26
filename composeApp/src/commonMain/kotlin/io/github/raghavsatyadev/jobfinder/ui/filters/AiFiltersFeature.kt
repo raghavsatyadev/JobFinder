@@ -265,7 +265,7 @@ private fun Form(
         .fillMaxWidth()
         .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + scrollBottom())
         // The save bar floats over the end of the form while it shows.
-        .padding(bottom = if (state.dirty) SaveBarSpace else 0.dp),
+        .padding(bottom = if (state.dirty) saveBarSpace() else 0.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       if (LocalComputerOffline.current) {
