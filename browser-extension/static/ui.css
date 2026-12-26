@@ -58,24 +58,9 @@
   --font-grad: -25;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--surface);
-  color: var(--on-surface);
-  accent-color: var(--primary);
-}
-
-h1,
-h2,
-p,
-dl,
-dd {
-  margin: 0;
-}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--on-surface); accent-color: var(--primary); }
+h1, h2, p, dl, dd { margin: 0; overflow-wrap: anywhere; }
 
 h1 {
   letter-spacing: -0.02em;
@@ -102,41 +87,15 @@ kbd,
   font-feature-settings: 'tnum';
 }
 
-.hint {
-  color: var(--on-surface-variant);
-}
-
-[hidden] {
-  display: none !important;
-}
-
-/* ---------- Header ---------- */
-
-.app-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.app-bar img {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-}
-
-/* ---------- Cards ---------- */
-
-section {
-  background: var(--surface-low);
-  border-radius: 24px;
-  padding: 16px 20px;
-}
-
-/* ---------- Connection status ---------- */
+.hint { color: var(--on-surface-variant); }
+[hidden] { display: none !important; }
+.app-bar { display: flex; align-items: center; gap: 12px; }
+.app-bar img { flex: none; width: 40px; height: 40px; border-radius: 12px; }
+section { min-width: 0; background: var(--surface-low); border-radius: 24px; padding: 16px 20px; }
 
 .status {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 12px minmax(0, 1fr);
   column-gap: 12px;
   align-items: center;
   padding: 12px 16px;
@@ -162,50 +121,32 @@ section {
 .status .download {
   grid-column: 2;
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: 100%;
+  min-height: 40px;
   margin-top: 8px;
-  padding: 8px 16px;
+  padding: 10px 16px;
   border-radius: 20px;
   background: var(--primary);
   color: var(--on-primary, #fff);
   font-weight: 600;
+  line-height: 1.25;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-.status .download[hidden] {
-  display: none;
-}
-
-.dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--outline);
-}
-
-.status[data-state='connected'] {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.status[data-state='connected'] .dot {
-  background: var(--ok);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent);
-}
-
-.status[data-state='app_not_running'] .dot {
-  background: var(--warn);
-}
-
+.status .download[hidden] { display: none; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--outline); }
+.status[data-state='connected'] { background: var(--primary-container); color: var(--on-primary-container); }
+.status[data-state='connected'] .dot { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); }
+.status[data-state='app_not_running'] .dot { background: var(--warn); }
 .status[data-state='host_not_installed'] .dot,
-.status[data-state='forbidden'] .dot {
-  background: var(--bad);
-}
-
-/* The retry button only matters when something is wrong. */
+.status[data-state='forbidden'] .dot { background: var(--bad); }
 .status[data-state='connected'] + #retry,
-.status[data-state='off'] + #retry {
-  display: none;
-}
+.status[data-state='off'] + #retry { display: none; }
 
 /* ---------- Buttons ---------- */
 
@@ -213,66 +154,31 @@ button {
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.25;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
   min-height: 40px;
-  padding: 0 20px;
+  max-width: 100%;
+  padding: 10px 20px;
   border: none;
   border-radius: 999px;
   background: var(--secondary-container);
   color: var(--on-secondary-container);
   cursor: pointer;
+  overflow-wrap: anywhere;
   transition: border-radius 150ms ease, background 150ms ease, filter 150ms ease;
 }
 
-button:hover {
-  filter: brightness(0.96);
-}
-
-button:active {
-  border-radius: 12px;
-}
-
-button.filled {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-button.text {
-  background: transparent;
-  color: var(--primary);
-  padding: 0 12px;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-button:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* ---------- Switch rows ---------- */
-
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 56px;
-  cursor: pointer;
-}
-
-.toggle span {
-  flex: 1;
-}
-
-.toggle input {
-  order: 2;
-}
+button:hover { filter: brightness(0.96); }
+button:active { border-radius: 12px; }
+button.filled { background: var(--primary); color: var(--on-primary); }
+button.text { background: transparent; color: var(--primary); padding: 10px 12px; }
+button:disabled { opacity: 0.5; cursor: default; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.toggle { display: flex; align-items: center; gap: 16px; min-height: 56px; padding-block: 4px; cursor: pointer; }
+.toggle span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toggle input { order: 2; }
 
 input[role='switch'] {
   appearance: none;
@@ -340,7 +246,7 @@ fieldset {
 
 dl {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 6px 16px;
   align-items: baseline;
 }
@@ -372,6 +278,7 @@ dd,
 
 body.popup main {
   width: 340px;
+  max-width: 100%;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -478,12 +385,17 @@ body.options .toggle {
 body.options button {
   font-size: 1rem;
   min-height: 48px;
-  padding: 0 24px;
+  padding: 10px 24px;
 }
 
 body.options .status {
   margin-bottom: 4px;
   font-size: 1.0625rem;
+}
+
+body.options .status .download {
+  min-height: 44px;
+  padding: 10px 20px;
 }
 
 body.options .status .hint {
@@ -496,4 +408,15 @@ body.options section > button {
 
 body.options #test-result {
   margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  body.options main { padding: 20px 12px 32px; columns: 1; }
+  body.options section { padding: 20px 16px; border-radius: 20px; }
+  body.options .app-bar img { width: 48px; height: 48px; border-radius: 14px; }
+  body.options h1 { font-size: min(2.25rem, 11vw); }
+  body.options h2 { font-size: min(1.5rem, 8.5vw); }
+  body.options .status { padding: 12px; }
+  body.options .status .hint,
+  body.options .status .download { grid-column: 1 / -1; }
 }
