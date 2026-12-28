@@ -43,7 +43,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.EcosystemApps
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_backup_filled
@@ -298,6 +300,15 @@ internal fun SettingsMenu(
         key(entry.section.name) { MenuRow(entry.section, entry.section == selected, onOpen) }
       }
       PrivacyPolicyLink()
+      val showReleaseDeck = entries.any { it.section == SettingsSection.UPDATES }
+      RelatedAppsSection(
+        apps =
+          listOfNotNull(
+            EcosystemApps.DeskDeck,
+            EcosystemApps.GrammarFix,
+            EcosystemApps.ReleaseDeck.takeIf { showReleaseDeck },
+          )
+      )
     }
   }
 }
