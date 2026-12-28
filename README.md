@@ -59,6 +59,8 @@ Help me install and set up JobFinder: https://github.com/raghavsatyadev/JobFinde
 2. First launch walks you through a short setup guide: on your computer, import your resume, check the local AI and sync server, and link your phone; on your phone, connect over Wi-Fi or QR code, or tap **Try with sample jobs** first.
 3. Follow the **[Get Started Guide](docs/guides/getting-started.md)** for details (about 5 minutes).
 
+Tip: you can keep JobFinder updated automatically from GitHub Releases with [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck).
+
 ---
 
 ## What It Does
@@ -188,6 +190,12 @@ On Windows, add `--no-daemon -Pkotlin.compiler.execution.strategy=in-process` to
 </details>
 
 ---
+
+## Related Projects
+
+- [DeskDeck](https://github.com/raghavsatyadev/DeskDeck): unlock your Windows PC and launch the JobFinder desktop server from your phone.
+- [GrammarFix](https://github.com/raghavsatyadev/GrammarFix): on-device text rewrite on Android for editing application answers.
+- [AppKit](https://github.com/raghavsatyadev/AppKit): shared Kotlin and Compose Multiplatform modules.
 
 ## Credits
 
