@@ -35,11 +35,11 @@ object SampleData {
 
   val sites: List<Site> =
     listOf(
-      site(1, "LinkedIn", "linkedin", "https://www.linkedin.com"),
-      site(2, "Indeed", "indeed", "https://www.indeed.com"),
-      site(3, "Remote OK", "remoteok", "https://remoteok.com"),
-      site(4, "We Work Remotely", "weworkremotely", "https://weworkremotely.com"),
-      site(5, "Dice", "dice", "https://www.dice.com"),
+      site(1, "TechBoard", "custom", "https://jobs.example.com"),
+      site(2, "Careers Hub", "custom", "https://careers.example.net"),
+      site(3, "Remote Jobs", "custom", "https://remote.example.org"),
+      site(4, "Startup Jobs", "custom", "https://startups.example.com"),
+      site(5, "Tech Jobs", "custom", "https://techjobs.example.dev"),
       site(6, "Custom", "custom", "https://"),
     )
 
@@ -47,7 +47,7 @@ object SampleData {
     listOf(
       Link(
         1,
-        "https://www.linkedin.com/jobs/search/?keywords=android",
+        "https://jobs.example.com/search?keywords=android",
         "Android, remote",
         1,
         NOW - 90 * 24 * HOUR,
@@ -56,8 +56,8 @@ object SampleData {
       ),
       Link(
         2,
-        "https://www.indeed.com/jobs?q=kotlin",
-        "Kotlin on Indeed",
+        "https://careers.example.net/jobs?q=kotlin",
+        "Kotlin on Careers Hub",
         2,
         NOW - 40 * 24 * HOUR,
         0,
@@ -65,8 +65,8 @@ object SampleData {
       ),
       Link(
         3,
-        "https://remoteok.com/remote-kotlin-jobs",
-        "Remote OK Kotlin",
+        "https://remote.example.org/remote-kotlin-jobs",
+        "Remote Kotlin",
         3,
         NOW - 10 * 24 * HOUR,
         4,
@@ -318,16 +318,7 @@ object SampleData {
             likes = listOf("Good learning and friendly seniors.", "Flexible hours."),
             dislikes = listOf("Slow appraisals."),
             url = "https://www.ambitionbox.com/reviews/northwind-reviews",
-          ),
-          CompanyRating(
-            source = InsightSource.GLASSDOOR,
-            rating = 4.1,
-            reviews = 862,
-            recommendPercent = 78,
-            categories =
-              listOf(CategoryRating("Work-life balance", 3.9), CategoryRating("Culture", 4.0)),
-            url = "https://www.glassdoor.co.in/Overview/Working-at-Northwind-EI_IE1.htm",
-          ),
+          )
         ),
       salary =
         SalaryRange(
