@@ -7,6 +7,7 @@
   journey: core
   driver: androidworld
   tier: smoke
+  showcase: true
   precondition: fresh_install
   target_surface: android
   destructive: true
