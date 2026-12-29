@@ -19,8 +19,8 @@ compileSdkMinor = "2"
 buildTools = "36.1.0"
 
 # App version
-versionCode = "73"
-versionName = "0.0.73"
+versionCode = "74"
+versionName = "0.0.74"
 
 # Plugins not in AppKit
 screenshot = "0.0.1-alpha16"
