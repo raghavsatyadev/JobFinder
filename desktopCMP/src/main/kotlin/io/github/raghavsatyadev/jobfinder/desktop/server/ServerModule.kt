@@ -247,6 +247,7 @@ fun serverModule(dataDir: File) = module {
           resumePdf = { koin.getOrNull<ResumePdfRepository>() },
           formAnswers = { koin.getOrNull<FormAnswersRepository>() },
           backups = { koin.getOrNull<BackupRepository>() },
+          notes = { koin.getOrNull<NotesRepository>() },
           automaticBackups = { koin.getOrNull<BackupService>()?.automaticBackups().orEmpty() },
           deviceKeys = { koin.getOrNull<DeviceBackupKeys>() },
           // Bound only in the app, not in the server-only module.

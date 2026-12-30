@@ -13,6 +13,7 @@ import io.github.raghavsatyadev.jobfinder.shared.repository.FormAnswersRepositor
 import io.github.raghavsatyadev.jobfinder.shared.repository.JobsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.LinksRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.MatchingRepository
+import io.github.raghavsatyadev.jobfinder.shared.repository.NotesRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.ResumePdfRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.SettingsRepository
 import io.github.raghavsatyadev.jobfinder.shared.repository.SitesRepository
@@ -47,6 +48,7 @@ class McpDependencies(
   val resumePdf: () -> ResumePdfRepository? = { null },
   val formAnswers: () -> FormAnswersRepository? = { null },
   val backups: () -> BackupRepository? = { null },
+  val notes: () -> NotesRepository? = { null },
   /** The automatic backups, newest first. */
   val automaticBackups: () -> List<Path> = { emptyList() },
   /** This computer's own backup key, which locks the files the backup tools write. */
@@ -76,6 +78,7 @@ object JobFinderMcp {
       instructions = INSTRUCTIONS,
       tools =
         McpStatusTools.tools(deps, help) +
+          McpJobTools.tools(deps) +
           McpSettingsTools.tools(deps) +
           McpSearchTools.tools(deps) +
           McpPromptTools.tools(deps) +
@@ -94,8 +97,8 @@ object JobFinderMcp {
 
   private val INSTRUCTIONS =
     """
-    JobFinder is a desktop app that checks the user's saved job searches for new jobs, filters them with an AI and scores the user's resume against each job. These tools change the user's real app.
-    Start with app_status and get_all_settings, then read the help topics (list_help_topics, read_help_topic) before setting something up. Every setting the user can edit in the app has a get and a set tool. Ask the user before deleting anything, importing a backup, rotating a token or adding or removing a local model, and never invent facts about the user: ask for skills, roles, locations and salary.
+    JobFinder is a desktop app that checks the user's saved job searches for new jobs, filters them with an AI and scores the user's resume against each job. These tools read the user's jobs and change the user's real app.
+    Start with app_status and get_all_settings, then read the help topics (list_help_topics, read_help_topic) before setting something up. Use list_jobs and search_jobs (paginated, without descriptions) to browse jobs, and get_job to read a job's full description. Every setting the user can edit in the app has a get and a set tool. Ask the user before deleting anything, importing a backup, rotating a token or adding or removing a local model, and never invent facts about the user: ask for skills, roles, locations and salary.
     Searches are scanned on the app's schedule (set_scan_schedule); there is no tool to start a scan. API keys, tokens, pairing codes and sign-in cookies are never shown.
     """
       .trimIndent()

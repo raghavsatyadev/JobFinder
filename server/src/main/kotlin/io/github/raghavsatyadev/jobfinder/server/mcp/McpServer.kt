@@ -327,6 +327,12 @@ object McpSchema {
     putJsonObject("items") { put("type", "string") }
   }
 
+  fun integers(description: String) = buildJsonObject {
+    put("type", "array")
+    put("description", description)
+    putJsonObject("items") { put("type", "integer") }
+  }
+
   fun any(description: String) = buildJsonObject {
     put("type", "object")
     put("description", description)
@@ -350,6 +356,12 @@ fun JsonObject.optBool(key: String): Boolean? =
 
 fun JsonObject.optStrings(key: String): List<String>? =
   (this[key] as? JsonArray)?.map { it.jsonPrimitive.content }
+
+fun JsonObject.optLongs(key: String): List<Long>? =
+  (this[key] as? JsonArray)?.map {
+    it.jsonPrimitive.content.toLongOrNull()
+      ?: throw McpToolError("\"$key\" must contain whole numbers.")
+  }
 
 fun JsonObject.obj(key: String): JsonObject =
   (this[key] as? JsonObject) ?: throw McpToolError("\"$key\" is required and must be an object.")
