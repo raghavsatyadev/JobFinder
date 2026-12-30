@@ -353,3 +353,5 @@ tasks.register<JavaExec>("resumePdfProbe") {
 
 // The Windows Store package of the release build (`packageMsix`).
 apply(from = "msix.gradle.kts")
+
+apply(from = "msi-ui.gradle.kts")
