@@ -55,7 +55,9 @@ data class AiUiState(
     AiSettings(
       provider,
       model.trim(),
-      baseUrl.trim().takeIf { provider == AiProvider.CUSTOM && it.isNotEmpty() },
+      baseUrl.trim().takeIf {
+        (provider == AiProvider.CUSTOM || provider == AiProvider.OLLAMA) && it.isNotEmpty()
+      },
     )
 }
 
@@ -73,6 +75,8 @@ sealed interface AiUiEvent {
   data object Test : AiUiEvent
 
   data object Save : AiUiEvent
+
+  data object Reload : AiUiEvent
 }
 
 /** Settings → AI model: local Ollama or an online provider with the user's own key. */
@@ -101,6 +105,17 @@ class AiModelViewModel(private val choice: AiChoice) : ViewModel() {
       AiUiEvent.RemoveKey -> save(key = "")
       AiUiEvent.Test -> test()
       AiUiEvent.Save -> save(key = _state.value.key.takeIf { it.isNotBlank() })
+      AiUiEvent.Reload -> reload()
+    }
+  }
+
+  private fun reload() {
+    viewModelScope.launch {
+      try {
+        show(choice.load())
+      } catch (e: CancellationException) {
+        throw e
+      } catch (_: Exception) {}
     }
   }
 

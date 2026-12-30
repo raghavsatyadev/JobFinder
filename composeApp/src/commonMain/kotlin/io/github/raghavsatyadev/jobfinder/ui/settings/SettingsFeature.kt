@@ -99,6 +99,7 @@ val settingsUiModule = module {
   viewModel { AiModelViewModel(get()) }
   viewModel { OnlineKeysViewModel(get()) }
   viewModel { LocalModelsViewModel(get()) }
+  viewModel { FastGpuViewModel(get()) }
   viewModel {
     BackupViewModel(
       getOrNull(),

@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.jobfinder.desktop.server
 
+import io.github.raghavsatyadev.jobfinder.desktop.models.DesktopFastGpuEngine
 import io.github.raghavsatyadev.jobfinder.desktop.models.DesktopLocalModels
 import io.github.raghavsatyadev.jobfinder.desktop.models.GgufDownload
 import io.github.raghavsatyadev.jobfinder.desktop.models.HttpOllamaModels
@@ -24,6 +25,7 @@ import io.github.raghavsatyadev.jobfinder.server.db.ServerDatabase
 import io.github.raghavsatyadev.jobfinder.server.parsing.custom.RoomAiUsageRecorder
 import io.github.raghavsatyadev.jobfinder.shared.model.AiTask
 import io.github.raghavsatyadev.jobfinder.shared.repository.AiPromptsRepository
+import io.github.raghavsatyadev.jobfinder.ui.platform.FastGpuEngine
 import io.github.raghavsatyadev.jobfinder.ui.platform.LocalModels
 import java.io.File
 import org.koin.dsl.bind
@@ -44,6 +46,12 @@ internal fun aiServerModule(dataDir: File) = module {
       checks = ModelCheckStore(dataDir.resolve(MODEL_CHECKS_FILE)),
     )
   }
+  single<FastGpuEngine> {
+    DesktopFastGpuEngine(dataDir, get(), PcProfiler(PowerShell())::profile)
+  } onClose
+    {
+      it?.close()
+    }
   // The online keys the user added and which model does which work.
   single {
     val db = get<ServerDatabase>()

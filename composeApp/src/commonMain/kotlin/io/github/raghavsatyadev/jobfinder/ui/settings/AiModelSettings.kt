@@ -78,6 +78,7 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_error_outline_filled
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProvider
 import io.github.raghavsatyadev.jobfinder.shared.model.AiSettings
 import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
+import io.github.raghavsatyadev.jobfinder.ui.platform.FastGpuEngine
 import io.github.raghavsatyadev.jobfinder.ui.platform.LocalModels
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
@@ -91,17 +92,33 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AiModelSettings() {
   val viewModel = koinViewModel<AiModelViewModel>()
   val state by viewModel.state.collectAsStateWithLifecycle()
-  val hasLocalModels = getKoin().getOrNull<LocalModels>() != null
+  val koin = getKoin()
+  val hasLocalModels = koin.getOrNull<LocalModels>() != null
+  val hasFastGpu = koin.getOrNull<FastGpuEngine>() != null
   AiModelContent(
     state,
     viewModel::onEvent,
     local =
-      if (hasLocalModels) {
+      if (hasLocalModels || hasFastGpu) {
         {
-          val models = koinViewModel<LocalModelsViewModel>()
-          val modelsState by models.state.collectAsStateWithLifecycle()
-          LocalModelsSection(modelsState, state.model, models::onEvent) {
-            viewModel.onEvent(AiUiEvent.SetModel(it))
+          Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (hasFastGpu) {
+              val fastGpu = koinViewModel<FastGpuViewModel>()
+              val fastGpuState by fastGpu.state.collectAsStateWithLifecycle()
+              FastGpuSection(
+                state = fastGpuState,
+                onEvent = { event ->
+                  fastGpu.onEvent(event) { viewModel.onEvent(AiUiEvent.Reload) }
+                },
+              )
+            }
+            if (hasLocalModels) {
+              val models = koinViewModel<LocalModelsViewModel>()
+              val modelsState by models.state.collectAsStateWithLifecycle()
+              LocalModelsSection(modelsState, state.model, models::onEvent) {
+                viewModel.onEvent(AiUiEvent.SetModel(it))
+              }
+            }
           }
         }
       } else null,

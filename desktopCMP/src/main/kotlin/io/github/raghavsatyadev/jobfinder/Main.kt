@@ -94,6 +94,7 @@ import io.github.raghavsatyadev.jobfinder.shared.repository.LinksRepository
 import io.github.raghavsatyadev.jobfinder.ui.navigation.TopLevel
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiProblems
 import io.github.raghavsatyadev.jobfinder.ui.platform.DesktopFeatures
+import io.github.raghavsatyadev.jobfinder.ui.platform.FastGpuEngine
 import io.github.raghavsatyadev.jobfinder.ui.platform.SetupAssistant
 import io.github.raghavsatyadev.jobfinder.ui.theme.AppTheme
 import io.github.raghavsatyadev.jobfinder.ui.theme.savedDarkTheme
@@ -230,6 +231,7 @@ private fun runApp(runtime: CefRuntime, lock: SingleInstanceLock, startHidden: B
     val mcpHost = koin.get<McpServerHost>().also { mcp = it }
     devScope.launch { mcpHost.start() }
     devScope.launch { runCatching { koin.get<CustomBoards>().splitCatchAll() } }
+    devScope.launch { runCatching { koin.get<FastGpuEngine>().ensureStartedIfEnabled() } }
     if (DevApprovals.enabled()) DevApprovals.start(devScope, pairing, restores)
   }
   try {

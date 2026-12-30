@@ -77,4 +77,28 @@
     <string name="models_failed_download">The download failed. Try again; it continues where it stopped.</string>
     <string name="models_failed_checksum">The file’s SHA-256 isn’t the one given, so it was deleted.</string>
     <string name="models_failed_register">Ollama couldn’t set up this model.</string>
+
+    <!-- Settings: AI model: fast local GPU mode (plain language) -->
+    <string name="fast_gpu_title">Speed up local AI</string>
+    <string name="fast_gpu_subtitle">Your graphics card (%1$s) can run JobFinder’s AI much faster and use less computer memory.</string>
+    <string name="fast_gpu_subtitle_generic">Your graphics card can run JobFinder’s AI much faster and use less computer memory.</string>
+    <string name="fast_gpu_mode_standard">Standard (Ollama)</string>
+    <string name="fast_gpu_mode_standard_desc">Simple setup, works on any computer. Uses more memory on large models.</string>
+    <string name="fast_gpu_mode_balanced">Fast GPU — Balanced</string>
+    <string name="fast_gpu_mode_balanced_desc">Up to 2.7× faster and frees ~20 GB of memory. One-time ~35 GB download.</string>
+    <string name="fast_gpu_mode_boost">Fast GPU — Boost current model</string>
+    <string name="fast_gpu_mode_boost_desc">Up to 2.2× faster using the model you already downloaded. No large download.</string>
+    <string name="fast_gpu_mode_accuracy">Fast GPU — Maximum accuracy</string>
+    <string name="fast_gpu_mode_accuracy_desc">Highest accuracy on complex job pages, still fast on 16 GB cards. ~39 GB download.</string>
+    <string name="fast_gpu_badge_recommended">Recommended</string>
+    <string name="fast_gpu_badge_ready">Ready on this PC</string>
+    <string name="fast_gpu_badge_running">Running</string>
+    <string name="fast_gpu_action_apply">Switch &amp; set up</string>
+    <string name="fast_gpu_action_start">Start fast engine</string>
+    <string name="fast_gpu_action_stop">Stop engine</string>
+    <string name="fast_gpu_progress_engine">Downloading the fast GPU engine…</string>
+    <string name="fast_gpu_progress_model">Downloading AI files… %1$s</string>
+    <string name="fast_gpu_progress_starting">Starting the fast GPU engine…</string>
+    <string name="fast_gpu_ready_notice">Fast GPU mode is ready and active.</string>
+    <string name="fast_gpu_standard_notice">Switched back to Standard (Ollama).</string>
 </resources>
