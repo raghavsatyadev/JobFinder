@@ -100,7 +100,7 @@ class AiKeyPool(
     val key = secret.trim()
     require(key.isNotEmpty()) { "The key is empty" }
     val found = provider ?: AiProvider.detect(key) ?: return AddKeyResult.UnknownProvider
-    if (models(found, baseUrl, key) == null && found != AiProvider.ANTHROPIC) {
+    if (models(found, baseUrl, key) == null) {
       return AddKeyResult.Refused
     }
     val tier = FreeAiCatalog.of(found)
