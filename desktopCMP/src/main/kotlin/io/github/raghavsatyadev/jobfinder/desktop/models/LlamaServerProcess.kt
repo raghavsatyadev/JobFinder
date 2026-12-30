@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.jobfinder.desktop.models
 
+import io.github.raghavsatyadev.jobfinder.server.ai.LlmClient
 import io.github.raghavsatyadev.jobfinder.ui.platform.FastGpuStatus
 import java.io.File
 import java.net.HttpURLConnection
@@ -40,8 +41,8 @@ internal class LlamaServerProcess(
   ) = mutex.withLock {
     stopLocked()
     withContext(Dispatchers.IO) {
-      // Free Ollama's jobfinder-qwen from VRAM before loading a 14-18 GB model.
-      runCatching { OllamaQuit.unloadModels() }
+      // Free all Ollama models (including idle nimble) so the fast GPU engine gets full VRAM.
+      runCatching { unloadAllOllamaModels() }
       logDir.mkdirs()
       val logFile = logDir.resolve("llama-server.log")
       val cmd = buildList {
@@ -112,6 +113,15 @@ internal class LlamaServerProcess(
     }
     stopLocked()
     throw IllegalStateException("The fast GPU engine did not become ready in time.")
+  }
+
+  private suspend fun unloadAllOllamaModels() {
+    LlmClient.defaultHttpClient().use { http ->
+      val ollama = HttpOllamaModels(http)
+      for (model in ollama.loaded().orEmpty()) {
+        runCatching { ollama.unload(model) }
+      }
+    }
   }
 
   private fun isHealthy(): Boolean = runCatching {
