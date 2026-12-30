@@ -25,6 +25,7 @@ itself.
 
 - **OpenCode CLI v2** with its free models. Install it, then turn it on in Settings > Free online AI.
 - **Hugging Face GGUF local models**: search, download, and run an accuracy check against your current local model.
+- **Faster local GPU server (`llama-server`):** On 16 GB VRAM GPUs, serving `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` (`IQ3_XXS` + `ngram-Q8_0`, `-ngl 99`) or your existing Ollama `qwen4` GGUF blob with `llama-server --moe-cache-fit` runs **2.2x–2.7x faster** than Ollama (`~127–159 tok/s` vs `~58–70 tok/s`) and saves ~20 GB of system RAM with `IQ3_XXS`. Start `llama-server` on `http://127.0.0.1:8080` with `--alias jobfinder-qwen:latest --jinja --reasoning-budget 0`, then set **Settings > AI > Base URL** to `http://127.0.0.1:8080/v1` (Provider: Ollama, Model: `jobfinder-qwen:latest`).
 
 ## Which AI does which work
 
