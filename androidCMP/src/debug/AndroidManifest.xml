@@ -5,6 +5,7 @@
     <!-- The self-updater (AppKit, DevDebug): installs the APK of a newer GitHub release. AppKit's
          :updater-android-installer brings its own FileProvider. GitDebug is disabled. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <application>
 
