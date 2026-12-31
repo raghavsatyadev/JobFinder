@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.onboarding
 
@@ -14,23 +14,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +31,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.doctor_fix_wifi
@@ -128,8 +124,9 @@ internal fun PhoneConnectStepBody(
 /** Sample mode has no pairing; leaving it restarts the app on the pairing screen. */
 @Composable
 private fun SampleModeCard(onExit: () -> Unit) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+  GlassPanel(
+    hue = EnergyHue.Gold,
+    glow = { 0.25f },
     shape = RoundedCornerShape(20.dp),
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -138,7 +135,7 @@ private fun SampleModeCard(onExit: () -> Unit) {
         text = stringResource(Res.string.onboarding_phone_sample_text),
         style = MaterialTheme.typography.bodyMedium,
       )
-      Button(onClick = onExit, shapes = ButtonDefaults.shapes()) {
+      EnergyButton(onClick = onExit, hue = EnergyHue.Gold) {
         Text(stringResource(Res.string.sample_banner_exit))
       }
     }
@@ -158,19 +155,15 @@ private fun ConnectedComputerCard(
       ((live.connectionChecks.isNotEmpty() && failedCheck == null) ||
         (live.connectionChecks.isEmpty() && live.phoneConnected))
 
-  Surface(
-    color =
-      when {
-        failedCheck != null -> colors.errorContainer
-        checksPassed -> colors.primaryContainer
-        else -> colors.surfaceContainerHigh
-      },
-    contentColor =
-      when {
-        failedCheck != null -> colors.onErrorContainer
-        checksPassed -> colors.onPrimaryContainer
-        else -> colors.onSurface
-      },
+  val cardHue =
+    when {
+      failedCheck != null -> EnergyHue.Coral
+      checksPassed -> EnergyHue.Emerald
+      else -> EnergyHue.Cobalt
+    }
+  GlassPanel(
+    hue = cardHue,
+    glow = { 0.3f },
     shape = RoundedCornerShape(20.dp),
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -180,11 +173,21 @@ private fun ConnectedComputerCard(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         when {
-          live.checkingConnection -> LoadingIndicator(Modifier.size(22.dp))
+          live.checkingConnection -> EnergyOpenRing(size = 22.dp, strokeWidth = 2.5.dp)
           failedCheck != null ->
-            Icon(vectorResource(Res.drawable.ic_error_outline_filled), null, Modifier.size(22.dp))
+            Icon(
+              vectorResource(Res.drawable.ic_error_outline_filled),
+              null,
+              Modifier.size(22.dp),
+              tint = colors.error,
+            )
           else ->
-            Icon(vectorResource(Res.drawable.ic_check_circle_filled), null, Modifier.size(22.dp))
+            Icon(
+              vectorResource(Res.drawable.ic_check_circle_filled),
+              null,
+              Modifier.size(22.dp),
+              tint = colors.primary,
+            )
         }
         Column(Modifier.weight(1f)) {
           Text(
@@ -197,7 +200,11 @@ private fun ConnectedComputerCard(
             fontWeight = FontWeight.SemiBold,
           )
           live.pairedAddress?.let { addr ->
-            Text(text = addr, style = MaterialTheme.typography.bodySmall)
+            Text(
+              text = addr,
+              style = MaterialTheme.typography.bodySmall,
+              color = colors.onSurfaceVariant,
+            )
           }
         }
       }
@@ -217,30 +224,29 @@ private fun ConnectedComputerCard(
     horizontalArrangement = Arrangement.spacedBy(10.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    FilledTonalButton(
+    EnergyButton(
       onClick = actions.onCheckPhoneConnection,
       enabled = !live.checkingConnection,
-      shapes = ButtonDefaults.shapes(),
     ) {
       Icon(
         vectorResource(Res.drawable.ic_refresh_filled),
         null,
-        Modifier.size(ButtonDefaults.IconSize),
+        Modifier.size(18.dp),
       )
       Text(
         stringResource(Res.string.onboarding_phone_test_connection),
-        Modifier.padding(start = ButtonDefaults.IconSpacing),
+        Modifier.padding(start = 8.dp),
       )
     }
     if (
       failedCheck?.problem == DoctorProblem.WIFI_OFF ||
         failedCheck?.problem == DoctorProblem.OTHER_NETWORK
     ) {
-      OutlinedButton(onClick = actions.onOpenWifiSettings, shapes = ButtonDefaults.shapes()) {
+      EnergySecondaryButton(onClick = actions.onOpenWifiSettings) {
         Text(stringResource(Res.string.doctor_fix_wifi))
       }
     }
-    OutlinedButton(onClick = onSwitch, shapes = ButtonDefaults.shapes()) {
+    EnergySecondaryButton(onClick = onSwitch) {
       Text(stringResource(Res.string.onboarding_phone_switch_computer))
     }
   }
@@ -249,8 +255,9 @@ private fun ConnectedComputerCard(
 @Composable
 private fun ApprovalPendingCard(code: String, onCancel: () -> Unit) {
   val colors = MaterialTheme.colorScheme
-  Surface(
-    color = colors.surfaceContainerHigh,
+  GlassPanel(
+    hue = EnergyHue.Cobalt,
+    glow = { 0.35f },
     shape = RoundedCornerShape(20.dp),
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -266,11 +273,11 @@ private fun ApprovalPendingCard(code: String, onCancel: () -> Unit) {
       )
       Text(
         text = code.chunked(3).joinToString(" "),
-        style = MaterialTheme.typography.displaySmall,
+        style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
         fontFamily = FontFamily.Monospace,
         color = colors.primary,
       )
-      OutlinedButton(onClick = onCancel, shapes = ButtonDefaults.shapes()) {
+      EnergySecondaryButton(onClick = onCancel) {
         Text(stringResource(Res.string.pairing_approval_cancel))
       }
     }
@@ -290,7 +297,7 @@ private fun DiscoveryAndManualSection(
   val addressText = answers.text(JobFinderOnboardingKeys.TEXT_SERVER_ADDRESS).orEmpty()
 
   if (showCancelSwitch) {
-    TextButton(onClick = onCancelSwitch, shapes = ButtonDefaults.shapes()) {
+    EnergyGhostButton(onClick = onCancelSwitch) {
       Text(stringResource(Res.string.onboarding_phone_back_to_connected))
     }
   }
@@ -301,75 +308,71 @@ private fun DiscoveryAndManualSection(
       style = MaterialTheme.typography.titleSmall,
       color = colors.onSurfaceVariant,
     )
-    Card(
-      colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
-      shape = RoundedCornerShape(20.dp),
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      live.foundComputers.forEachIndexed { index, computer ->
-        if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-        val badge =
-          stringResource(
-            if (computer.savedKey != null) Res.string.pairing_found_saved
-            else Res.string.pairing_found_new
-          )
-        ListItem(
-          headlineContent = { Text(computer.name) },
-          supportingContent = { Text("$badge · ${computer.address}") },
-          leadingContent = {
-            Icon(vectorResource(Res.drawable.ic_computer_filled), contentDescription = null)
-          },
-          colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-          modifier =
-            Modifier.clickable(enabled = !live.pairingBusy, role = Role.Button) {
-              actions.onPairDiscovered(computer)
+    GlassPanel(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+      Column {
+        live.foundComputers.forEachIndexed { index, computer ->
+          if (index > 0) EnergyDivider(Modifier.padding(horizontal = 16.dp))
+          val badge =
+            stringResource(
+              if (computer.savedKey != null) Res.string.pairing_found_saved
+              else Res.string.pairing_found_new
+            )
+          ListItem(
+            headlineContent = { Text(computer.name) },
+            supportingContent = { Text("$badge · ${computer.address}") },
+            leadingContent = {
+              Icon(vectorResource(Res.drawable.ic_computer_filled), contentDescription = null)
             },
-        )
-      }
-      Row(
-        Modifier.fillMaxWidth().padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        LoadingIndicator(Modifier.size(28.dp))
-        Text(
-          text = stringResource(Res.string.pairing_found_searching),
-          style = MaterialTheme.typography.bodyMedium,
-          color = colors.onSurfaceVariant,
-        )
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier =
+              Modifier.clickable(enabled = !live.pairingBusy, role = Role.Button) {
+                actions.onPairDiscovered(computer)
+              },
+          )
+        }
+        Row(
+          Modifier.fillMaxWidth().padding(16.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          EnergyOpenRing(size = 24.dp, strokeWidth = 3.dp)
+          Text(
+            text = stringResource(Res.string.pairing_found_searching),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+          )
+        }
       }
     }
   }
 
-  FilledTonalButton(
+  EnergyButton(
     onClick = actions.onScanQr,
     enabled = !live.pairingBusy,
-    shapes = ButtonDefaults.shapes(),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Icon(
       vectorResource(Res.drawable.ic_qr_code_scanner_filled),
       null,
-      Modifier.size(ButtonDefaults.IconSize),
+      Modifier.size(18.dp),
     )
     Text(
       stringResource(Res.string.onboarding_phone_scan_qr),
-      Modifier.padding(start = ButtonDefaults.IconSpacing),
+      Modifier.padding(start = 8.dp),
     )
   }
 
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    OutlinedTextField(
+    EnergyTextField(
       value = addressText,
       onValueChange = { value ->
         onUpdateAnswers { it.withText(JobFinderOnboardingKeys.TEXT_SERVER_ADDRESS, value) }
       },
-      label = { Text(stringResource(Res.string.pairing_manual_label)) },
-      placeholder = { Text("192.168.1.20:47821") },
-      supportingText = { Text(stringResource(Res.string.pairing_manual_hint)) },
+      label = stringResource(Res.string.pairing_manual_label),
+      placeholder = "192.168.1.20:47821",
+      supportingText = stringResource(Res.string.pairing_manual_hint),
       singleLine = true,
       enabled = !live.pairingBusy,
-      shape = RoundedCornerShape(16.dp),
       keyboardOptions =
         KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
       keyboardActions =
@@ -391,10 +394,9 @@ private fun DiscoveryAndManualSection(
       horizontalArrangement = Arrangement.spacedBy(10.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Button(
+      EnergySecondaryButton(
         onClick = { actions.onPairAddress(addressText.trim()) },
         enabled = addressText.isNotBlank() && !live.pairingBusy,
-        shapes = ButtonDefaults.shapes(),
       ) {
         Text(
           stringResource(
@@ -405,15 +407,15 @@ private fun DiscoveryAndManualSection(
       }
 
       if (live.canStartSampleMode) {
-        OutlinedButton(onClick = actions.onStartSampleMode, shapes = ButtonDefaults.shapes()) {
+        EnergySecondaryButton(onClick = actions.onStartSampleMode, hue = EnergyHue.Gold) {
           Icon(
             vectorResource(Res.drawable.ic_auto_awesome_filled),
             null,
-            Modifier.size(ButtonDefaults.IconSize),
+            Modifier.size(18.dp),
           )
           Text(
             stringResource(Res.string.sample_entry_button),
-            Modifier.padding(start = ButtonDefaults.IconSpacing),
+            Modifier.padding(start = 8.dp),
           )
         }
       }

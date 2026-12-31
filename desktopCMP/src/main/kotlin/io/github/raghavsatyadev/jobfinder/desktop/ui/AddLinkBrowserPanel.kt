@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.jobfinder.desktop.browser.CefRuntime
 import io.github.raghavsatyadev.jobfinder.desktop.browser.EmbeddedBrowser
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -57,8 +57,8 @@ internal fun AddLinkBrowserPanel(
 
   Column(Modifier.fillMaxSize()) {
     BrowserToolbar(browser) {
-      TextButton(onClick = onCancel) { Text(stringResource(Res.string.common_cancel)) }
-      Button(
+      EnergyGhostButton(onClick = onCancel) { Text(stringResource(Res.string.common_cancel)) }
+      EnergyButton(
         onClick = {
           reading = true
           failed = false

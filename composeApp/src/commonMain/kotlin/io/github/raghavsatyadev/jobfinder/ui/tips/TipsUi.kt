@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.tips
 
 import androidx.compose.foundation.layout.Arrangement
@@ -8,21 +6,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.StatusPill
-import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.offline_later
@@ -72,7 +68,7 @@ fun TipsSection(status: TipsStatus?, loadFailed: Boolean, onWrite: () -> Unit) {
           }
           TipsState.READY ->
             if (!offline) {
-              TextButton(onClick = onWrite, shapes = ButtonDefaults.shapes()) {
+              EnergyGhostButton(onClick = onWrite, hue = EnergyHue.Violet) {
                 Text(stringResource(Res.string.tips_write_again))
               }
             }
@@ -127,14 +123,14 @@ private fun TipsSectionDarkPreview() {
 
 @Composable
 private fun Tips(tips: NegotiationTips) {
-  val (label, tone) =
+  val (label, hue) =
     when (tips.leverage) {
-      Leverage.LOW -> Res.string.tips_leverage_low to StatusTone.Negative
-      Leverage.MEDIUM -> Res.string.tips_leverage_medium to StatusTone.Neutral
-      Leverage.HIGH -> Res.string.tips_leverage_high to StatusTone.Positive
+      Leverage.LOW -> Res.string.tips_leverage_low to EnergyHue.Coral
+      Leverage.MEDIUM -> Res.string.tips_leverage_medium to EnergyHue.Gold
+      Leverage.HIGH -> Res.string.tips_leverage_high to EnergyHue.Emerald
     }
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    StatusPill(stringResource(label), tone)
+    EnergyBadge(hue = hue) { Text(stringResource(label)) }
     if (tips.summary.isNotBlank()) Text(tips.summary, style = MaterialTheme.typography.bodyLarge)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       tips.tips.forEachIndexed { i, tip ->
@@ -155,7 +151,7 @@ private fun Tips(tips: NegotiationTips) {
 
 @Composable
 private fun WriteButton(text: String, onClick: () -> Unit) {
-  FilledTonalButton(onClick = onClick, shapes = ButtonDefaults.shapes()) {
+  EnergySecondaryButton(onClick = onClick, hue = EnergyHue.Violet) {
     Icon(vectorResource(Res.drawable.ic_auto_awesome_filled), contentDescription = null)
     Text(text, Modifier.padding(start = 8.dp))
   }

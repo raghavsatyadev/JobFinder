@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -10,14 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +18,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyRadio
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.fast_gpu_action_apply
 import io.github.raghavsatyadev.jobfinder.resources.fast_gpu_action_start
@@ -72,8 +70,9 @@ fun FastGpuSection(
 ) {
   if (state.loading || !state.status.supported) return
   val status = state.status
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+  GlassPanel(
+    hue = EnergyHue.Violet,
+    glow = { if (status.running && status.activeMode != FastGpuMode.STANDARD) 0.30f else 0.14f },
     shape = MaterialTheme.shapes.large,
     modifier = modifier.fillMaxWidth(),
   ) {
@@ -89,11 +88,9 @@ fun FastGpuSection(
           fontWeight = FontWeight.SemiBold,
         )
         if (status.running && status.activeMode != FastGpuMode.STANDARD) {
-          Badge(
-            stringResource(Res.string.fast_gpu_badge_running),
-            container = MaterialTheme.colorScheme.primaryContainer,
-            content = MaterialTheme.colorScheme.onPrimaryContainer,
-          )
+          EnergyBadge(hue = EnergyHue.Emerald) {
+            Text(stringResource(Res.string.fast_gpu_badge_running))
+          }
         }
       }
       Text(
@@ -102,7 +99,7 @@ fun FastGpuSection(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FastGpuMode.entries.forEach { mode ->
           val enabled = !state.busy && (mode != FastGpuMode.BOOST_CURRENT || status.hasOllamaQwen4)
           FastGpuModeRow(
@@ -147,18 +144,18 @@ fun FastGpuSection(
           } else {
             Res.string.fast_gpu_action_apply
           }
-        Button(
+        EnergyButton(
           onClick = { onEvent(FastGpuEvent.Apply) },
           enabled = !state.busy && state.needsAction,
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Violet,
         ) {
           Text(stringResource(actionLabel))
         }
         if (status.running && status.activeMode != FastGpuMode.STANDARD) {
-          OutlinedButton(
+          EnergySecondaryButton(
             onClick = { onEvent(FastGpuEvent.Stop) },
             enabled = !state.busy,
-            shapes = ButtonDefaults.shapes(),
+            hue = EnergyHue.Coral,
           ) {
             Text(stringResource(Res.string.fast_gpu_action_stop))
           }
@@ -177,10 +174,9 @@ private fun FastGpuModeRow(
   recommended: Boolean,
   onClick: () -> Unit,
 ) {
-  Surface(
-    color =
-      if (selected) MaterialTheme.colorScheme.secondaryContainer
-      else MaterialTheme.colorScheme.surfaceContainer,
+  GlassPanel(
+    hue = if (selected) EnergyHue.Violet else null,
+    glow = { if (selected) 0.30f else 0f },
     shape = MaterialTheme.shapes.medium,
     modifier =
       Modifier.fillMaxWidth()
@@ -196,7 +192,7 @@ private fun FastGpuModeRow(
       horizontalArrangement = Arrangement.spacedBy(10.dp),
       verticalAlignment = Alignment.Top,
     ) {
-      RadioButton(selected = selected, onClick = null, enabled = enabled)
+      EnergyRadio(selected = selected, onClick = null, enabled = enabled, hue = EnergyHue.Violet)
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FlowRow(
           horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -208,18 +204,14 @@ private fun FastGpuModeRow(
             fontWeight = FontWeight.Medium,
           )
           if (recommended) {
-            Badge(
-              stringResource(Res.string.fast_gpu_badge_recommended),
-              container = MaterialTheme.colorScheme.tertiaryContainer,
-              content = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
+            EnergyBadge(hue = EnergyHue.Emerald) {
+              Text(stringResource(Res.string.fast_gpu_badge_recommended))
+            }
           }
           if (readyOnPc) {
-            Badge(
-              stringResource(Res.string.fast_gpu_badge_ready),
-              container = MaterialTheme.colorScheme.surfaceContainerHighest,
-              content = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            EnergyBadge(hue = EnergyHue.Cobalt) {
+              Text(stringResource(Res.string.fast_gpu_badge_ready))
+            }
           }
         }
         Text(
@@ -243,7 +235,7 @@ private fun FastGpuProgressArea(state: FastGpuUiState, onEvent: (FastGpuEvent) -
           stringResource(Res.string.fast_gpu_progress_engine),
           style = MaterialTheme.typography.bodySmall,
         )
-        WavyProgress()
+        WavyProgress(hue = EnergyHue.Violet)
       }
       is FastGpuProgress.DownloadingModel -> {
         val label = formatDownload(p.doneBytes, p.totalBytes)
@@ -253,12 +245,14 @@ private fun FastGpuProgressArea(state: FastGpuUiState, onEvent: (FastGpuEvent) -
         )
         val total = p.totalBytes
         if (total != null && total > 0) {
-          LinearProgressIndicator(
+          EnergyBar(
             progress = { (p.doneBytes.toFloat() / total.toFloat()).coerceIn(0f, 1f) },
+            hue = EnergyHue.Violet,
+            thickness = 8.dp,
             modifier = Modifier.fillMaxWidth(),
           )
         } else {
-          WavyProgress()
+          WavyProgress(hue = EnergyHue.Violet)
         }
       }
       FastGpuProgress.Starting -> {
@@ -266,29 +260,14 @@ private fun FastGpuProgressArea(state: FastGpuUiState, onEvent: (FastGpuEvent) -
           stringResource(Res.string.fast_gpu_progress_starting),
           style = MaterialTheme.typography.bodySmall,
         )
-        WavyProgress()
+        WavyProgress(hue = EnergyHue.Violet)
       }
       is FastGpuProgress.Ready,
       is FastGpuProgress.Failed -> Unit
     }
-    OutlinedButton(onClick = { onEvent(FastGpuEvent.Cancel) }, shapes = ButtonDefaults.shapes()) {
+    EnergySecondaryButton(onClick = { onEvent(FastGpuEvent.Cancel) }) {
       Text(stringResource(Res.string.models_cancel))
     }
-  }
-}
-
-@Composable
-private fun Badge(
-  text: String,
-  container: androidx.compose.ui.graphics.Color,
-  content: androidx.compose.ui.graphics.Color,
-) {
-  Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.small) {
-    Text(
-      text,
-      style = MaterialTheme.typography.labelSmall,
-      modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-    )
   }
 }
 

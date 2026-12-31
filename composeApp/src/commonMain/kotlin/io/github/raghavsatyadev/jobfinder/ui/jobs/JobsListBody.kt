@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.foundation.layout.Arrangement
@@ -12,10 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,11 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_stale
 import io.github.raghavsatyadev.jobfinder.resources.ic_celebration_filled
@@ -94,10 +90,7 @@ internal fun EmptyJobs(
         title = stringResource(Res.string.jobs_empty_filtered_title),
         hint = stringResource(Res.string.jobs_empty_filtered_hint),
         action = {
-          FilledTonalButton(
-            onClick = { onEvent(JobsListEvent.ClearFilters) },
-            shapes = ButtonDefaults.shapes(),
-          ) {
+          EnergySecondaryButton(onClick = { onEvent(JobsListEvent.ClearFilters) }) {
             Text(stringResource(Res.string.jobs_clear_filters))
           }
         },
@@ -123,10 +116,9 @@ internal fun EmptyJobs(
         title = stringResource(Res.string.jobs_empty_new_title),
         hint = stringResource(Res.string.jobs_empty_new_hint),
         action = {
-          FilledTonalButton(
+          EnergyButton(
             onClick = { onEvent(JobsListEvent.Refresh) },
             enabled = !LocalComputerOffline.current && !state.refreshing,
-            shapes = ButtonDefaults.shapes(),
           ) {
             Text(stringResource(Res.string.jobs_empty_new_action))
           }
@@ -221,7 +213,7 @@ internal fun JobList(
           Modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = description },
           contentAlignment = Alignment.Center,
         ) {
-          LoadingIndicator(Modifier.size(40.dp))
+          EnergyOpenRing(size = 36.dp, strokeWidth = 3.dp)
         }
       }
     }

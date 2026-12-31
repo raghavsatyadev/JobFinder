@@ -1,9 +1,6 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -17,35 +14,28 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyRadio
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_download_filled
@@ -121,8 +111,16 @@ internal fun Result(
         stringResource(Res.string.models_result_no_samples, check.model) to
           MaterialTheme.colorScheme.onSurface
     }
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+  val cardHue =
+    when (check.state) {
+      ModelCheckState.MATCH -> EnergyHue.Emerald
+      ModelCheckState.PARTIAL -> EnergyHue.Gold
+      ModelCheckState.FAILED -> EnergyHue.Coral
+      ModelCheckState.NO_SAMPLES -> EnergyHue.Cobalt
+    }
+  GlassPanel(
+    hue = cardHue,
+    glow = { 0.25f },
     shape = MaterialTheme.shapes.large,
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -188,28 +186,25 @@ internal fun Result(
         verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         if (check.state == ModelCheckState.MATCH || check.state == ModelCheckState.PARTIAL) {
-          Button(
+          EnergyButton(
             onClick = {
               onUse(check.model)
               onEvent(LocalModelsEvent.DismissResult)
             },
-            shapes = ButtonDefaults.shapes(),
+            hue = EnergyHue.Emerald,
           ) {
             Text(stringResource(Res.string.models_result_keep))
           }
         }
         if (check.model.startsWith("jobfinder-")) {
-          OutlinedButton(
+          EnergySecondaryButton(
             onClick = { onEvent(LocalModelsEvent.RequestRemove(check.model)) },
-            shapes = ButtonDefaults.shapes(),
+            hue = EnergyHue.Coral,
           ) {
             Text(stringResource(Res.string.models_remove))
           }
         }
-        OutlinedButton(
-          onClick = { onEvent(LocalModelsEvent.DismissResult) },
-          shapes = ButtonDefaults.shapes(),
-        ) {
+        EnergySecondaryButton(onClick = { onEvent(LocalModelsEvent.DismissResult) }) {
           Text(stringResource(Res.string.models_result_dismiss))
         }
       }
@@ -219,10 +214,11 @@ internal fun Result(
 
 @Composable
 internal fun AddDialog(add: AddModelState, onEvent: (LocalModelsEvent) -> Unit) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(LocalModelsEvent.CloseAdd) },
+    hue = EnergyHue.Violet,
     icon = { Icon(vectorResource(Res.drawable.ic_add_filled), contentDescription = null) },
     title = { Text(stringResource(Res.string.models_add_title)) },
     text = {
@@ -233,30 +229,33 @@ internal fun AddDialog(add: AddModelState, onEvent: (LocalModelsEvent) -> Unit) 
         Tabs(add.tab) { onEvent(LocalModelsEvent.SetTab(it)) }
         when (add.tab) {
           AddTab.LIBRARY ->
-            OutlinedTextField(
+            EnergyTextField(
               value = add.libraryName,
               onValueChange = { onEvent(LocalModelsEvent.SetLibraryName(it)) },
-              label = { Text(stringResource(Res.string.models_library_name)) },
-              supportingText = { Text(stringResource(Res.string.models_library_hint)) },
+              label = stringResource(Res.string.models_library_name),
+              supportingText = stringResource(Res.string.models_library_hint),
               singleLine = true,
+              hue = EnergyHue.Violet,
               modifier = Modifier.fillMaxWidth(),
             )
           AddTab.HUGGING_FACE -> HuggingFaceTab(add, onEvent)
           AddTab.LINK -> {
-            OutlinedTextField(
+            EnergyTextField(
               value = add.linkUrl,
               onValueChange = { onEvent(LocalModelsEvent.SetLinkUrl(it)) },
-              label = { Text(stringResource(Res.string.models_link_url)) },
+              label = stringResource(Res.string.models_link_url),
               singleLine = true,
+              hue = EnergyHue.Violet,
               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
               modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
+            EnergyTextField(
               value = add.linkSha,
               onValueChange = { onEvent(LocalModelsEvent.SetLinkSha(it)) },
-              label = { Text(stringResource(Res.string.models_link_sha)) },
-              supportingText = { Text(stringResource(Res.string.models_link_sha_hint)) },
+              label = stringResource(Res.string.models_link_sha),
+              supportingText = stringResource(Res.string.models_link_sha_hint),
               singleLine = true,
+              hue = EnergyHue.Violet,
               modifier = Modifier.fillMaxWidth(),
             )
           }
@@ -264,19 +263,16 @@ internal fun AddDialog(add: AddModelState, onEvent: (LocalModelsEvent) -> Unit) 
       }
     },
     confirmButton = {
-      Button(
+      EnergyButton(
         onClick = { onEvent(LocalModelsEvent.RequestAdd()) },
         enabled = add.source() != null,
-        shapes = ButtonDefaults.shapes(),
+        hue = EnergyHue.Violet,
       ) {
         Text(stringResource(Res.string.models_add_button))
       }
     },
     dismissButton = {
-      TextButton(
-        onClick = { onEvent(LocalModelsEvent.CloseAdd) },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      EnergyGhostButton(onClick = { onEvent(LocalModelsEvent.CloseAdd) }) {
         Text(stringResource(Res.string.models_cancel))
       }
     },
@@ -287,38 +283,17 @@ internal fun AddDialog(add: AddModelState, onEvent: (LocalModelsEvent) -> Unit) 
 internal fun Tabs(selected: AddTab, onSelect: (AddTab) -> Unit) {
   val tabs =
     listOf(
-      AddTab.LIBRARY to Res.string.models_tab_library,
-      AddTab.HUGGING_FACE to Res.string.models_tab_hf,
-      AddTab.LINK to Res.string.models_tab_link,
+      AddTab.LIBRARY to stringResource(Res.string.models_tab_library),
+      AddTab.HUGGING_FACE to stringResource(Res.string.models_tab_hf),
+      AddTab.LINK to stringResource(Res.string.models_tab_link),
     )
-  // Large text needs the whole tab width, or "Hugging" splits on a narrow phone.
-  val sidePadding = if (LocalDensity.current.fontScale > 1f) 0.dp else 4.dp
-  // Secondary tabs: they switch views inside this section, below the screen's own level.
-  SecondaryTabRow(
-    selectedTabIndex = tabs.indexOfFirst { it.first == selected }.coerceAtLeast(0),
-    containerColor = Color.Transparent,
-  ) {
-    tabs.forEach { (tab, label) ->
-      Tab(
-        selected = tab == selected,
-        onClick = { onSelect(tab) },
-        selectedContentColor = MaterialTheme.colorScheme.primary,
-        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-      ) {
-        // No side padding, unlike Tab(text): a third of the dialog is narrow for "Hugging Face".
-        Box(
-          Modifier.heightIn(min = 48.dp).padding(horizontal = sidePadding),
-          contentAlignment = Alignment.Center,
-        ) {
-          Text(
-            stringResource(label),
-            style = MaterialTheme.typography.titleSmall,
-            textAlign = TextAlign.Center,
-          )
-        }
-      }
-    }
-  }
+  EnergySegmentedRow(
+    options = tabs.map { it.second },
+    selectedIndex = tabs.indexOfFirst { it.first == selected }.coerceAtLeast(0),
+    onSelect = { idx -> tabs.getOrNull(idx)?.let { onSelect(it.first) } },
+    hue = EnergyHue.Violet,
+    modifier = Modifier.fillMaxWidth(),
+  )
 }
 
 @Composable
@@ -327,24 +302,25 @@ internal fun HuggingFaceTab(add: AddModelState, onEvent: (LocalModelsEvent) -> U
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    OutlinedTextField(
+    EnergyTextField(
       value = add.hfQuery,
       onValueChange = { onEvent(LocalModelsEvent.SetHfQuery(it)) },
-      label = { Text(stringResource(Res.string.models_hf_query)) },
+      label = stringResource(Res.string.models_hf_query),
       singleLine = true,
+      hue = EnergyHue.Violet,
       keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
       keyboardActions = KeyboardActions(onSearch = { onEvent(LocalModelsEvent.SearchHf) }),
       modifier = Modifier.weight(1f),
     )
-    OutlinedButton(
+    EnergySecondaryButton(
       onClick = { onEvent(LocalModelsEvent.SearchHf) },
       enabled = add.hfQuery.isNotBlank() && !add.hfSearching,
-      shapes = ButtonDefaults.shapes(),
+      hue = EnergyHue.Violet,
     ) {
       Text(stringResource(Res.string.models_hf_search))
     }
   }
-  if (add.hfSearching) WavyProgress()
+  if (add.hfSearching) WavyProgress(hue = EnergyHue.Violet)
   if (add.hfNothing) Text(stringResource(Res.string.models_hf_nothing))
   Column(Modifier.selectableGroup().heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
     add.hfResults.forEach { repo ->
@@ -381,7 +357,7 @@ internal fun Choice(selected: Boolean, title: String, detail: String, onClick: (
       .padding(vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    RadioButton(selected = selected, onClick = null)
+    EnergyRadio(selected = selected, onClick = null, hue = EnergyHue.Violet)
     Column(Modifier.padding(start = 12.dp)) {
       Text(
         title,

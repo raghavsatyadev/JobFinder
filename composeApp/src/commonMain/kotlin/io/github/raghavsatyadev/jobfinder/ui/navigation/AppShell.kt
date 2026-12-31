@@ -20,24 +20,22 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
@@ -54,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
@@ -69,6 +66,9 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import io.github.raghavsatyadev.appkit.energy.EnergyDockItem
+import io.github.raghavsatyadev.appkit.energy.EnergyNavRail
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.appkit.motion.FlyToTargetHost
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome
@@ -210,36 +210,8 @@ fun AppShellContent(
   ) {
     // Tokens fly over every pane: from a job's Mark applied to the list's Applied chip.
     FlyToTargetHost {
-      NavigationSuiteScaffold(
-        layoutType = if (floating) NavigationSuiteType.None else NavigationSuiteType.NavigationRail,
-        navigationSuiteItems = {
-          TopLevel.entries.forEach { destination ->
-            val selected = destination == current
-            item(
-              selected = selected,
-              onClick = { select(destination) },
-              icon = {
-                Icon(
-                  vectorResource(if (selected) destination.selectedIcon else destination.icon),
-                  contentDescription = null,
-                )
-              },
-              label = {
-                // One line at any font scale: shrink the label rather than break a word.
-                Text(
-                  stringResource(destination.label),
-                  maxLines = 1,
-                  autoSize =
-                    TextAutoSize.StepBased(
-                      minFontSize = 8.sp,
-                      maxFontSize = LocalTextStyle.current.fontSize,
-                    ),
-                )
-              },
-            )
-          }
-        },
-      ) {
+      Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        StageLight(hue = { current.energyHue() }, gain = { 0.28f })
         if (floating) {
           // Only a destination's root screen shows the tab bar: an inner screen (a job, a settings
           // page) has the whole height, so the bar never covers its last card.
@@ -248,7 +220,29 @@ fun AppShellContent(
             Destinations(current, stacks, desktop, directive, entries)
           }
         } else {
-          Destinations(current, stacks, desktop, directive, entries)
+          val railItems = TABS.map { destination ->
+            EnergyDockItem(
+              label = stringResource(destination.label),
+              hue = destination.energyHue(),
+              icon = { isSelected ->
+                Icon(
+                  vectorResource(if (isSelected) destination.selectedIcon else destination.icon),
+                  contentDescription = null,
+                )
+              },
+            )
+          }
+          Row(Modifier.fillMaxSize()) {
+            EnergyNavRail(
+              items = railItems,
+              selectedIndex = TABS.indexOf(current).coerceAtLeast(0),
+              onSelect = { idx -> TABS.getOrNull(idx)?.let(select) },
+              expanded = desktop,
+            )
+            Box(Modifier.weight(1f).fillMaxSize()) {
+              Destinations(current, stacks, desktop, directive, entries)
+            }
+          }
         }
       }
     }

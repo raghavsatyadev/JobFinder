@@ -1,6 +1,9 @@
 package io.github.raghavsatyadev.jobfinder.ui.theme
 
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,9 +12,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeToggleButton
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.theme_dark
 import io.github.raghavsatyadev.jobfinder.resources.theme_light
@@ -34,7 +38,7 @@ fun ThemeToggleButtonContent(
   onModeChange: (AppThemeMode) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  ExpressiveThemeToggleButton(
+  EnergyThemeToggleButton(
     mode = mode,
     onModeChange = onModeChange,
     modifier = modifier,
@@ -48,7 +52,11 @@ fun ThemeToggleButtonContent(
 private fun ThemeToggleButtonLightPreview() {
   var mode by remember { mutableStateOf(AppThemeMode.LIGHT) }
   ThemeRevealHost(themeKey = mode) {
-    AppTheme(darkTheme = mode.isDark) { Surface { ThemeToggleButtonContent(mode, { mode = it }) } }
+    AppTheme(darkTheme = mode.isDark) {
+      Box(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp)) {
+        ThemeToggleButtonContent(mode, { mode = it })
+      }
+    }
   }
 }
 
@@ -57,6 +65,10 @@ private fun ThemeToggleButtonLightPreview() {
 private fun ThemeToggleButtonDarkPreview() {
   var mode by remember { mutableStateOf(AppThemeMode.DARK) }
   ThemeRevealHost(themeKey = mode) {
-    AppTheme(darkTheme = mode.isDark) { Surface { ThemeToggleButtonContent(mode, { mode = it }) } }
+    AppTheme(darkTheme = mode.isDark) {
+      Box(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp)) {
+        ThemeToggleButtonContent(mode, { mode = it })
+      }
+    }
   }
 }

@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.Image
@@ -10,30 +8,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +36,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRadio
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_link_off_filled
@@ -86,12 +83,13 @@ internal fun ComputersSection(state: SettingsUiState, onEvent: (SettingsUiEvent)
         // A computer without a name already shows its address as the title.
         Text(if (computer.name != null) "$status · ${computer.address}" else status)
       },
-      leadingContent = {
-        RadioButton(selected = computer.active, onClick = null)
-      },
+      leadingContent = { EnergyRadio(selected = computer.active, onClick = null) },
       trailingContent = {
         IconTooltip(stringResource(Res.string.settings_unpair_description, computer.label)) {
-          IconButton(onClick = { onEvent(SettingsUiEvent.RequestForget(computer)) }) {
+          EnergyIconButton(
+            onClick = { onEvent(SettingsUiEvent.RequestForget(computer)) },
+            hue = EnergyHue.Coral,
+          ) {
             Icon(
               vectorResource(Res.drawable.ic_link_off_filled),
               stringResource(Res.string.settings_unpair_description, computer.label),
@@ -113,34 +111,24 @@ internal fun ComputersSection(state: SettingsUiState, onEvent: (SettingsUiEvent)
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    OutlinedButton(
-      onClick = { onEvent(SettingsUiEvent.CheckConnection) },
-      shapes = ButtonDefaults.shapes(),
-    ) {
+    EnergySecondaryButton(onClick = { onEvent(SettingsUiEvent.CheckConnection) }) {
       Icon(
         if (state.phoneConnected) vectorResource(Res.drawable.ic_wifi_filled)
         else vectorResource(Res.drawable.ic_wifi_off_filled),
         contentDescription = null,
-        modifier = Modifier.size(ButtonDefaults.IconSize),
+        modifier = Modifier.size(18.dp),
       )
-      Text(
-        stringResource(Res.string.settings_desktop_check),
-        Modifier.padding(start = ButtonDefaults.IconSpacing),
-      )
+      Spacer(Modifier.width(8.dp))
+      Text(stringResource(Res.string.settings_desktop_check))
     }
-    OutlinedButton(
-      onClick = { onEvent(SettingsUiEvent.AddComputer) },
-      shapes = ButtonDefaults.shapes(),
-    ) {
+    EnergySecondaryButton(onClick = { onEvent(SettingsUiEvent.AddComputer) }) {
       Icon(
         vectorResource(Res.drawable.ic_add_filled),
         contentDescription = null,
-        modifier = Modifier.size(ButtonDefaults.IconSize),
+        modifier = Modifier.size(18.dp),
       )
-      Text(
-        stringResource(Res.string.settings_desktop_add),
-        Modifier.padding(start = ButtonDefaults.IconSpacing),
-      )
+      Spacer(Modifier.width(8.dp))
+      Text(stringResource(Res.string.settings_desktop_add))
     }
   }
 }
@@ -211,20 +199,18 @@ internal fun PairingSection(state: SettingsUiState, onEvent: (SettingsUiEvent) -
           }
         }
         PortField(state, onEvent)
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onEvent(SettingsUiEvent.RequestRotate) },
           enabled = !state.rotating,
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Coral,
         ) {
           Icon(
             vectorResource(Res.drawable.ic_lock_reset_filled),
             contentDescription = null,
-            modifier = Modifier.size(ButtonDefaults.IconSize),
+            modifier = Modifier.size(18.dp),
           )
-          Text(
-            stringResource(Res.string.settings_rotate_button),
-            Modifier.padding(start = ButtonDefaults.IconSpacing),
-          )
+          Spacer(Modifier.width(8.dp))
+          Text(stringResource(Res.string.settings_rotate_button))
         }
       }
     }
@@ -270,27 +256,21 @@ private fun PairingQr(pairing: PairingInfo) {
 private fun PortField(state: SettingsUiState, onEvent: (SettingsUiEvent) -> Unit) {
   val range = SettingsViewModel.PORT_RANGE
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    OutlinedTextField(
+    EnergyTextField(
       value = state.portInput,
       onValueChange = { onEvent(SettingsUiEvent.PortChanged(it)) },
-      label = { Text(stringResource(Res.string.settings_port_label)) },
+      label = stringResource(Res.string.settings_port_label),
       singleLine = true,
       isError = !state.portValid,
       supportingText =
         if (state.portValid) null
-        else {
-          { Text(stringResource(Res.string.settings_port_error, range.first, range.last)) }
-        },
+        else stringResource(Res.string.settings_port_error, range.first, range.last),
       keyboardOptions =
         KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
       keyboardActions = KeyboardActions(onDone = { onEvent(SettingsUiEvent.SavePort) }),
       modifier = Modifier.fillMaxWidth(),
     )
-    FilledTonalButton(
-      onClick = { onEvent(SettingsUiEvent.SavePort) },
-      enabled = state.canSavePort,
-      shapes = ButtonDefaults.shapes(),
-    ) {
+    EnergyButton(onClick = { onEvent(SettingsUiEvent.SavePort) }, enabled = state.canSavePort) {
       Text(stringResource(Res.string.settings_port_save))
     }
   }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,19 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
@@ -43,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
@@ -57,6 +49,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTaskBanner
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_archive
 import io.github.raghavsatyadev.jobfinder.resources.ic_clear_filled
@@ -82,7 +79,6 @@ import io.github.raghavsatyadev.jobfinder.resources.jobs_tab_starred
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
 import io.github.raghavsatyadev.jobfinder.ui.components.JobTabs
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
-import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.components.icon
 import io.github.raghavsatyadev.jobfinder.ui.components.label
 import io.github.raghavsatyadev.jobfinder.ui.theme.ThemeToggleButton
@@ -105,10 +101,10 @@ internal fun ListHeader(
     Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    OutlinedTextField(
+    EnergyTextField(
       value = state.searchText,
       onValueChange = { onEvent(JobsListEvent.Search(it)) },
-      placeholder = { Text(stringResource(Res.string.jobs_search_hint), maxLines = 1) },
+      placeholder = stringResource(Res.string.jobs_search_hint),
       leadingIcon = {
         Icon(vectorResource(Res.drawable.ic_search_filled), contentDescription = null)
       },
@@ -116,7 +112,7 @@ internal fun ListHeader(
         if (state.searchText.isNotEmpty()) {
           {
             IconTooltip(stringResource(Res.string.jobs_search_clear)) {
-              IconButton(onClick = { onEvent(JobsListEvent.Search("")) }) {
+              EnergyIconButton(onClick = { onEvent(JobsListEvent.Search("")) }) {
                 Icon(
                   vectorResource(Res.drawable.ic_clear_filled),
                   stringResource(Res.string.jobs_search_clear),
@@ -126,7 +122,6 @@ internal fun ListHeader(
           }
         } else null,
       singleLine = true,
-      shape = CircleShape,
       modifier = Modifier.weight(1f).onFocusChanged { onSearchFocus(it.isFocused) },
     )
     Spacer(Modifier.width(4.dp))
@@ -135,9 +130,9 @@ internal fun ListHeader(
         stringResource(Res.string.jobs_filters_active, state.activeFilterCount)
       else stringResource(Res.string.jobs_filters)
     IconTooltip(filterLabel) {
-      FilledTonalIconButton(
+      EnergyIconButton(
         onClick = onOpenFilters,
-        shapes = IconButtonDefaults.shapes(),
+        hue = EnergyHue.Cobalt,
         modifier = Modifier.semantics { contentDescription = filterLabel },
       ) {
         BadgedBox(
@@ -166,7 +161,7 @@ private fun OverflowMenu(
   val online = !LocalComputerOffline.current
   Box {
     IconTooltip(stringResource(Res.string.jobs_more_actions)) {
-      IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
+      EnergyIconButton(onClick = { open = true }) {
         Icon(
           vectorResource(Res.drawable.ic_more_vert_filled),
           stringResource(Res.string.jobs_more_actions),
@@ -183,7 +178,7 @@ private fun OverflowMenu(
         },
       )
       // The Starred tab mixes every status: no bulk moves there.
-      if (!state.starred) HorizontalDivider()
+      if (!state.starred) EnergyDivider()
       if (state.status != JobStatus.ARCHIVED && !state.starred) {
         DropdownMenuItem(
           text = { Text(stringResource(Res.string.jobs_action_archive_all)) },
@@ -365,13 +360,12 @@ internal fun ScanProgress(state: JobsListUiState) {
     }
   val progress by
     animateFloatAsState(if (total > 0) done.toFloat() / total else 0f, label = "scan progress")
-  Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-    Text(
-      text,
-      style = MaterialTheme.typography.labelMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(Modifier.size(4.dp))
-    WavyProgress(if (total > 0) progress else null)
-  }
+  EnergyTaskBanner(
+    title = text,
+    subtitle = "",
+    progress = if (total > 0) progress else null,
+    active = true,
+    hue = EnergyHue.Cobalt,
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+  )
 }

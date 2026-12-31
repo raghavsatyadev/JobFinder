@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.help
 
@@ -11,18 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,10 +26,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.help_faq_title
 import io.github.raghavsatyadev.jobfinder.resources.help_guide_add_computer
@@ -109,15 +108,17 @@ fun HelpContent(
   var query by rememberSaveable { mutableStateOf(initialQuery) }
   val searching = query.isNotBlank()
   Scaffold(
+    containerColor = Color.Transparent,
     topBar = {
       // Nothing here flies back into the Help button: the bar and the guides fade at once on close.
       TopAppBar(
         title = { Text(stringResource(Res.string.help_title)) },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         modifier = Modifier.detailBodyFade(),
         navigationIcon = {
           if (onBack != null) {
             IconTooltip(stringResource(Res.string.nav_back)) {
-              IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+              EnergyIconButton(onClick = onBack) {
                 Icon(
                   vectorResource(Res.drawable.ic_arrow_back_filled),
                   contentDescription = stringResource(Res.string.nav_back),
@@ -162,29 +163,21 @@ fun HelpContent(
         }
         if (faqs.isNotEmpty()) {
           SectionTitle(stringResource(Res.string.help_faq_title))
-          Card(
-            colors =
-              CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier.fillMaxWidth(),
-          ) {
-            faqs.forEachIndexed { position, (index, faq) ->
-              if (position > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-              // While searching every match shows its answer.
-              FaqItem(faq, expanded = searching || open == index) {
-                open = if (open == index) -1 else index
+          GlassPanel(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+            Column {
+              faqs.forEachIndexed { position, (index, faq) ->
+                if (position > 0) EnergyDivider(Modifier.padding(horizontal = 16.dp))
+                // While searching every match shows its answer.
+                FaqItem(faq, expanded = searching || open == index) {
+                  open = if (open == index) -1 else index
+                }
               }
             }
           }
         }
         if (shortcuts.isNotEmpty()) {
           SectionTitle(stringResource(Res.string.help_shortcuts_title))
-          Card(
-            colors =
-              CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier.fillMaxWidth(),
-          ) {
+          GlassPanel(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
               shortcuts.forEach { ShortcutRow(it) }
             }

@@ -1,23 +1,16 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -34,6 +27,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_section_title
 import io.github.raghavsatyadev.jobfinder.resources.common_retry
@@ -178,10 +175,7 @@ fun DetailLayoutContent(state: DetailLayoutUiState, onEvent: (DetailLayoutEvent)
             ),
             Modifier.weight(1f),
           )
-          TextButton(
-            onClick = { onEvent(DetailLayoutEvent.Retry) },
-            shapes = ButtonDefaults.shapes(),
-          ) {
+          EnergyGhostButton(onClick = { onEvent(DetailLayoutEvent.Retry) }) {
             Text(stringResource(Res.string.common_retry))
           }
         }
@@ -216,10 +210,9 @@ fun DetailLayoutContent(state: DetailLayoutUiState, onEvent: (DetailLayoutEvent)
           )
         }
         if (layout.normalized() != DetailLayout.DEFAULT) {
-          TextButton(
+          EnergyGhostButton(
             onClick = { onEvent(DetailLayoutEvent.Reset) },
             enabled = enabled,
-            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.padding(horizontal = 8.dp),
           ) {
             Text(stringResource(Res.string.layout_reset))
@@ -266,11 +259,7 @@ private fun SectionRow(
   val title = stringResource(section.title)
   val moveUp = stringResource(Res.string.layout_move_up)
   val moveDown = stringResource(Res.string.layout_move_down)
-  Surface(
-    color = if (dragging) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
-    shadowElevation = if (dragging) 4.dp else 0.dp,
-    shape = MaterialTheme.shapes.medium,
-  ) {
+  val row: @Composable () -> Unit = {
     ListItem(
       leadingContent = {
         Icon(
@@ -296,10 +285,9 @@ private fun SectionRow(
         IconTooltip(
           stringResource(if (hidden) Res.string.layout_show else Res.string.layout_hide, title)
         ) {
-          IconButton(
+          EnergyIconButton(
             onClick = { onEvent(DetailLayoutEvent.ToggleHidden(section)) },
             enabled = enabled,
-            shapes = IconButtonDefaults.shapes(),
           ) {
             Icon(
               if (hidden) vectorResource(Res.drawable.ic_visibility_off_filled)
@@ -334,6 +322,13 @@ private fun SectionRow(
           }
         },
     )
+  }
+  if (dragging) {
+    GlassPanel(shape = MaterialTheme.shapes.medium, hue = EnergyHue.Cobalt, glow = { 0.40f }) {
+      row()
+    }
+  } else {
+    Box { row() }
   }
 }
 

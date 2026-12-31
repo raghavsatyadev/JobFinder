@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
@@ -7,24 +7,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -43,7 +33,13 @@ import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownPadding
-import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.motion.flySource
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
@@ -75,17 +71,15 @@ import io.github.raghavsatyadev.jobfinder.ui.translate.shownTranslation
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-private val ActionButtonCorner = RoundedCornerShape(12.dp)
-private val ActionButtonPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
 private val ActionIconSize = 18.dp
 private val ActionIconGap = 6.dp
 
 @Composable
 internal fun ExcludedReason(reason: String) {
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.errorContainer,
-    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    hue = EnergyHue.Coral,
+    glow = { 0.30f },
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -93,6 +87,7 @@ internal fun ExcludedReason(reason: String) {
         stringResource(Res.string.jobs_detail_excluded_reason),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.error,
       )
       Text(reason, style = MaterialTheme.typography.bodyMedium)
     }
@@ -104,7 +99,7 @@ internal fun ExcludedReason(reason: String) {
 internal fun LabelPicker(current: JobLabel?, onPick: (JobLabel?) -> Unit) {
   FlowRow(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     LabelChip(stringResource(Res.string.jobs_label_none), current == null) { onPick(null) }
     JobLabel.CHOICES.forEach { label ->
@@ -115,20 +110,13 @@ internal fun LabelPicker(current: JobLabel?, onPick: (JobLabel?) -> Unit) {
 
 @Composable
 internal fun LabelChip(text: String, selected: Boolean, onClick: () -> Unit) {
-  FilterChip(
+  EnergyChip(
     selected = selected,
     onClick = onClick,
-    shape = MaterialTheme.shapes.small,
     label = { Text(text) },
     leadingIcon =
       if (selected) {
-        {
-          Icon(
-            vectorResource(Res.drawable.ic_check_filled),
-            null,
-            Modifier.size(FilterChipDefaults.IconSize),
-          )
-        }
+        { Icon(vectorResource(Res.drawable.ic_check_filled), null, Modifier.size(16.dp)) }
       } else null,
   )
 }
@@ -148,7 +136,7 @@ internal fun Description(state: JobDetailUiState, job: Job) {
     state.descriptionLoading -> {
       val text = stringResource(Res.string.jobs_detail_description_loading)
       Row(verticalAlignment = Alignment.CenterVertically) {
-        LoadingIndicator(Modifier.size(40.dp))
+        EnergyOpenRing(size = 32.dp, strokeWidth = 3.dp)
         Spacer(Modifier.width(12.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
       }
@@ -283,7 +271,6 @@ internal fun Actions(job: Job, busy: Boolean, onEvent: (JobDetailEvent) -> Unit)
 @Composable
 private fun ActionButton(spec: ActionSpec, buttonModifier: Modifier = Modifier) {
   val modifier = spec.flyKey?.let { buttonModifier.flySource(it) } ?: buttonModifier
-  val shapes = ButtonDefaults.shapes(shape = ActionButtonCorner)
   val content: @Composable () -> Unit = {
     Icon(spec.icon, contentDescription = null, modifier = Modifier.size(ActionIconSize))
     Spacer(Modifier.width(ActionIconGap))
@@ -291,21 +278,19 @@ private fun ActionButton(spec: ActionSpec, buttonModifier: Modifier = Modifier) 
   }
   when (spec.role) {
     ActionRole.PRIMARY ->
-      Button(
+      EnergyButton(
         onClick = spec.onClick,
         enabled = spec.enabled,
-        shapes = shapes,
-        contentPadding = ActionButtonPadding,
+        hue = EnergyHue.Cobalt,
         modifier = modifier,
       ) {
         content()
       }
     ActionRole.TONAL ->
-      FilledTonalButton(
+      EnergySecondaryButton(
         onClick = spec.onClick,
         enabled = spec.enabled,
-        shapes = shapes,
-        contentPadding = ActionButtonPadding,
+        hue = EnergyHue.Emerald,
         modifier = modifier,
       ) {
         content()
@@ -349,7 +334,9 @@ internal fun Header(state: JobDetailUiState, job: Job, now: Long) {
       itemVerticalAlignment = Alignment.CenterVertically,
     ) {
       // The status pill does not fly (the card shows it only in Starred): it fades with the body.
-      StatusPill(stringResource(job.status.label), job.status.tone, Modifier.detailBodyFade())
+      EnergyBadge(hue = job.status.tone.toEnergyHue(), modifier = Modifier.detailBodyFade()) {
+        Text(stringResource(job.status.label))
+      }
       // The card's ATS pill flies here.
       job.ats?.let { AtsPill(it, Modifier.sharedContent(jobAtsKey(job.id))) }
       // The source line does not fly: it fades first on the way back to the card.

@@ -1,11 +1,10 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,13 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,11 +25,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_archive
 import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
@@ -79,11 +76,11 @@ internal fun DetailTopBar(
   val barColor by
     animateColorAsState(
       targetValue =
-        if (scrolled) MaterialTheme.colorScheme.surfaceContainer
-        else MaterialTheme.colorScheme.surfaceContainerLowest,
+        if (scrolled) MaterialTheme.colorScheme.background.copy(alpha = 0.88f)
+        else Color.Transparent,
       animationSpec = if (animate) AppMotion.effectsSpec() else snap(),
     )
-  Surface(color = barColor, modifier = modifier.fillMaxWidth().detailBodyFade()) {
+  Box(modifier.fillMaxWidth().background(barColor).detailBodyFade()) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
       Row(
         modifier =
@@ -95,7 +92,7 @@ internal fun DetailTopBar(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
       ) {
         IconTooltip(stringResource(Res.string.jobs_detail_close)) {
-          IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
+          EnergyIconButton(onClick = onClose) {
             Icon(
               vectorResource(Res.drawable.ic_arrow_back_filled),
               stringResource(Res.string.jobs_detail_close),
@@ -130,9 +127,7 @@ internal fun DetailTopBar(
           )
         }
       }
-      if (scrolled) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-      }
+      if (scrolled) EnergyDivider()
     }
   }
 }
@@ -149,7 +144,7 @@ private fun DetailOverflowMenu(
   val online = !LocalComputerOffline.current
   Box {
     IconTooltip(stringResource(Res.string.jobs_more_actions)) {
-      IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
+      EnergyIconButton(onClick = { open = true }) {
         Icon(
           vectorResource(Res.drawable.ic_more_vert_filled),
           stringResource(Res.string.jobs_more_actions),
@@ -192,7 +187,7 @@ private fun DetailOverflowMenu(
           },
         )
       }
-      HorizontalDivider()
+      EnergyDivider()
       if (job.status != JobStatus.ARCHIVED) {
         DropdownMenuItem(
           text = { Text(stringResource(Res.string.jobs_action_archive)) },

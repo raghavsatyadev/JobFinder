@@ -1,30 +1,24 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.pairing
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,6 +34,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_computer_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_error_outline_filled
@@ -82,18 +85,8 @@ private const val CODE_GROUP = 3
 @Composable
 private fun SectionCard(title: String, content: @Composable () -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text(
-      title,
-      style = MaterialTheme.typography.titleMedium,
-      modifier = Modifier.semantics { heading() },
-    )
-    Card(
-      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-      shape = MaterialTheme.shapes.large,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      content()
-    }
+    EnergySectionHeader(title = title)
+    GlassPanel(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) { content() }
   }
 }
 
@@ -121,32 +114,34 @@ private fun ComputerRow(
 internal fun FoundSection(state: PairingUiState, onEvent: (PairingUiEvent) -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     SectionCard(stringResource(Res.string.pairing_found_title)) {
-      state.found.forEach { computer ->
-        val status =
-          stringResource(
-            if (computer.savedKey != null) Res.string.pairing_found_saved
-            else Res.string.pairing_found_new
-          )
-        ComputerRow(
-          computer.name,
-          "$status · ${computer.address}",
-          enabled = !state.busy,
-          testTag = "found-computer",
-        ) {
-          onEvent(PairingUiEvent.PickFound(computer))
+      Column {
+        state.found.forEach { computer ->
+          val status =
+            stringResource(
+              if (computer.savedKey != null) Res.string.pairing_found_saved
+              else Res.string.pairing_found_new
+            )
+          ComputerRow(
+            computer.name,
+            "$status · ${computer.address}",
+            enabled = !state.busy,
+            testTag = "found-computer",
+          ) {
+            onEvent(PairingUiEvent.PickFound(computer))
+          }
         }
-      }
-      Row(
-        Modifier.fillMaxWidth().padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        LoadingIndicator(Modifier.size(32.dp))
-        Text(
-          stringResource(Res.string.pairing_found_searching),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(
+          Modifier.fillMaxWidth().padding(16.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          EnergyOpenRing(size = 24.dp, strokeWidth = 2.5.dp, hue = EnergyHue.Cobalt)
+          Text(
+            stringResource(Res.string.pairing_found_searching),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
       }
     }
     Text(
@@ -160,15 +155,17 @@ internal fun FoundSection(state: PairingUiState, onEvent: (PairingUiEvent) -> Un
 @Composable
 internal fun SavedSection(state: PairingUiState, onEvent: (PairingUiEvent) -> Unit) {
   SectionCard(stringResource(Res.string.pairing_saved_title)) {
-    val hint = stringResource(Res.string.pairing_saved_switch)
-    state.saved.forEach { computer ->
-      ComputerRow(
-        computer.label,
-        if (computer.name != null) "$hint · ${computer.address}" else hint,
-        enabled = !state.busy,
-        testTag = "saved-computer",
-      ) {
-        onEvent(PairingUiEvent.PickSaved(computer.key))
+    Column {
+      val hint = stringResource(Res.string.pairing_saved_switch)
+      state.saved.forEach { computer ->
+        ComputerRow(
+          computer.label,
+          if (computer.name != null) "$hint · ${computer.address}" else hint,
+          enabled = !state.busy,
+          testTag = "saved-computer",
+        ) {
+          onEvent(PairingUiEvent.PickSaved(computer.key))
+        }
       }
     }
   }
@@ -177,17 +174,14 @@ internal fun SavedSection(state: PairingUiState, onEvent: (PairingUiEvent) -> Un
 @Composable
 internal fun ManualSection(state: PairingUiState, onEvent: (PairingUiEvent) -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Text(
-      stringResource(Res.string.pairing_manual_title),
-      style = MaterialTheme.typography.titleMedium,
-      modifier = Modifier.semantics { heading() },
-    )
-    OutlinedTextField(
+    EnergySectionHeader(title = stringResource(Res.string.pairing_manual_title))
+    EnergyTextField(
       value = state.code,
       onValueChange = { onEvent(PairingUiEvent.CodeChanged(it)) },
-      label = { Text(stringResource(Res.string.pairing_manual_label)) },
-      supportingText = { Text(stringResource(Res.string.pairing_manual_hint)) },
+      label = stringResource(Res.string.pairing_manual_label),
+      supportingText = stringResource(Res.string.pairing_manual_hint),
       enabled = !state.busy,
+      singleLine = false,
       maxLines = 4,
       keyboardOptions =
         KeyboardOptions(
@@ -198,21 +192,18 @@ internal fun ManualSection(state: PairingUiState, onEvent: (PairingUiEvent) -> U
       keyboardActions = KeyboardActions(onDone = { onEvent(PairingUiEvent.Submit) }),
       modifier = Modifier.fillMaxWidth(),
     )
-    Button(
+    EnergyButton(
       onClick = { onEvent(PairingUiEvent.Submit) },
       enabled = state.canSubmit,
-      shapes = ButtonDefaults.shapes(),
       modifier = Modifier.align(Alignment.End),
     ) {
       Icon(
         vectorResource(Res.drawable.ic_link_filled),
         contentDescription = null,
-        modifier = Modifier.size(ButtonDefaults.IconSize),
+        modifier = Modifier.size(18.dp),
       )
-      Text(
-        stringResource(Res.string.pairing_manual_submit),
-        Modifier.padding(start = ButtonDefaults.IconSpacing),
-      )
+      Spacer(Modifier.width(8.dp))
+      Text(stringResource(Res.string.pairing_manual_submit))
     }
   }
 }
@@ -246,10 +237,15 @@ internal fun ScanButton(state: PairingUiState, onEvent: (PairingUiEvent) -> Unit
 /** The request waiting on the computer, with the code the user compares there. */
 @Composable
 internal fun ApprovalCard(approval: PendingApproval, onCancel: () -> Unit) {
-  Card(
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+  val auroraTime = remember { mutableFloatStateOf(0f) }
+  GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
-    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+    hue = EnergyHue.Cobalt,
+    glow = { 0.42f },
+    modifier =
+      Modifier.fillMaxWidth()
+        .aurora(hue = { EnergyHue.Cobalt }, shape = AuroraShape.ARC, time = auroraTime)
+        .semantics { liveRegion = LiveRegionMode.Polite },
   ) {
     Column(
       Modifier.fillMaxWidth().padding(24.dp),
@@ -264,7 +260,7 @@ internal fun ApprovalCard(approval: PendingApproval, onCancel: () -> Unit) {
       )
       val code = approval.code
       if (code == null) {
-        LoadingIndicator(Modifier.size(48.dp))
+        EnergyOpenRing(size = 42.dp, strokeWidth = 3.5.dp, hue = EnergyHue.Cobalt)
         Text(stringResource(Res.string.pairing_approval_sending))
       } else {
         Text(
@@ -279,9 +275,9 @@ internal fun ApprovalCard(approval: PendingApproval, onCancel: () -> Unit) {
           fontFamily = FontFamily.Monospace,
           modifier = Modifier.semantics { contentDescription = description },
         )
-        LoadingIndicator(Modifier.size(40.dp))
+        EnergyOpenRing(size = 36.dp, strokeWidth = 3.dp, hue = EnergyHue.Cobalt)
       }
-      OutlinedButton(onClick = onCancel, shapes = ButtonDefaults.shapes()) {
+      EnergySecondaryButton(onClick = onCancel) {
         Text(stringResource(Res.string.pairing_approval_cancel))
       }
     }
@@ -314,7 +310,7 @@ internal fun Status(state: PairingUiState) {
     val contacting = state.approval?.computer
     val silent = state.silentComputer
     if (message == null) {
-      LoadingIndicator(Modifier.size(40.dp))
+      EnergyOpenRing(size = 32.dp, strokeWidth = 3.dp, hue = EnergyHue.Cobalt)
       Text(
         if (contacting != null) stringResource(Res.string.pairing_contacting, contacting)
         else stringResource(Res.string.pairing_in_progress),

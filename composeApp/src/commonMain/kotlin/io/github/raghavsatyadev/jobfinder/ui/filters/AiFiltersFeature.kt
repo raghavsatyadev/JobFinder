@@ -7,7 +7,6 @@
 package io.github.raghavsatyadev.jobfinder.ui.filters
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,16 +28,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -50,16 +45,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_collapsed
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
@@ -134,8 +133,10 @@ fun AiFiltersContent(
   prompts: (@Composable () -> Unit)? = null,
 ) {
   Scaffold(
+    containerColor = Color.Transparent,
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = {
           // On a wide window the title starts where the centred 820 dp form's text starts: the
           // title slot begins 16 dp in and ends 4 dp short, so an 800 dp centred box lines up.
@@ -145,10 +146,10 @@ fun AiFiltersContent(
               modifier = Modifier.widthIn(max = 800.dp).fillMaxWidth(),
             )
           }
-        }
+        },
       )
     },
-    snackbarHost = { SnackbarHost(snackbarHostState) },
+    snackbarHost = { EnergySnackbarHost(snackbarHostState) },
     contentWindowInsets = screenInsets(),
     bottomBar = {
       // Only once there is something to save; offline the save waits on the phone.
@@ -277,18 +278,16 @@ private fun Form(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       // What to filter out is one of the AI's instructions: it heads them, open.
-      Card(
+      GlassPanel(
         shape = MaterialTheme.shapes.large,
-        colors =
-          CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        hue = EnergyHue.Violet,
+        glow = { 0.16f },
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          Text(
-            stringResource(Res.string.settings_section_prompts),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.semantics { heading() },
+          EnergySectionHeader(
+            title = stringResource(Res.string.settings_section_prompts),
+            hue = EnergyHue.Violet,
           )
           FilterPromptItem(state, onEvent)
           if (prompts != null) {
@@ -317,17 +316,12 @@ private fun FilterPromptItem(state: AiFiltersUiState, onEvent: (AiFiltersEvent) 
   val hovered by interaction.collectIsHoveredAsState()
   val motion = MaterialTheme.motionScheme
   val colors = MaterialTheme.colorScheme
-  val container by
-    animateColorAsState(
-      targetValue = if (hovered || open) colors.surfaceContainerHigh else colors.surfaceContainer,
-      animationSpec = motion.fastEffectsSpec(),
-      label = "filter prompt row",
-    )
   val expandedState =
     stringResource(if (open) Res.string.common_expanded else Res.string.common_collapsed)
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.medium,
-    color = container,
+    hue = if (open) EnergyHue.Violet else null,
+    glow = { if (hovered || open) 0.24f else 0f },
     modifier = Modifier.fillMaxWidth().hoverable(interaction),
   ) {
     Column {

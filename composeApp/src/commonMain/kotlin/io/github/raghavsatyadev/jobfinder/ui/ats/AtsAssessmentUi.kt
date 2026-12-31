@@ -9,16 +9,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
@@ -78,25 +79,20 @@ internal fun splitAssessment(assessment: String): AssessmentSplit {
 internal fun AssessmentBullets(assessment: String, modifier: Modifier = Modifier) {
   val split = remember(assessment) { splitAssessment(assessment) }
   if (split.positive.isEmpty() && split.risks.isEmpty()) return
-  val colors = MaterialTheme.colorScheme
   SelectionContainer(modifier = modifier.fillMaxWidth()) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       if (split.positive.isNotEmpty()) {
         BulletCard(
           points = split.positive,
-          containerColor = colors.tertiaryContainer.copy(alpha = 0.45f),
-          contentColor = colors.onTertiaryContainer,
+          hue = EnergyHue.Emerald,
           icon = vectorResource(Res.drawable.ic_check_filled),
-          iconTint = colors.tertiary,
         )
       }
       if (split.risks.isNotEmpty()) {
         BulletCard(
           points = split.risks,
-          containerColor = colors.errorContainer.copy(alpha = 0.50f),
-          contentColor = colors.onErrorContainer,
+          hue = EnergyHue.Coral,
           icon = vectorResource(Res.drawable.ic_close_filled),
-          iconTint = colors.error,
         )
       }
     }
@@ -106,15 +102,14 @@ internal fun AssessmentBullets(assessment: String, modifier: Modifier = Modifier
 @Composable
 private fun BulletCard(
   points: List<String>,
-  containerColor: Color,
-  contentColor: Color,
+  hue: EnergyHue,
   icon: ImageVector,
-  iconTint: Color,
 ) {
-  Surface(
+  val iconTint = if (isDarkEnergy) hue.darkInk else hue.ink
+  GlassPanel(
     shape = MaterialTheme.shapes.medium,
-    color = containerColor,
-    contentColor = contentColor,
+    hue = hue,
+    glow = { 0.22f },
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

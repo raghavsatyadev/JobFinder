@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.insights
 
 import androidx.compose.foundation.layout.Arrangement
@@ -10,14 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +24,10 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new
 import io.github.raghavsatyadev.jobfinder.resources.ic_star_filled
@@ -196,15 +192,8 @@ private fun Rating(rating: CompanyRating) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         rating.categories.forEach { category ->
-          Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-          ) {
-            Text(
-              "${category.name} ${oneDecimal(category.rating)}",
-              style = MaterialTheme.typography.labelLarge,
-              modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            )
+          EnergyBadge(hue = EnergyHue.Cobalt, shape = MaterialTheme.shapes.small) {
+            Text("${category.name} ${oneDecimal(category.rating)}")
           }
         }
       }
@@ -290,10 +279,7 @@ private fun SalaryDetails(salary: SalaryRange) {
 private fun OpenSource(url: String, source: String) {
   val uriHandler = LocalUriHandler.current
   IconTooltip(stringResource(Res.string.insights_open_source, source)) {
-    IconButton(
-      onClick = { runCatching { uriHandler.openUri(url) } },
-      shapes = IconButtonDefaults.shapes(),
-    ) {
+    EnergyIconButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
       Icon(
         vectorResource(Res.drawable.ic_open_in_new),
         stringResource(Res.string.insights_open_source, source),
@@ -316,9 +302,7 @@ private fun Notice(text: String, onRetry: (() -> Unit)? = null) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Muted(text)
     if (onRetry != null) {
-      FilledTonalButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.insights_retry))
-      }
+      EnergySecondaryButton(onClick = onRetry) { Text(stringResource(Res.string.insights_retry)) }
     }
   }
 }

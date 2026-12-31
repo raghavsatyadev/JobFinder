@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.setup
 
 import androidx.compose.foundation.Image
@@ -13,12 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +24,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_circle_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_error_filled
@@ -109,10 +105,9 @@ private fun CopySignIns(state: SetupUiState, onEvent: (SetupUiEvent) -> Unit, mo
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (state.canCopySignIns) {
-      OutlinedButton(
+      EnergySecondaryButton(
         onClick = { onEvent(SetupUiEvent.CopySignIns) },
         enabled = !state.copyingSignIns,
-        shapes = ButtonDefaults.shapes(),
       ) {
         Text(
           stringResource(
@@ -195,9 +190,8 @@ internal fun StepRow(step: SetupStep, state: SetupUiState, onEvent: (SetupUiEven
     }
     if (step.kind == SetupStepKind.EXTENSION) return@Column ExtensionActions(state, onEvent, indent)
     step.action?.let { action ->
-      OutlinedButton(
+      EnergySecondaryButton(
         onClick = { onEvent(SetupUiEvent.Act(step.kind)) },
-        shapes = ButtonDefaults.shapes(),
         modifier = indent,
       ) {
         Text(stringResource(action))
@@ -219,17 +213,11 @@ private fun ExtensionActions(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      OutlinedButton(
-        onClick = { onEvent(SetupUiEvent.Act(SetupStepKind.EXTENSION)) },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      EnergySecondaryButton(onClick = { onEvent(SetupUiEvent.Act(SetupStepKind.EXTENSION)) }) {
         Text(stringResource(Res.string.setup_action_extension))
       }
       if (state.appBrowser != null) {
-        OutlinedButton(
-          onClick = { onEvent(SetupUiEvent.OpenAppBrowser) },
-          shapes = ButtonDefaults.shapes(),
-        ) {
+        EnergySecondaryButton(onClick = { onEvent(SetupUiEvent.OpenAppBrowser) }) {
           Text(stringResource(Res.string.setup_action_app_browser))
         }
       }
@@ -322,7 +310,7 @@ private fun StateIcon(state: SetupStepState) {
   val size = Modifier.size(24.dp)
   when (state) {
     SetupStepState.CHECKING,
-    SetupStepState.WORKING -> LoadingIndicator(size)
+    SetupStepState.WORKING -> EnergyOpenRing(size = 24.dp, strokeWidth = 3.dp)
     SetupStepState.DONE ->
       Icon(vectorResource(Res.drawable.ic_check_circle_filled), null, size, tint = state.color())
     SetupStepState.TODO ->

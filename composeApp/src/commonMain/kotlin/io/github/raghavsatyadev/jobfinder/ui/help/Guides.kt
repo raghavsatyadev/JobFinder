@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,21 +23,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -44,7 +41,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.OnEnergy
+import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.help_collapse
 import io.github.raghavsatyadev.jobfinder.resources.help_expand
@@ -97,49 +101,48 @@ internal fun GuideCard(
       label = "guide-chevron",
     )
   val state = stringResource(if (expanded) Res.string.help_collapse else Res.string.help_expand)
-  Card(
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    shape = MaterialTheme.shapes.large,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Row(
-      Modifier.fillMaxWidth()
-        .clickable(role = Role.Button, onClick = onToggle)
-        .semantics { stateDescription = state }
-        .padding(16.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Icon(
-        vectorResource(guide.icon),
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-      )
-      Text(
-        stringResource(guide.title),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.weight(1f).semantics { heading() },
-      )
-      Icon(
-        vectorResource(Res.drawable.ic_expand_more_filled),
-        contentDescription = null,
-        modifier = Modifier.graphicsLayer { rotationZ = rotation },
-      )
-    }
-    AnimatedVisibility(
-      visible = expanded,
-      enter =
-        if (animate)
-          expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec())
-        else expandVertically(snap()),
-      exit =
-        if (animate) shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
-        else shrinkVertically(snap()),
-    ) {
-      Column {
-        guide.steps.forEachIndexed { index, step ->
-          HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-          StepRow(index + 1, step, actionFor(step.action, actions))
+  GlassPanel(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+    Column {
+      Row(
+        Modifier.fillMaxWidth()
+          .clickable(role = Role.Button, onClick = onToggle)
+          .semantics { stateDescription = state }
+          .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Icon(
+          vectorResource(guide.icon),
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+          stringResource(guide.title),
+          style = MaterialTheme.typography.titleMedium,
+          modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        Icon(
+          vectorResource(Res.drawable.ic_expand_more_filled),
+          contentDescription = null,
+          modifier = Modifier.graphicsLayer { rotationZ = rotation },
+        )
+      }
+      AnimatedVisibility(
+        visible = expanded,
+        enter =
+          if (animate)
+            expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec())
+          else expandVertically(snap()),
+        exit =
+          if (animate)
+            shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
+          else shrinkVertically(snap()),
+      ) {
+        Column {
+          guide.steps.forEachIndexed { index, step ->
+            EnergyDivider(Modifier.padding(horizontal = 16.dp))
+            StepRow(index + 1, step, actionFor(step.action, actions))
+          }
         }
       }
     }
@@ -175,9 +178,7 @@ internal fun StepRow(number: Int, step: GuideStep, action: GuideAction?) {
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (action != null) {
-          FilledTonalButton(onClick = action.onClick, shapes = ButtonDefaults.shapes()) {
-            Text(stringResource(action.label))
-          }
+          EnergySecondaryButton(onClick = action.onClick) { Text(stringResource(action.label)) }
         }
       }
     }
@@ -197,24 +198,28 @@ internal fun StepRow(number: Int, step: GuideStep, action: GuideAction?) {
 
 @Composable
 internal fun StepNumber(number: Int) {
-  Surface(
-    color = MaterialTheme.colorScheme.primary,
-    contentColor = MaterialTheme.colorScheme.onPrimary,
-    shape = CircleShape,
-    modifier = Modifier.size(28.dp),
+  Box(
+    modifier =
+      Modifier.size(28.dp)
+        .clip(CircleShape)
+        .background(Brush.linearGradient(EnergyHue.Cobalt.fill())),
+    contentAlignment = Alignment.Center,
   ) {
-    Box(contentAlignment = Alignment.Center) {
-      Text("$number", style = MaterialTheme.typography.labelLarge)
-    }
+    Text(
+      "$number",
+      style = MaterialTheme.typography.labelLarge,
+      fontWeight = FontWeight.SemiBold,
+      color = OnEnergy,
+    )
   }
 }
 
 /** The step's picture. Decorative: the text says the same. */
 @Composable
 internal fun Illustration(scene: Scene, modifier: Modifier) {
-  Surface(
-    color = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+  GlassPanel(
+    hue = EnergyHue.Cobalt,
+    glow = { 0.25f },
     shape = MaterialTheme.shapes.medium,
     modifier = modifier.height(120.dp),
   ) {
@@ -234,35 +239,38 @@ internal fun Illustration(scene: Scene, modifier: Modifier) {
 
 @Composable
 internal fun Device(screen: Screen) {
-  val outline = MaterialTheme.colorScheme.onSecondaryContainer
-  val glass = MaterialTheme.colorScheme.surface
+  val outline = MaterialTheme.colorScheme.onSurfaceVariant
+  val glass = MaterialTheme.colorScheme.surfaceContainerLow
   when (screen.frame) {
     Frame.COMPUTER ->
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(
-          color = glass,
-          shape = RoundedCornerShape(6.dp),
+        Box(
           modifier =
             Modifier.size(width = 92.dp, height = 58.dp)
-              .border(3.dp, outline, RoundedCornerShape(6.dp)),
+              .clip(RoundedCornerShape(6.dp))
+              .background(glass)
+              .border(2.dp, outline, RoundedCornerShape(6.dp)),
+          contentAlignment = Alignment.Center,
         ) {
-          Box(contentAlignment = Alignment.Center) { ScreenIcon(screen.icon) }
+          ScreenIcon(screen.icon)
         }
-        Surface(
-          color = outline,
-          shape = RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp),
-          modifier = Modifier.size(width = 112.dp, height = 7.dp),
-        ) {}
+        Box(
+          modifier =
+            Modifier.size(width = 112.dp, height = 6.dp)
+              .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+              .background(outline)
+        )
       }
     Frame.PHONE ->
-      Surface(
-        color = glass,
-        shape = RoundedCornerShape(10.dp),
+      Box(
         modifier =
           Modifier.size(width = 46.dp, height = 82.dp)
-            .border(3.dp, outline, RoundedCornerShape(10.dp)),
+            .clip(RoundedCornerShape(10.dp))
+            .background(glass)
+            .border(2.dp, outline, RoundedCornerShape(10.dp)),
+        contentAlignment = Alignment.Center,
       ) {
-        Box(contentAlignment = Alignment.Center) { ScreenIcon(screen.icon) }
+        ScreenIcon(screen.icon)
       }
   }
 }
@@ -274,7 +282,7 @@ internal fun ScreenIcon(icon: DrawableResource) {
 
 @Composable
 internal fun Link(icon: DrawableResource?, modifier: Modifier) {
-  val color = MaterialTheme.colorScheme.onSecondaryContainer
+  val color = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
   Box(modifier.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
     Canvas(Modifier.fillMaxWidth().height(4.dp)) {
       // Dashes run outwards from the middle, so none is cut short behind the icon.
@@ -294,11 +302,17 @@ internal fun Link(icon: DrawableResource?, modifier: Modifier) {
       }
     }
     if (icon != null) {
-      Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape) {
+      Box(
+        modifier =
+          Modifier.clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(4.dp)
+      ) {
         Icon(
           vectorResource(icon),
           contentDescription = null,
-          modifier = Modifier.padding(4.dp).size(20.dp),
+          tint = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.size(20.dp),
         )
       }
     }

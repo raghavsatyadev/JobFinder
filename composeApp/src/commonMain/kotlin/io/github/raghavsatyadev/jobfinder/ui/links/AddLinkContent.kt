@@ -20,14 +20,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -44,6 +40,12 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.StageLight
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
 import io.github.raghavsatyadev.jobfinder.resources.ic_arrow_back_filled
@@ -96,14 +98,16 @@ fun AddLinkContent(
     return
   }
   Scaffold(
+    containerColor = MaterialTheme.colorScheme.background,
     topBar = {
       // Nothing here flies back into the FAB: the bar and the form fade at once on close.
       TopAppBar(
         title = { Text(stringResource(Res.string.links_add_title)) },
+        colors = energyTopBarColors(),
         modifier = Modifier.detailBodyFade(),
         navigationIcon = {
           IconTooltip(stringResource(Res.string.nav_back)) {
-            IconButton(onClick = onDone) {
+            EnergyIconButton(onClick = onDone) {
               Icon(
                 vectorResource(Res.drawable.ic_arrow_back_filled),
                 contentDescription = stringResource(Res.string.nav_back),
@@ -116,24 +120,29 @@ fun AddLinkContent(
     contentWindowInsets = screenInsets(),
     modifier = Modifier.sharedContainer(ADD_LINK_KEY, fullScreen = true, corner = FabCorner),
   ) { padding ->
-    Box(
-      Modifier.fillMaxSize()
-        .paddingAbove(padding)
-        .imePadding()
-        .detailBodyFade()
-        .verticalScroll(rememberScrollState())
-        .padding(bottom = scrollBottom()),
-      contentAlignment = Alignment.TopCenter,
-    ) {
-      Column(
-        Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    Box(Modifier.fillMaxSize()) {
+      StageLight(hue = { EnergyHue.Emerald }, gain = { 0.25f })
+      Box(
+        Modifier.fillMaxSize()
+          .paddingAbove(padding)
+          .imePadding()
+          .detailBodyFade()
+          .verticalScroll(rememberScrollState())
+          .padding(bottom = scrollBottom()),
+        contentAlignment = Alignment.TopCenter,
       ) {
-        val created = state.created
-        if (created != null) {
-          Created(created, onDone = onDone, onAddAnother = { onEvent(AddLinkEvent.AddAnother) })
-        } else {
-          AddLinkForm(state, onEvent, canBrowse = canBrowse)
+        Column(
+          Modifier.widthIn(max = 640.dp)
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+          verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+          val created = state.created
+          if (created != null) {
+            Created(created, onDone = onDone, onAddAnother = { onEvent(AddLinkEvent.AddAnother) })
+          } else {
+            AddLinkForm(state, onEvent, canBrowse = canBrowse)
+          }
         }
       }
     }
@@ -264,10 +273,10 @@ private fun AddLinkForm(
     style = MaterialTheme.typography.bodyLarge,
   )
   if (canBrowse) {
-    FilledTonalButton(
+    EnergySecondaryButton(
       onClick = { onEvent(AddLinkEvent.Browse) },
       enabled = !state.saving,
-      shapes = ButtonDefaults.shapes(),
+      hue = EnergyHue.Emerald,
       modifier = Modifier.fillMaxWidth(),
     ) {
       Icon(vectorResource(Res.drawable.ic_travel_explore_filled), contentDescription = null)
@@ -287,16 +296,17 @@ private fun AddLinkForm(
     )
     SiteChips(state.sites)
   }
-  OutlinedTextField(
+  EnergyTextField(
     value = state.url,
     onValueChange = { onEvent(AddLinkEvent.UrlChanged(it)) },
-    label = { Text(stringResource(Res.string.links_field_url)) },
-    placeholder = { Text(stringResource(Res.string.links_field_url_hint)) },
+    label = stringResource(Res.string.links_field_url),
+    placeholder = stringResource(Res.string.links_field_url_hint),
     isError = state.urlError != null,
-    supportingText = state.urlError?.let { error -> { Text(urlErrorText(error)) } },
+    supportingText = state.urlError?.let { urlErrorText(it) },
     enabled = !state.saving,
-    minLines = 1,
+    singleLine = false,
     maxLines = 4,
+    hue = EnergyHue.Emerald,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
     modifier = Modifier.fillMaxWidth(),
   )
@@ -308,32 +318,30 @@ private fun AddLinkForm(
         fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
     exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
   ) {
-    OutlinedTextField(
+    EnergyTextField(
       value = state.siteName,
       onValueChange = { onEvent(AddLinkEvent.SiteNameChanged(it)) },
-      label = { Text(stringResource(Res.string.links_field_site_name)) },
-      placeholder = { Text(customBoard.orEmpty()) },
-      supportingText = {
-        Text(stringResource(Res.string.links_field_site_name_hint, customBoard.orEmpty()))
-      },
+      label = stringResource(Res.string.links_field_site_name),
+      placeholder = customBoard.orEmpty(),
+      supportingText = stringResource(Res.string.links_field_site_name_hint, customBoard.orEmpty()),
       enabled = !state.saving,
       singleLine = true,
+      hue = EnergyHue.Emerald,
       keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
       modifier = Modifier.fillMaxWidth(),
     )
   }
-  OutlinedTextField(
+  EnergyTextField(
     value = state.title,
     onValueChange = { onEvent(AddLinkEvent.TitleChanged(it)) },
-    label = { Text(stringResource(Res.string.links_field_title)) },
-    placeholder = { Text(stringResource(Res.string.links_field_title_hint)) },
+    label = stringResource(Res.string.links_field_title),
+    placeholder = stringResource(Res.string.links_field_title_hint),
     isError = state.titleMissing,
     supportingText =
-      if (state.titleMissing) {
-        { Text(stringResource(Res.string.links_error_title_required)) }
-      } else null,
+      if (state.titleMissing) stringResource(Res.string.links_error_title_required) else null,
     enabled = !state.saving,
     singleLine = true,
+    hue = EnergyHue.Emerald,
     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
     keyboardActions = KeyboardActions(onDone = { onEvent(AddLinkEvent.Save) }),
     modifier = Modifier.fillMaxWidth(),

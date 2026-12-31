@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.ats
 
 import androidx.compose.animation.AnimatedVisibility
@@ -9,7 +7,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,13 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -55,8 +46,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.StatusPill
 import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_category_experience
 import io.github.raghavsatyadev.jobfinder.resources.ats_category_hard_skill
@@ -123,6 +118,13 @@ fun AtsSummary.tone(): StatusTone =
     else -> StatusTone.Neutral
   }
 
+internal fun AtsSummary.energyHue(): EnergyHue =
+  when {
+    shortlisted -> EnergyHue.Emerald
+    atsMatch < 40 -> EnergyHue.Coral
+    else -> EnergyHue.Gold
+  }
+
 /** The job card's score: keyword match and overall. */
 @Composable
 fun AtsPill(summary: AtsSummary, modifier: Modifier = Modifier) {
@@ -137,11 +139,12 @@ fun AtsPill(summary: AtsSummary, modifier: Modifier = Modifier) {
       oneDecimal(summary.overall),
       verdict,
     )
-  StatusPill(
-    stringResource(Res.string.ats_pill, summary.atsMatch, oneDecimal(summary.overall)),
-    summary.tone(),
-    modifier.clearAndSetSemantics { contentDescription = description },
-  )
+  EnergyBadge(
+    hue = summary.energyHue(),
+    modifier = modifier.clearAndSetSemantics { contentDescription = description },
+  ) {
+    Text(stringResource(Res.string.ats_pill, summary.atsMatch, oneDecimal(summary.overall)))
+  }
 }
 
 /**
@@ -242,7 +245,7 @@ private fun Notice(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (onRetry != null) {
-      FilledTonalButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(action) }
+      EnergySecondaryButton(onClick = onRetry) { Text(action) }
     }
   }
 }
@@ -256,10 +259,10 @@ private fun Review(review: AtsReview, includeFixes: Boolean = true) {
     }
     if (review.disqualifiers.isNotEmpty()) {
       SelectionContainer {
-        Surface(
+        GlassPanel(
           shape = MaterialTheme.shapes.large,
-          color = MaterialTheme.colorScheme.errorContainer,
-          contentColor = MaterialTheme.colorScheme.onErrorContainer,
+          hue = EnergyHue.Coral,
+          glow = { 0.30f },
           modifier = Modifier.fillMaxWidth(),
         ) {
           Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -267,6 +270,7 @@ private fun Review(review: AtsReview, includeFixes: Boolean = true) {
               stringResource(Res.string.ats_disqualifiers_title),
               style = MaterialTheme.typography.labelLarge,
               fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.error,
             )
             review.disqualifiers.forEach {
               Text("• $it", style = MaterialTheme.typography.bodyMedium)
@@ -296,10 +300,8 @@ private fun CollapsibleAtsCard(
       targetValue = if (expanded) 180f else 0f,
       animationSpec = if (animate) AppMotion.effectsSpec() else snap(),
     )
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainer,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(Modifier.fillMaxWidth()) {
@@ -372,16 +374,23 @@ private fun Scores(review: AtsReview) {
 @Composable
 private fun ScoreRow(label: String, value: Double, stacked: Boolean) {
   val score = stringResource(Res.string.ats_score_value, oneDecimal(value))
+  val barHue =
+    when {
+      value >= 7.0 -> EnergyHue.Emerald
+      value < 4.5 -> EnergyHue.Coral
+      else -> EnergyHue.Cobalt
+    }
   if (stacked) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
       Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(score, style = MaterialTheme.typography.labelLarge)
       }
-      LinearProgressIndicator(
+      EnergyBar(
         progress = { (value / 10).toFloat() },
+        hue = barHue,
+        thickness = 8.dp,
         modifier = Modifier.fillMaxWidth(),
-        drawStopIndicator = {},
       )
     }
   } else {
@@ -391,10 +400,11 @@ private fun ScoreRow(label: String, value: Double, stacked: Boolean) {
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.weight(0.45f),
       )
-      LinearProgressIndicator(
+      EnergyBar(
         progress = { (value / 10).toFloat() },
+        hue = barHue,
+        thickness = 8.dp,
         modifier = Modifier.weight(0.55f),
-        drawStopIndicator = {},
       )
       Spacer(Modifier.width(12.dp))
       Text(score, style = MaterialTheme.typography.labelLarge)
@@ -439,50 +449,38 @@ private fun Keywords(keywords: List<AtsKeyword>) {
 
 @Composable
 private fun KeywordChip(keyword: AtsKeyword) {
-  val colors = MaterialTheme.colorScheme
-  val container: Color
-  val content: Color
+  val hue: EnergyHue
   val icon: ImageVector
   val description: String
   val label: String
   when (keyword.match) {
     KeywordMatch.EXACT -> {
-      container = colors.tertiaryContainer
-      content = colors.onTertiaryContainer
+      hue = EnergyHue.Emerald
       icon = vectorResource(Res.drawable.ic_check_filled)
       description = stringResource(Res.string.ats_keyword_exact, keyword.term, keyword.count)
       label = keyword.term
     }
     KeywordMatch.PARTIAL -> {
-      container = colors.primaryContainer
-      content = colors.onPrimaryContainer
+      hue = EnergyHue.Cobalt
       icon = vectorResource(Res.drawable.ic_remove_filled)
       val synonym = keyword.matchedAs.orEmpty()
       description = stringResource(Res.string.ats_keyword_partial, keyword.term, synonym)
       label = stringResource(Res.string.ats_keyword_partial_label, keyword.term, synonym)
     }
     KeywordMatch.MISSING -> {
-      container = colors.errorContainer
-      content = colors.onErrorContainer
+      hue = EnergyHue.Coral
       icon = vectorResource(Res.drawable.ic_close_filled)
       description = stringResource(Res.string.ats_keyword_missing, keyword.term)
       label = keyword.term
     }
   }
-  Surface(
+  EnergyBadge(
+    hue = hue,
     shape = MaterialTheme.shapes.small,
-    color = container,
-    contentColor = content,
     modifier = Modifier.clearAndSetSemantics { contentDescription = description },
   ) {
-    Row(
-      Modifier.padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
-      Spacer(Modifier.width(4.dp))
-      Text(label, style = MaterialTheme.typography.labelLarge)
-    }
+    Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp))
+    Text(label)
   }
 }
 

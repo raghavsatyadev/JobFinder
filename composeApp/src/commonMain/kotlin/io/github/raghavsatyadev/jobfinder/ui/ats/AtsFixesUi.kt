@@ -1,24 +1,16 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.ats
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -29,6 +21,9 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_fixes_title
 import io.github.raghavsatyadev.jobfinder.resources.ats_formatting_title
@@ -144,10 +139,10 @@ internal fun AtsActionButtons(
   interviewPrepRunning: Boolean = false,
   interviewPrepReady: Boolean = false,
 ) {
-  val shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(12.dp))
-  val padding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
-  // Each button already takes a 48dp touch slot, so wrapped rows need no extra gap.
-  FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+  FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
     if (onImprove != null) {
       val showRunning = !improveExpanded && improveRunning
       val label =
@@ -162,29 +157,18 @@ internal fun AtsActionButtons(
             else -> Res.drawable.ic_auto_awesome_filled
           }
         )
-      val colors =
-        when {
-          improveExpanded ->
-            ButtonDefaults.filledTonalButtonColors(
-              containerColor = MaterialTheme.colorScheme.primaryContainer,
-              contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-          showRunning ->
-            ButtonDefaults.filledTonalButtonColors(
-              containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-              contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-          else -> ButtonDefaults.filledTonalButtonColors()
+      if (improveExpanded) {
+        EnergyButton(onClick = onImprove, hue = EnergyHue.Violet) {
+          Icon(icon, null, Modifier.size(18.dp))
+          Spacer(Modifier.width(6.dp))
+          Text(label)
         }
-      FilledTonalButton(
-        onClick = onImprove,
-        shapes = shapes,
-        colors = colors,
-        contentPadding = padding,
-      ) {
-        Icon(icon, null, Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(label)
+      } else {
+        EnergySecondaryButton(onClick = onImprove, hue = EnergyHue.Violet) {
+          Icon(icon, null, Modifier.size(18.dp))
+          Spacer(Modifier.width(6.dp))
+          Text(label)
+        }
       }
     }
     if (onInterviewPrep != null) {
@@ -202,37 +186,16 @@ internal fun AtsActionButtons(
             else -> Res.drawable.ic_edit_note_filled
           }
         )
-      val useTonal = interviewPrepExpanded || showRunning || interviewPrepReady
-      if (useTonal) {
-        val colors =
-          when {
-            interviewPrepExpanded ->
-              ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-              )
-            showRunning ->
-              ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-              )
-            else -> ButtonDefaults.filledTonalButtonColors()
-          }
-        FilledTonalButton(
-          onClick = onInterviewPrep,
-          shapes = shapes,
-          colors = colors,
-          contentPadding = padding,
-        ) {
+      if (interviewPrepExpanded) {
+        EnergyButton(onClick = onInterviewPrep, hue = EnergyHue.Cobalt) {
           Icon(icon, null, Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))
           Text(label)
         }
       } else {
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = onInterviewPrep,
-          shapes = shapes,
-          contentPadding = padding,
+          hue = if (showRunning || interviewPrepReady) EnergyHue.Violet else EnergyHue.Cobalt,
         ) {
           Icon(icon, null, Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))

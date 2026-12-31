@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -14,17 +12,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -35,6 +25,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyRadio
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.backup_auto_hint
 import io.github.raghavsatyadev.jobfinder.resources.backup_export_all
@@ -112,64 +109,60 @@ fun BackupContent(state: BackupUiState, onEvent: (BackupUiEvent) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Button(
+        EnergyButton(
           onClick = { onEvent(BackupUiEvent.ExportSettings) },
           enabled = !state.working,
-          shapes = ButtonDefaults.shapes(),
         ) {
           Icon(
             vectorResource(Res.drawable.ic_file_download),
             null,
-            Modifier.size(ButtonDefaults.IconSize),
+            Modifier.size(18.dp),
           )
           Text(
             stringResource(Res.string.backup_export_settings),
-            Modifier.padding(start = ButtonDefaults.IconSpacing),
+            Modifier.padding(start = 8.dp),
           )
         }
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onEvent(BackupUiEvent.ExportAll) },
           enabled = !state.working,
-          shapes = ButtonDefaults.shapes(),
         ) {
           Icon(
             vectorResource(Res.drawable.ic_inventory_2),
             null,
-            Modifier.size(ButtonDefaults.IconSize),
+            Modifier.size(18.dp),
           )
           Text(
             stringResource(Res.string.backup_export_all),
-            Modifier.padding(start = ButtonDefaults.IconSpacing),
+            Modifier.padding(start = 8.dp),
           )
         }
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onEvent(BackupUiEvent.Import) },
           enabled = !state.working,
-          shapes = ButtonDefaults.shapes(),
         ) {
           Icon(
             vectorResource(Res.drawable.ic_file_upload),
             null,
-            Modifier.size(ButtonDefaults.IconSize),
+            Modifier.size(18.dp),
           )
           Text(
             stringResource(Res.string.backup_import),
-            Modifier.padding(start = ButtonDefaults.IconSpacing),
+            Modifier.padding(start = 8.dp),
           )
         }
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onEvent(BackupUiEvent.ExportJobsCsv) },
           enabled = !state.working,
-          shapes = ButtonDefaults.shapes(),
         ) {
           Icon(
             vectorResource(Res.drawable.ic_table_chart),
             null,
-            Modifier.size(ButtonDefaults.IconSize),
+            Modifier.size(18.dp),
           )
           Text(
             stringResource(Res.string.backup_export_csv),
-            Modifier.padding(start = ButtonDefaults.IconSpacing),
+            Modifier.padding(start = 8.dp),
           )
         }
       }
@@ -343,7 +336,7 @@ internal fun PartsDialog(
   onConfirm: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
@@ -358,7 +351,7 @@ internal fun PartsDialog(
               .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            Checkbox(part in ticked, onCheckedChange = null)
+            EnergyCheckbox(part in ticked, onCheckedChange = null)
             Text(
               if (part == SettingsPart.SEARCHES && searches != null)
                 stringResource(Res.string.backup_part_searches_count, searches)
@@ -371,10 +364,12 @@ internal fun PartsDialog(
       }
     },
     confirmButton = {
-      TextButton(onClick = onConfirm, enabled = ticked.any { it in offered }) { Text(confirmLabel) }
+      EnergyButton(onClick = onConfirm, enabled = ticked.any { it in offered }) {
+        Text(confirmLabel)
+      }
     },
     dismissButton = {
-      TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
+      EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
     },
   )
 }
@@ -386,10 +381,11 @@ internal fun FullImportDialog(
   onEvent: (BackupUiEvent) -> Unit,
 ) {
   val m = chosen.manifest
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(BackupUiEvent.Dismiss) },
+    hue = if (chosen.mode == ImportMode.REPLACE) EnergyHue.Coral else EnergyHue.Cobalt,
     title = { Text(stringResource(Res.string.backup_import_full_title)) },
     text = {
       Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -414,7 +410,11 @@ internal fun FullImportDialog(
               .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            RadioButton(chosen.mode == mode, onClick = null)
+            EnergyRadio(
+              selected = chosen.mode == mode,
+              onClick = null,
+              hue = if (mode == ImportMode.REPLACE) EnergyHue.Coral else EnergyHue.Cobalt,
+            )
             Text(
               stringResource(
                 when {
@@ -434,17 +434,15 @@ internal fun FullImportDialog(
       }
     },
     confirmButton = {
-      TextButton(onClick = { onEvent(BackupUiEvent.ConfirmFullImport) }) {
-        Text(
-          stringResource(Res.string.backup_import_button),
-          color =
-            if (chosen.mode == ImportMode.REPLACE) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.primary,
-        )
+      EnergyButton(
+        onClick = { onEvent(BackupUiEvent.ConfirmFullImport) },
+        hue = if (chosen.mode == ImportMode.REPLACE) EnergyHue.Coral else EnergyHue.Cobalt,
+      ) {
+        Text(stringResource(Res.string.backup_import_button))
       }
     },
     dismissButton = {
-      TextButton(onClick = { onEvent(BackupUiEvent.Dismiss) }) {
+      EnergyGhostButton(onClick = { onEvent(BackupUiEvent.Dismiss) }) {
         Text(stringResource(Res.string.common_cancel))
       }
     },

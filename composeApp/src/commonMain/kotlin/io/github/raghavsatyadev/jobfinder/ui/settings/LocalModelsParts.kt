@@ -2,7 +2,7 @@
 
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -11,22 +11,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -34,12 +30,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.StatusPill
-import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_download_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_memory_filled
@@ -86,7 +86,7 @@ import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-internal fun segmentedRowShape(index: Int, count: Int): Shape {
+internal fun segmentedRowShape(index: Int, count: Int): CornerBasedShape {
   val outer = 22.dp
   val inner = 6.dp
   return RoundedCornerShape(
@@ -140,29 +140,25 @@ private fun HardwareSummaryTile(
   }
   val tier = profile.tier
   val colors = MaterialTheme.colorScheme
-  Surface(
-    color = colors.surfaceContainerLow,
-    shape = MaterialTheme.shapes.large,
-    modifier = modifier,
-  ) {
+  val dark = isDarkEnergy
+  GlassPanel(shape = MaterialTheme.shapes.large, modifier = modifier) {
     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Surface(
-          shape = MaterialShapes.Cookie9Sided.toShape(),
-          color = colors.primaryContainer,
-          contentColor = colors.onPrimaryContainer,
-          modifier = Modifier.size(36.dp),
+        Box(
+          Modifier.size(36.dp)
+            .clip(MaterialShapes.Cookie9Sided.toShape())
+            .background(EnergyHue.Violet.core.copy(alpha = if (dark) 0.22f else 0.14f)),
+          contentAlignment = Alignment.Center,
         ) {
-          Box(contentAlignment = Alignment.Center) {
-            Icon(
-              vectorResource(Res.drawable.ic_memory_filled),
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-          }
+          Icon(
+            vectorResource(Res.drawable.ic_memory_filled),
+            contentDescription = null,
+            tint = if (dark) EnergyHue.Violet.darkInk else EnergyHue.Violet.ink,
+            modifier = Modifier.size(18.dp),
+          )
         }
         Text(
           stringResource(Res.string.models_pc, parts.joinToString(", ")),
@@ -187,17 +183,17 @@ private fun HardwareSummaryTile(
       )
       val suggested = tier.source?.takeIf { tier != ModelTier.FULL && tier != ModelTier.SPLIT }
       if (suggested != null && state.models.none { sameModel(it.name, suggestedName(suggested)) }) {
-        Button(
+        EnergyButton(
           onClick = { onEvent(LocalModelsEvent.RequestAdd(suggested)) },
           enabled = state.ollamaRunning && !state.busy,
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Violet,
         ) {
           Icon(
             vectorResource(Res.drawable.ic_download_filled),
             contentDescription = null,
-            Modifier.size(ButtonDefaults.IconSize),
+            Modifier.size(18.dp),
           )
-          Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+          Spacer(Modifier.width(8.dp))
           Text(stringResource(Res.string.models_add_suggested))
         }
       }
@@ -208,11 +204,7 @@ private fun HardwareSummaryTile(
 @Composable
 private fun TiersGuideTile(activeTier: ModelTier, modifier: Modifier = Modifier) {
   val colors = MaterialTheme.colorScheme
-  Surface(
-    color = colors.surfaceContainerHigh,
-    shape = MaterialTheme.shapes.large,
-    modifier = modifier,
-  ) {
+  GlassPanel(shape = MaterialTheme.shapes.large, modifier = modifier) {
     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
       Text(
         stringResource(Res.string.models_tiers_title),
@@ -252,28 +244,17 @@ internal fun ModelRow(
   val interaction = remember { MutableInteractionSource() }
   val hovered by interaction.collectIsHoveredAsState()
   val colors = MaterialTheme.colorScheme
-  val container by
-    animateColorAsState(
-      targetValue =
-        when {
-          inUse && hovered -> colors.secondaryContainer
-          inUse -> colors.secondaryContainer.copy(alpha = 0.72f)
-          hovered -> colors.surfaceContainerHigh
-          else -> colors.surfaceContainerLow
-        },
-      animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-      label = "model row container",
-    )
-  val compactPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-  val subtleTonal =
-    ButtonDefaults.filledTonalButtonColors(
-      containerColor = colors.surfaceContainerHighest,
-      contentColor = colors.onSurface,
-    )
 
-  Surface(
+  GlassPanel(
     shape = segmentedRowShape(index, count),
-    color = container,
+    hue = if (inUse) EnergyHue.Emerald else null,
+    glow = {
+      when {
+        inUse -> 0.34f
+        hovered -> 0.16f
+        else -> 0f
+      }
+    },
     modifier = Modifier.fillMaxWidth().hoverable(interaction),
   ) {
     Column(
@@ -293,14 +274,12 @@ internal fun ModelRow(
                 fontFeatureSettings = "tnum",
               ),
             fontWeight = FontWeight.SemiBold,
-            color = if (inUse) colors.onSecondaryContainer else colors.onSurface,
+            color = colors.onSurface,
           )
           Text(
             "${gb(model.sizeBytes / BYTES_PER_GB)} GB",
             style = MaterialTheme.typography.labelMedium,
-            color =
-              if (inUse) colors.onSecondaryContainer.copy(alpha = 0.78f)
-              else colors.onSurfaceVariant,
+            color = colors.onSurfaceVariant,
           )
         }
         CheckChip(model.check)
@@ -311,36 +290,27 @@ internal fun ModelRow(
         itemVerticalAlignment = Alignment.CenterVertically,
       ) {
         if (inUse) {
-          StatusPill(stringResource(Res.string.models_in_use), StatusTone.Positive)
+          EnergyBadge(hue = EnergyHue.Emerald) { Text(stringResource(Res.string.models_in_use)) }
         } else {
-          FilledTonalButton(
+          EnergyButton(
             onClick = { onUse(model.name) },
             enabled = !busy,
-            shapes = ButtonDefaults.shapes(),
-            contentPadding = compactPadding,
-            modifier = Modifier.heightIn(min = 34.dp),
+            hue = EnergyHue.Violet,
           ) {
             Text(stringResource(Res.string.models_use))
           }
         }
-        FilledTonalButton(
+        EnergySecondaryButton(
           onClick = { onEvent(LocalModelsEvent.Check(model.name)) },
           enabled = !busy,
-          shapes = ButtonDefaults.shapes(),
-          colors = subtleTonal,
-          contentPadding = compactPadding,
-          modifier = Modifier.heightIn(min = 34.dp),
         ) {
           Text(stringResource(Res.string.models_check))
         }
         if (model.name.startsWith("jobfinder-") && !inUse) {
-          FilledTonalButton(
+          EnergySecondaryButton(
             onClick = { onEvent(LocalModelsEvent.RequestRemove(model.name)) },
             enabled = !busy,
-            shapes = ButtonDefaults.shapes(),
-            colors = subtleTonal,
-            contentPadding = compactPadding,
-            modifier = Modifier.heightIn(min = 34.dp),
+            hue = EnergyHue.Coral,
           ) {
             Text(stringResource(Res.string.models_remove))
           }
@@ -352,17 +322,19 @@ internal fun ModelRow(
 
 @Composable
 internal fun CheckChip(check: ModelCheck?) {
-  val (text, tone) =
+  val (text, hue) =
     when (check?.state) {
-      null -> stringResource(Res.string.models_never_checked) to StatusTone.Muted
-      ModelCheckState.MATCH -> stringResource(Res.string.models_chip_match) to StatusTone.Positive
+      null -> stringResource(Res.string.models_never_checked) to EnergyHue.Cobalt
+      ModelCheckState.MATCH -> stringResource(Res.string.models_chip_match) to EnergyHue.Emerald
       ModelCheckState.PARTIAL ->
-        stringResource(Res.string.models_chip_partial, check.percent) to StatusTone.Neutral
-      ModelCheckState.FAILED -> stringResource(Res.string.models_chip_failed) to StatusTone.Negative
+        stringResource(Res.string.models_chip_partial, check.percent) to EnergyHue.Gold
+      ModelCheckState.FAILED -> stringResource(Res.string.models_chip_failed) to EnergyHue.Coral
       ModelCheckState.NO_SAMPLES ->
-        stringResource(Res.string.models_chip_no_samples) to StatusTone.Muted
+        stringResource(Res.string.models_chip_no_samples) to EnergyHue.Cobalt
     }
-  StatusPill(text, tone)
+  EnergyBadge(hue = hue, filled = check != null && check.state != ModelCheckState.NO_SAMPLES) {
+    Text(text)
+  }
 }
 
 @Composable
@@ -401,10 +373,7 @@ internal fun Progress(state: LocalModelsUiState, onEvent: (LocalModelsEvent) -> 
   } else {
     WavyProgress()
   }
-  FilledTonalButton(
-    onClick = { onEvent(LocalModelsEvent.Cancel) },
-    shapes = ButtonDefaults.shapes(),
-  ) {
+  EnergySecondaryButton(onClick = { onEvent(LocalModelsEvent.Cancel) }) {
     Text(stringResource(Res.string.models_cancel))
   }
 }

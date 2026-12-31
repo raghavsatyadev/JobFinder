@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.translate
 
@@ -9,21 +9,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +29,11 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_translate_filled
 import io.github.raghavsatyadev.jobfinder.resources.language_da
@@ -123,8 +122,8 @@ private fun Bar(
   onAction: () -> Unit = {},
   busy: Boolean = false,
 ) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainer,
+  GlassPanel(
+    hue = EnergyHue.Cobalt,
     shape = MaterialTheme.shapes.large,
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -135,7 +134,7 @@ private fun Bar(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      if (busy) LoadingIndicator(Modifier.size(24.dp))
+      if (busy) EnergyOpenRing(size = 22.dp, strokeWidth = 2.5.dp, hue = EnergyHue.Cobalt)
       else
         Icon(
           vectorResource(Res.drawable.ic_translate_filled),
@@ -150,7 +149,7 @@ private fun Bar(
         modifier = Modifier.weight(1f).padding(vertical = 10.dp),
       )
       if (action != null) {
-        TextButton(onClick = onAction, shapes = ButtonDefaults.shapes()) { Text(action) }
+        EnergyGhostButton(onClick = onAction, hue = EnergyHue.Cobalt) { Text(action) }
       }
     }
   }
@@ -202,13 +201,13 @@ fun TranslateToPicker(current: String?, enabled: Boolean, onPick: (String?) -> U
       expanded = expanded,
       onExpandedChange = { expanded = it && enabled },
     ) {
-      OutlinedTextField(
+      EnergyTextField(
         value = label,
         onValueChange = {},
         readOnly = true,
         enabled = enabled,
         singleLine = true,
-        label = { Text(stringResource(Res.string.translate_setting_title)) },
+        label = stringResource(Res.string.translate_setting_title),
         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
         modifier =
           Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)

@@ -1,7 +1,6 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.pairing
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,11 +17,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +33,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyVolumetricOrb
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_devices_filled
@@ -86,7 +86,8 @@ fun PairingContent(
   sample: SampleMode? = null,
   onStartSample: (() -> Unit)? = sample?.let { it::start },
 ) {
-  Surface(modifier.fillMaxSize()) {
+  Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    StageLight(hue = { EnergyHue.Cobalt }, gain = { 0.34f })
     Box(
       Modifier.fillMaxSize()
         .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -101,16 +102,17 @@ fun PairingContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-          Icon(
-            vectorResource(Res.drawable.ic_devices_filled),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(48.dp),
-          )
+          EnergyVolumetricOrb(onClick = {}, active = true, hue = EnergyHue.Cobalt, size = 56.dp) {
+            Icon(
+              vectorResource(Res.drawable.ic_devices_filled),
+              contentDescription = null,
+              modifier = Modifier.size(28.dp),
+            )
+          }
           Spacer(Modifier.weight(1f))
           if (state.canClose) {
             IconTooltip(stringResource(Res.string.pairing_close)) {
-              IconButton(onClick = { onEvent(PairingUiEvent.Close) }) {
+              EnergyIconButton(onClick = { onEvent(PairingUiEvent.Close) }) {
                 Icon(
                   vectorResource(Res.drawable.ic_close_filled),
                   stringResource(Res.string.pairing_close),

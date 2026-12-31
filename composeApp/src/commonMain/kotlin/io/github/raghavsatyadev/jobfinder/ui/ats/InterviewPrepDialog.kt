@@ -6,26 +6,18 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,9 +33,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyCometPill
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_hourglass_top_filled
 import io.github.raghavsatyadev.jobfinder.resources.interview_prep_failed
 import io.github.raghavsatyadev.jobfinder.resources.interview_prep_gap_scripts
 import io.github.raghavsatyadev.jobfinder.resources.interview_prep_hide
@@ -107,7 +104,6 @@ fun InterviewPrepInline(
 }
 
 /** Stateless inline interview prep panel for [InterviewPrepInline] and previews. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun InterviewPrepInlineContent(
   state: InterviewPrepUiState,
@@ -134,10 +130,10 @@ fun InterviewPrepInlineContent(
         fadeOut(snap())
       },
   ) {
-    Surface(
+    GlassPanel(
       shape = MaterialTheme.shapes.medium,
-      color = MaterialTheme.colorScheme.surfaceContainer,
-      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+      hue = EnergyHue.Violet,
+      glow = { 0.24f },
       modifier = modifier.fillMaxWidth(),
     ) {
       Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -160,53 +156,24 @@ fun InterviewPrepInlineContent(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() },
           )
-          TextButton(
-            onClick = onHide,
-            shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(12.dp)),
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-          ) {
-            Text(
-              stringResource(Res.string.interview_prep_hide),
-              style = MaterialTheme.typography.labelLarge,
-            )
+          EnergyGhostButton(onClick = onHide, hue = EnergyHue.Violet) {
+            Text(stringResource(Res.string.interview_prep_hide))
           }
         }
         if (isQueued) {
-          Surface(
-            shape = RoundedCornerShape(50),
-            color = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-          ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-              Icon(
-                vectorResource(Res.drawable.ic_hourglass_top_filled),
-                contentDescription = null,
-                modifier = Modifier.size(13.dp),
-              )
-              Text(
-                stringResource(Res.string.interview_prep_running),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-              )
-            }
-          }
+          EnergyCometPill(
+            text = stringResource(Res.string.interview_prep_running),
+            active = true,
+            hue = EnergyHue.Violet,
+          )
         }
         PrepStateBody(state = state, onEvent = onEvent)
-        // Below the text: beside the title it leaves no room for it on a narrow phone.
         if (isReady) {
-          FilledTonalButton(
+          EnergySecondaryButton(
             onClick = { onEvent(InterviewPrepEvent.Write) },
-            shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(12.dp)),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+            hue = EnergyHue.Violet,
           ) {
-            Text(
-              stringResource(Res.string.interview_prep_write_again),
-              style = MaterialTheme.typography.labelLarge,
-            )
+            Text(stringResource(Res.string.interview_prep_write_again))
           }
         }
       }
@@ -252,7 +219,6 @@ private fun PrepStateBody(state: InterviewPrepUiState, onEvent: (InterviewPrepEv
   }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PrepNotice(text: String, onWrite: () -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -261,10 +227,7 @@ private fun PrepNotice(text: String, onWrite: () -> Unit) {
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    FilledTonalButton(
-      onClick = onWrite,
-      shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(12.dp)),
-    ) {
+    EnergySecondaryButton(onClick = onWrite, hue = EnergyHue.Violet) {
       Text(stringResource(Res.string.interview_prep_now))
     }
   }
@@ -281,19 +244,8 @@ private fun PrepBody(prep: InterviewPrep) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.Top,
           ) {
-            Surface(
-              shape = RoundedCornerShape(8.dp),
-              color = MaterialTheme.colorScheme.primaryContainer,
-              contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-              modifier = Modifier.padding(top = 1.dp).size(22.dp),
-            ) {
-              Box(contentAlignment = Alignment.Center) {
-                Text(
-                  "${i + 1}",
-                  style = MaterialTheme.typography.labelSmall,
-                  fontWeight = FontWeight.Bold,
-                )
-              }
+            EnergyBadge(hue = EnergyHue.Cobalt, shape = RoundedCornerShape(8.dp)) {
+              Text("${i + 1}")
             }
             Text(
               point,
@@ -306,12 +258,12 @@ private fun PrepBody(prep: InterviewPrep) {
     }
     if (prep.gapScripts.isNotEmpty()) {
       PrepHeading(stringResource(Res.string.interview_prep_gap_scripts))
-      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val last = prep.gapScripts.lastIndex
         prep.gapScripts.forEachIndexed { index, script ->
-          val topRadius = if (index == 0) 16.dp else 4.dp
-          val bottomRadius = if (index == last) 16.dp else 4.dp
-          Surface(
+          val topRadius = if (index == 0) 16.dp else 6.dp
+          val bottomRadius = if (index == last) 16.dp else 6.dp
+          GlassPanel(
             shape =
               RoundedCornerShape(
                 topStart = topRadius,
@@ -319,7 +271,6 @@ private fun PrepBody(prep: InterviewPrep) {
                 bottomStart = bottomRadius,
                 bottomEnd = bottomRadius,
               ),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
           ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -351,18 +302,7 @@ private fun PrepBody(prep: InterviewPrep) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         prep.keywordsToWeave.forEach { kw ->
-          Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-          ) {
-            Text(
-              kw,
-              style = MaterialTheme.typography.labelMedium,
-              fontWeight = FontWeight.Medium,
-              modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            )
-          }
+          EnergyBadge(hue = EnergyHue.Violet, shape = MaterialTheme.shapes.small) { Text(kw) }
         }
       }
     }

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
@@ -8,13 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +26,9 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.agents_address
 import io.github.raghavsatyadev.jobfinder.resources.agents_client_claude
@@ -143,15 +143,15 @@ fun AgentAccessContent(
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       AgentClient.entries.forEach { client ->
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onCopy(client) },
           enabled = endpoint.url != null,
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Violet,
         ) {
           Icon(
             vectorResource(Res.drawable.ic_content_copy_filled),
             contentDescription = null,
-            modifier = Modifier.padding(end = ButtonDefaults.IconSpacing),
+            modifier = Modifier.padding(end = 8.dp).size(18.dp),
           )
           Text(stringResource(client.label))
         }
@@ -176,15 +176,15 @@ fun AgentAccessContent(
       null -> Unit
     }
     // Off (no protected store, port taken): there is no token to replace.
-    TextButton(
+    EnergyGhostButton(
       onClick = { confirmRotate = true },
       enabled = endpoint.url != null,
-      shapes = ButtonDefaults.shapes(),
+      hue = EnergyHue.Coral,
     ) {
       Icon(
         vectorResource(Res.drawable.ic_lock_reset_filled),
         contentDescription = null,
-        modifier = Modifier.padding(end = ButtonDefaults.IconSpacing),
+        modifier = Modifier.padding(end = 8.dp).size(18.dp),
       )
       Text(stringResource(Res.string.agents_rotate))
     }

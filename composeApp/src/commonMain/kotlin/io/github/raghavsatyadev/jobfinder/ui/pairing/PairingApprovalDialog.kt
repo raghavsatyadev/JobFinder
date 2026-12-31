@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -19,6 +16,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_phone_android_filled
 import io.github.raghavsatyadev.jobfinder.resources.pairing_request_allow
@@ -45,10 +46,11 @@ fun PairingApprovalDialog(
 ) {
   val codeLabel = stringResource(Res.string.pairing_request_code_label)
   val spaced = code.chunked(3).joinToString(" ")
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = {},
+    hue = EnergyHue.Cobalt,
     icon = {
       Icon(vectorResource(Res.drawable.ic_phone_android_filled), contentDescription = null)
     },
@@ -61,15 +63,19 @@ fun PairingApprovalDialog(
           spaced,
           style = MaterialTheme.typography.displaySmall,
           fontFamily = FontFamily.Monospace,
-          modifier = Modifier.semantics { contentDescription = "$codeLabel ${code}" },
+          modifier = Modifier.semantics { contentDescription = "$codeLabel $code" },
         )
       }
     },
     confirmButton = {
-      Button(onClick = onAllow) { Text(stringResource(Res.string.pairing_request_allow)) }
+      EnergyButton(onClick = onAllow, hue = EnergyHue.Emerald) {
+        Text(stringResource(Res.string.pairing_request_allow))
+      }
     },
     dismissButton = {
-      TextButton(onClick = onDeny) { Text(stringResource(Res.string.pairing_request_deny)) }
+      EnergyGhostButton(onClick = onDeny) {
+        Text(stringResource(Res.string.pairing_request_deny))
+      }
     },
   )
 }

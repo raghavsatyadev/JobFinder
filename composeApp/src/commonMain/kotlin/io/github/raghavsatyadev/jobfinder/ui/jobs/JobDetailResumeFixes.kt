@@ -1,31 +1,16 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyCometPill
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.detail_section_resume_fixes
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_hourglass_top_filled
 import io.github.raghavsatyadev.jobfinder.resources.interview_prep_running
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsState
 import io.github.raghavsatyadev.jobfinder.shared.model.ImprovementState
@@ -126,26 +111,9 @@ internal fun ResumeFixesCard(
 
 @Composable
 private fun WritingStatusPill() {
-  Surface(
-    shape = RoundedCornerShape(50),
-    color = MaterialTheme.colorScheme.tertiaryContainer,
-    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      Icon(
-        vectorResource(Res.drawable.ic_hourglass_top_filled),
-        contentDescription = null,
-        modifier = Modifier.size(14.dp),
-      )
-      Text(
-        stringResource(Res.string.interview_prep_running),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-      )
-    }
-  }
+  EnergyCometPill(
+    text = stringResource(Res.string.interview_prep_running),
+    active = true,
+    hue = EnergyHue.Violet,
+  )
 }

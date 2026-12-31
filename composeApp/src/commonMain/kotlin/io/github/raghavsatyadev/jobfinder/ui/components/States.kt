@@ -17,16 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +43,14 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergyVolumetricOrb
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
 import io.github.raghavsatyadev.jobfinder.resources.common_loading
@@ -62,12 +64,11 @@ import org.jetbrains.compose.resources.vectorResource
 private const val LOADING_DELAY_MILLIS = 400L
 
 /**
- * A wait. Shows the expressive [LoadingIndicator] only after [LOADING_DELAY_MILLIS], so a fast load
+ * A wait. Shows the Borealis [EnergyOpenRing] only after [LOADING_DELAY_MILLIS], so a fast load
  * does not flash it.
  */
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
-  // Previews render one frame, so they show the indicator at once instead of after the delay.
   val inspection = LocalInspectionMode.current
   var visible by remember { mutableStateOf(inspection) }
   LaunchedEffect(Unit) {
@@ -79,13 +80,12 @@ fun LoadingState(modifier: Modifier = Modifier) {
     modifier.fillMaxSize().semantics { stateDescription = description },
     contentAlignment = Alignment.Center,
   ) {
-    if (visible) LoadingIndicator(Modifier.size(64.dp))
+    if (visible) EnergyOpenRing(size = 56.dp, strokeWidth = 4.dp)
   }
 }
 
 /**
- * Nothing to show: one drifting [MaterialShapes] shape with [icon] on it, a title and a hint. Fades
- * and scales in, so it does not pop.
+ * Nothing to show: volumetric Borealis orb inside a quiet glass card with title, hint and action.
  */
 @Composable
 fun EmptyState(
@@ -96,6 +96,7 @@ fun EmptyState(
   action: (@Composable () -> Unit)? = null,
 ) {
   val motion = MaterialTheme.motionScheme
+  val appHue = LocalAppEnergyHue.current
   AnimatedVisibility(
     visible = true,
     enter = fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), 0.92f),
@@ -104,8 +105,8 @@ fun EmptyState(
     BoxWithConstraints(Modifier.fillMaxSize()) {
       val bounded = constraints.hasBoundedHeight
       val compact = bounded && maxHeight < 420.dp
-      val shapeSize = if (compact) 96.dp else 160.dp
-      val iconSize = if (compact) 36.dp else 56.dp
+      val orbSize = if (compact) 68.dp else 88.dp
+      val iconSize = if (compact) 28.dp else 38.dp
       val spacing = if (compact) 12.dp else 16.dp
       val pad = if (compact) 16.dp else 32.dp
       val columnModifier =
@@ -122,39 +123,45 @@ fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        Box(contentAlignment = Alignment.Center) {
-          DriftingShape(
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shape = MaterialShapes.Cookie9Sided,
-            size = shapeSize,
-          )
-          Icon(
-            icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(iconSize),
-          )
+        GlassPanel(
+          modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth(),
+          hue = appHue,
+          glow = { 0.25f },
+        ) {
+          Column(
+            Modifier.fillMaxWidth()
+              .padding(horizontal = 24.dp, vertical = if (compact) 20.dp else 28.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing),
+            horizontalAlignment = Alignment.CenterHorizontally,
+          ) {
+            EnergyVolumetricOrb(
+              onClick = {},
+              active = true,
+              hue = appHue,
+              size = orbSize,
+            ) {
+              Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize))
+            }
+            Text(
+              title,
+              style = MaterialTheme.typography.headlineSmall,
+              textAlign = TextAlign.Center,
+            )
+            Text(
+              hint,
+              style = MaterialTheme.typography.bodyLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              textAlign = TextAlign.Center,
+            )
+            action?.invoke()
+          }
         }
-        Text(
-          title,
-          style = MaterialTheme.typography.headlineSmall,
-          textAlign = TextAlign.Center,
-          modifier = Modifier.widthIn(max = 480.dp),
-        )
-        Text(
-          hint,
-          style = MaterialTheme.typography.bodyLarge,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          textAlign = TextAlign.Center,
-          modifier = Modifier.widthIn(max = 480.dp),
-        )
-        action?.invoke()
       }
     }
   }
 }
 
-/** A failed load: what went wrong and a retry button. */
+/** A failed load: Coral error orb, message, and luminous retry button. */
 @Composable
 fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
   Column(
@@ -162,27 +169,39 @@ fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifi
     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Icon(
-      vectorResource(Res.drawable.ic_error_outline_filled),
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.error,
-      modifier = Modifier.size(48.dp),
-    )
-    Text(
-      message,
-      style = MaterialTheme.typography.bodyLarge,
-      textAlign = TextAlign.Center,
-      modifier = Modifier.widthIn(max = 480.dp),
-    )
-    Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
-      Text(stringResource(Res.string.common_retry))
+    GlassPanel(
+      modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth(),
+      hue = EnergyHue.Coral,
+      glow = { 0.30f },
+    ) {
+      Column(
+        Modifier.fillMaxWidth().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+      ) {
+        EnergyVolumetricOrb(onClick = onRetry, active = true, hue = EnergyHue.Coral, size = 64.dp) {
+          Icon(
+            vectorResource(Res.drawable.ic_error_outline_filled),
+            contentDescription = null,
+            modifier = Modifier.size(28.dp),
+          )
+        }
+        Text(
+          message,
+          style = MaterialTheme.typography.bodyLarge,
+          textAlign = TextAlign.Center,
+        )
+        EnergyButton(onClick = onRetry, hue = EnergyHue.Coral) {
+          Text(stringResource(Res.string.common_retry))
+        }
+      }
     }
   }
 }
 
 /**
- * Asks before a destructive action. The confirm button uses the error colour; the dialog never acts
- * on a single tap.
+ * Asks before a destructive action. The confirm button uses Coral; the dialog never acts on a
+ * single tap.
  */
 @Composable
 fun ConfirmDialog(
@@ -193,26 +212,19 @@ fun ConfirmDialog(
   onConfirm: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
+    hue = EnergyHue.Coral,
     icon = { Icon(icon, contentDescription = null) },
     title = { Text(title) },
     text = { Text(text) },
     confirmButton = {
-      TextButton(
-        onClick = onConfirm,
-        shapes = ButtonDefaults.shapes(),
-        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-      ) {
-        Text(confirmLabel)
-      }
+      EnergyButton(onClick = onConfirm, hue = EnergyHue.Coral) { Text(confirmLabel) }
     },
     dismissButton = {
-      TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.common_cancel))
-      }
+      EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
     },
   )
 }

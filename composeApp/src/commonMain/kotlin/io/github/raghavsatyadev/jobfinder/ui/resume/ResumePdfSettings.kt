@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.resume
 
 import androidx.compose.foundation.layout.Arrangement
@@ -9,18 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -33,6 +22,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_delete_outline
 import io.github.raghavsatyadev.jobfinder.resources.ic_file_upload
@@ -138,23 +135,22 @@ fun ResumePdfContent(state: ResumePdfUiState, now: Long, onEvent: (ResumePdfEven
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(stringResource(Res.string.pdf_use_linkedin), Modifier.weight(1f))
-      Switch(checked = prefs.useLinkedIn, onCheckedChange = null, enabled = idle)
+      EnergySwitch(checked = prefs.useLinkedIn, onCheckedChange = null, enabled = idle)
     }
     Label(stringResource(Res.string.pdf_sections))
     SectionOrder(prefs.fullOrder, prefs.hidden, idle, onEvent)
-    Button(
+    EnergyButton(
       onClick = { onEvent(ResumePdfEvent.Save) },
       enabled = idle && (state.status.hasResume || state.status.linkedIn != null),
-      shapes = ButtonDefaults.shapes(),
     ) {
       Icon(
         vectorResource(Res.drawable.ic_picture_as_pdf),
         null,
-        Modifier.size(ButtonDefaults.IconSize),
+        Modifier.size(18.dp),
       )
       Text(
         stringResource(Res.string.pdf_save),
-        Modifier.padding(start = ButtonDefaults.IconSpacing),
+        Modifier.padding(start = 8.dp),
       )
     }
     if (state.busy == PdfBusy.MAKING) {
@@ -268,41 +264,40 @@ private fun LinkedInPart(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    OutlinedButton(
+    EnergySecondaryButton(
       onClick = { onEvent(ResumePdfEvent.ImportLinkedIn) },
       enabled = idle,
-      shapes = ButtonDefaults.shapes(),
     ) {
       Icon(
         vectorResource(Res.drawable.ic_file_upload),
         null,
-        Modifier.size(ButtonDefaults.IconSize),
+        Modifier.size(18.dp),
       )
       Text(
         stringResource(
           if (linkedIn == null) Res.string.linkedin_import else Res.string.linkedin_import_again
         ),
-        Modifier.padding(start = ButtonDefaults.IconSpacing),
+        Modifier.padding(start = 8.dp),
       )
     }
     if (linkedIn != null) {
-      OutlinedButton(
+      EnergySecondaryButton(
         onClick = { onEvent(ResumePdfEvent.RemoveLinkedIn) },
         enabled = idle,
-        shapes = ButtonDefaults.shapes(),
+        hue = EnergyHue.Coral,
       ) {
         Icon(
           vectorResource(Res.drawable.ic_delete_outline),
           null,
-          Modifier.size(ButtonDefaults.IconSize),
+          Modifier.size(18.dp),
         )
         Text(
           stringResource(Res.string.linkedin_remove),
-          Modifier.padding(start = ButtonDefaults.IconSpacing),
+          Modifier.padding(start = 8.dp),
         )
       }
     }
-    TextButton(onClick = { onEvent(ResumePdfEvent.ToggleSteps) }) {
+    EnergyGhostButton(onClick = { onEvent(ResumePdfEvent.ToggleSteps) }) {
       Text(stringResource(Res.string.linkedin_how))
     }
   }
@@ -324,14 +319,18 @@ private fun SectionOrder(
     order.forEachIndexed { i, section ->
       val name = stringResource(section.label)
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(
+        EnergyCheckbox(
           checked = section !in hidden,
           onCheckedChange = { onEvent(ResumePdfEvent.SetShown(section, it)) },
           enabled = enabled,
         )
-        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text(
+          name,
+          Modifier.weight(1f).padding(start = 8.dp),
+          style = MaterialTheme.typography.bodyMedium,
+        )
         IconTooltip(stringResource(Res.string.pdf_section_up, name)) {
-          IconButton(
+          EnergyIconButton(
             onClick = { onEvent(ResumePdfEvent.Move(section, up = true)) },
             enabled = enabled && i > 0,
           ) {
@@ -342,7 +341,7 @@ private fun SectionOrder(
           }
         }
         IconTooltip(stringResource(Res.string.pdf_section_down, name)) {
-          IconButton(
+          EnergyIconButton(
             onClick = { onEvent(ResumePdfEvent.Move(section, up = false)) },
             enabled = enabled && i < order.lastIndex,
           ) {
@@ -362,7 +361,7 @@ private fun SectionOrder(
 private fun Chips(options: List<Pair<String, Boolean>>, enabled: Boolean, onPick: (Int) -> Unit) {
   FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     options.forEachIndexed { i, (label, selected) ->
-      FilterChip(
+      EnergyChip(
         selected = selected,
         onClick = { onPick(i) },
         label = { Text(label) },

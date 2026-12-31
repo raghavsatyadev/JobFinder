@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.ghost
 
 import androidx.compose.foundation.layout.Arrangement
@@ -8,12 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,8 +19,10 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
-import io.github.raghavsatyadev.appkit.components.StatusPill
-import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ghost_careers_found
 import io.github.raghavsatyadev.jobfinder.resources.ghost_careers_found_as
@@ -176,11 +171,11 @@ private fun SampleGhostSections() {
 private fun Verdict(status: GhostStatus, check: GhostCheck) {
   when {
     check.possibleGhost ->
-      StatusPill(stringResource(Res.string.ghost_possible), StatusTone.Negative)
+      EnergyBadge(hue = EnergyHue.Coral) { Text(stringResource(Res.string.ghost_possible)) }
     check.signals.isNotEmpty() ->
-      StatusPill(stringResource(Res.string.ghost_some_signs), StatusTone.Neutral)
+      EnergyBadge(hue = EnergyHue.Gold) { Text(stringResource(Res.string.ghost_some_signs)) }
     check.careers?.result == CareersResult.FOUND || status.state == InsightsState.READY ->
-      StatusPill(stringResource(Res.string.ghost_looks_real), StatusTone.Positive)
+      EnergyBadge(hue = EnergyHue.Emerald) { Text(stringResource(Res.string.ghost_looks_real)) }
   }
 }
 
@@ -276,10 +271,7 @@ private fun Line(icon: ImageVector, tint: Color, text: String, modifier: Modifie
 private fun Open(url: String, label: String) {
   val uriHandler = LocalUriHandler.current
   IconTooltip(label) {
-    IconButton(
-      onClick = { runCatching { uriHandler.openUri(url) } },
-      shapes = IconButtonDefaults.shapes(),
-    ) {
+    EnergyIconButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
       Icon(vectorResource(Res.drawable.ic_open_in_new), label)
     }
   }
@@ -298,9 +290,7 @@ private fun Muted(text: String) {
 private fun Retry(text: String, onRetry: () -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Muted(text)
-    FilledTonalButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
-      Text(stringResource(Res.string.ghost_retry))
-    }
+    EnergySecondaryButton(onClick = onRetry) { Text(stringResource(Res.string.ghost_retry)) }
   }
 }
 

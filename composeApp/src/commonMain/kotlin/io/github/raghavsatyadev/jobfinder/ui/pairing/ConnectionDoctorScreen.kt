@@ -1,7 +1,6 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.pairing
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,20 +15,11 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +38,14 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.connection_banner_fix
 import io.github.raghavsatyadev.jobfinder.resources.connection_banner_title
@@ -117,7 +115,11 @@ fun ConnectionDoctorContent(
   onEvent: (DoctorUiEvent) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Surface(modifier.fillMaxSize()) {
+  Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    StageLight(
+      hue = { if (state.allGood) EnergyHue.Emerald else EnergyHue.Cobalt },
+      gain = { 0.30f },
+    )
     Box(
       Modifier.fillMaxSize()
         .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -137,7 +139,7 @@ fun ConnectionDoctorContent(
             modifier = Modifier.weight(1f).semantics { heading() },
           )
           IconTooltip(stringResource(Res.string.doctor_close)) {
-            IconButton(onClick = { onEvent(DoctorUiEvent.Close) }) {
+            EnergyIconButton(onClick = { onEvent(DoctorUiEvent.Close) }) {
               Icon(
                 vectorResource(Res.drawable.ic_close_filled),
                 stringResource(Res.string.doctor_close),
@@ -150,12 +152,7 @@ fun ConnectionDoctorContent(
           style = MaterialTheme.typography.bodyLarge,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Card(
-          colors =
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-          shape = MaterialTheme.shapes.large,
-          modifier = Modifier.fillMaxWidth(),
-        ) {
+        GlassPanel(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
           val checks =
             state.checks.ifEmpty {
               DoctorCheckKind.entries.map { DoctorCheck(it, DoctorCheckState.WAITING) }
@@ -172,10 +169,9 @@ fun ConnectionDoctorContent(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
           )
         }
-        Button(
+        EnergyButton(
           onClick = { onEvent(DoctorUiEvent.Run) },
           enabled = !state.running,
-          shapes = ButtonDefaults.shapes(),
           modifier = Modifier.align(Alignment.End),
         ) {
           Text(stringResource(Res.string.doctor_again))
@@ -257,9 +253,9 @@ private fun CheckRow(check: DoctorCheck, onEvent: (DoctorUiEvent) -> Unit) {
       )
       val fix = problem.fix
       if (fix != null && check.state == DoctorCheckState.FAILED) {
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onEvent(fix.second) },
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Coral,
           modifier = Modifier.padding(start = 36.dp),
         ) {
           Text(stringResource(fix.first))
@@ -273,7 +269,7 @@ private fun CheckRow(check: DoctorCheck, onEvent: (DoctorUiEvent) -> Unit) {
 private fun StateIcon(state: DoctorCheckState) {
   val size = Modifier.size(24.dp)
   when (state) {
-    DoctorCheckState.RUNNING -> LoadingIndicator(size)
+    DoctorCheckState.RUNNING -> EnergyOpenRing(size = 22.dp, strokeWidth = 2.5.dp)
     DoctorCheckState.WAITING ->
       Icon(
         vectorResource(Res.drawable.ic_radio_button_unchecked_filled),
@@ -361,7 +357,12 @@ private val DoctorProblem.fix: Pair<StringResource, DoctorUiEvent>?
  */
 @Composable
 fun ConnectionBanner(computer: String, onFix: () -> Unit, modifier: Modifier = Modifier) {
-  Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = modifier.fillMaxWidth()) {
+  GlassPanel(
+    shape = RoundedCornerShape(0.dp),
+    hue = EnergyHue.Coral,
+    glow = { 0.35f },
+    modifier = modifier.fillMaxWidth(),
+  ) {
     Row(
       Modifier.windowInsetsPadding(WindowInsets.statusBars)
         .padding(start = 16.dp, end = 4.dp)
@@ -372,25 +373,17 @@ fun ConnectionBanner(computer: String, onFix: () -> Unit, modifier: Modifier = M
       Icon(
         vectorResource(Res.drawable.ic_wifi_off_filled),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onErrorContainer,
+        tint = MaterialTheme.colorScheme.error,
         modifier = Modifier.size(18.dp),
       )
       Text(
         stringResource(Res.string.connection_banner_title, computer),
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onErrorContainer,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f),
       )
-      TextButton(
-        onClick = onFix,
-        shapes = ButtonDefaults.shapes(),
-        colors =
-          ButtonDefaults.textButtonColors(
-            contentColor = MaterialTheme.colorScheme.onErrorContainer
-          ),
-      ) {
+      EnergyGhostButton(onClick = onFix, hue = EnergyHue.Coral) {
         Text(stringResource(Res.string.connection_banner_fix))
       }
     }

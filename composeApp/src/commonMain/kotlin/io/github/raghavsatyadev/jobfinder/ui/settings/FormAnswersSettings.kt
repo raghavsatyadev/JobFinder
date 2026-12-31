@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -8,17 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +23,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
 import io.github.raghavsatyadev.jobfinder.resources.common_delete
@@ -89,10 +86,7 @@ fun FormAnswersContent(state: FormAnswersUiState, onEvent: (FormAnswersEvent) ->
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Note(stringResource(Res.string.form_answers_load_failed), Modifier.weight(1f))
-          TextButton(
-            onClick = { onEvent(FormAnswersEvent.Load) },
-            shapes = ButtonDefaults.shapes(),
-          ) {
+          EnergyGhostButton(onClick = { onEvent(FormAnswersEvent.Load) }) {
             Text(stringResource(Res.string.common_retry))
           }
         }
@@ -202,10 +196,10 @@ private fun AnswerList(
     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    OutlinedTextField(
+    EnergyTextField(
       value = query,
       onValueChange = { onEvent(FormAnswersEvent.Query(it)) },
-      placeholder = { Text(stringResource(Res.string.form_answers_search)) },
+      placeholder = stringResource(Res.string.form_answers_search),
       leadingIcon = {
         Icon(vectorResource(Res.drawable.ic_search_filled), contentDescription = null)
       },
@@ -214,7 +208,7 @@ private fun AnswerList(
         else {
           {
             IconTooltip(stringResource(Res.string.common_cancel)) {
-              IconButton(onClick = { onEvent(FormAnswersEvent.Query("")) }) {
+              EnergyIconButton(onClick = { onEvent(FormAnswersEvent.Query("")) }) {
                 Icon(
                   vectorResource(Res.drawable.ic_close_filled),
                   contentDescription = stringResource(Res.string.common_cancel),
@@ -224,13 +218,11 @@ private fun AnswerList(
           }
         },
       singleLine = true,
-      shape = MaterialTheme.shapes.extraLarge,
       modifier = Modifier.weight(1f),
     )
     IconTooltip(stringResource(Res.string.form_answers_refresh)) {
-      IconButton(
+      EnergyIconButton(
         onClick = { onEvent(FormAnswersEvent.Load) },
-        shapes = IconButtonDefaults.shapes(),
         modifier = Modifier.padding(start = 8.dp),
       ) {
         Icon(
@@ -242,10 +234,7 @@ private fun AnswerList(
   }
   Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
     Note(stringResource(Res.string.form_answers_count, answers.size), Modifier.weight(1f))
-    TextButton(
-      onClick = { onEvent(FormAnswersEvent.AskDeleteAll) },
-      shapes = ButtonDefaults.shapes(),
-    ) {
+    EnergyGhostButton(onClick = { onEvent(FormAnswersEvent.AskDeleteAll) }, hue = EnergyHue.Coral) {
       Text(
         stringResource(Res.string.form_answers_delete_all),
         color = MaterialTheme.colorScheme.error,
@@ -258,15 +247,14 @@ private fun AnswerList(
   }
   matching.take(state.shown).forEachIndexed { index, answer ->
     key(answer.id) {
-      if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+      if (index > 0) EnergyDivider(Modifier.padding(horizontal = 16.dp))
       AnswerRow(answer, onEvent)
     }
   }
   val more = matching.size - state.shown
   if (more > 0) {
-    TextButton(
+    EnergyGhostButton(
       onClick = { onEvent(FormAnswersEvent.ShowMore) },
-      shapes = ButtonDefaults.shapes(),
       modifier = Modifier.padding(horizontal = 8.dp),
     ) {
       Text(stringResource(Res.string.form_answers_more, minOf(more, FORM_ANSWERS_PAGE)))
@@ -308,10 +296,7 @@ private fun AnswerRow(answer: FormAnswer, onEvent: (FormAnswersEvent) -> Unit) {
       )
     }
     IconTooltip(stringResource(Res.string.form_answers_edit)) {
-      IconButton(
-        onClick = { onEvent(FormAnswersEvent.Edit(answer)) },
-        shapes = IconButtonDefaults.shapes(),
-      ) {
+      EnergyIconButton(onClick = { onEvent(FormAnswersEvent.Edit(answer)) }) {
         Icon(
           vectorResource(Res.drawable.ic_edit_filled),
           contentDescription = stringResource(Res.string.form_answers_edit),
@@ -319,9 +304,9 @@ private fun AnswerRow(answer: FormAnswer, onEvent: (FormAnswersEvent) -> Unit) {
       }
     }
     IconTooltip(stringResource(Res.string.form_answers_delete)) {
-      IconButton(
+      EnergyIconButton(
         onClick = { onEvent(FormAnswersEvent.AskDelete(answer)) },
-        shapes = IconButtonDefaults.shapes(),
+        hue = EnergyHue.Coral,
       ) {
         Icon(
           vectorResource(Res.drawable.ic_delete_filled),
@@ -335,36 +320,32 @@ private fun AnswerRow(answer: FormAnswer, onEvent: (FormAnswersEvent) -> Unit) {
 
 @Composable
 private fun EditDialog(answer: FormAnswer, draft: String, onEvent: (FormAnswersEvent) -> Unit) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(FormAnswersEvent.CancelEdit) },
     icon = { Icon(vectorResource(Res.drawable.ic_edit_filled), contentDescription = null) },
     title = { Text(answer.question, maxLines = 3, overflow = TextOverflow.Ellipsis) },
     text = {
-      OutlinedTextField(
+      EnergyTextField(
         value = draft,
         onValueChange = { onEvent(FormAnswersEvent.Draft(it)) },
-        label = { Text(stringResource(Res.string.form_answers_answer)) },
-        minLines = 2,
+        label = stringResource(Res.string.form_answers_answer),
+        singleLine = false,
         maxLines = 8,
         modifier = Modifier.fillMaxWidth(),
       )
     },
     confirmButton = {
-      TextButton(
+      EnergyButton(
         onClick = { onEvent(FormAnswersEvent.SaveEdit) },
         enabled = draft.isNotBlank(),
-        shapes = ButtonDefaults.shapes(),
       ) {
         Text(stringResource(Res.string.common_save))
       }
     },
     dismissButton = {
-      TextButton(
-        onClick = { onEvent(FormAnswersEvent.CancelEdit) },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      EnergyGhostButton(onClick = { onEvent(FormAnswersEvent.CancelEdit) }) {
         Text(stringResource(Res.string.common_cancel))
       }
     },

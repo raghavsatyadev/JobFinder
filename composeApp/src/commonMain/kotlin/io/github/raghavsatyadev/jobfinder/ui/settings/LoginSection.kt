@@ -4,14 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -19,6 +14,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.help_setup_open
 import io.github.raghavsatyadev.jobfinder.resources.ic_content_copy_filled
@@ -57,47 +56,45 @@ internal fun LoginSection(
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Button(
+    EnergyButton(
       onClick = { onEvent(SettingsUiEvent.OpenLoginBrowser) },
       enabled = !state.checkingSignIns,
-      shapes = ButtonDefaults.shapes(),
     ) {
       Icon(
         vectorResource(Res.drawable.ic_login_filled),
         contentDescription = null,
-        modifier = Modifier.size(ButtonDefaults.IconSize),
+        modifier = Modifier.size(18.dp),
       )
       Text(
         stringResource(
           if (state.checkingSignIns) Res.string.settings_login_checking
           else Res.string.settings_login_button
         ),
-        Modifier.padding(start = ButtonDefaults.IconSpacing),
+        Modifier.padding(start = 8.dp),
       )
     }
     state.signInCheck?.let { SignInCheckResult(it, onEvent) }
-    HorizontalDivider()
+    EnergyDivider()
     Text(
       stringResource(Res.string.settings_login_copy_hint),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    OutlinedButton(
+    EnergySecondaryButton(
       onClick = { onEvent(SettingsUiEvent.CopyBrowserSignIns) },
       enabled = !state.copyingSignIns,
-      shapes = ButtonDefaults.shapes(),
     ) {
       Icon(
         vectorResource(Res.drawable.ic_content_copy_filled),
         contentDescription = null,
-        modifier = Modifier.size(ButtonDefaults.IconSize),
+        modifier = Modifier.size(18.dp),
       )
       Text(
         stringResource(
           if (state.copyingSignIns) Res.string.settings_login_copying
           else Res.string.settings_login_copy
         ),
-        Modifier.padding(start = ButtonDefaults.IconSpacing),
+        Modifier.padding(start = 8.dp),
       )
     }
     state.signInCopy?.let { result ->
@@ -124,7 +121,7 @@ internal fun LoginSection(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
       )
       if (result == SignInCopy.NoExtension && onOpenSetup != null) {
-        TextButton(onClick = onOpenSetup, shapes = ButtonDefaults.shapes()) {
+        EnergyGhostButton(onClick = onOpenSetup) {
           Text(stringResource(Res.string.help_setup_open))
         }
       }
@@ -177,10 +174,7 @@ private fun SignInCheckResult(check: SignInCheck, onEvent: (SettingsUiEvent) -> 
     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
   )
   if (check is SignInCheck.Checked && check.needed.isEmpty()) {
-    TextButton(
-      onClick = { onEvent(SettingsUiEvent.OpenLoginBrowserAnyway) },
-      shapes = ButtonDefaults.shapes(),
-    ) {
+    EnergyGhostButton(onClick = { onEvent(SettingsUiEvent.OpenLoginBrowserAnyway) }) {
       Text(stringResource(Res.string.settings_login_open_anyway))
     }
   }

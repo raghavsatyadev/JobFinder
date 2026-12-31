@@ -13,22 +13,25 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_bento_blockers_count
 import io.github.raghavsatyadev.jobfinder.resources.ats_bento_coverage_title
@@ -41,9 +44,9 @@ import io.github.raghavsatyadev.jobfinder.resources.ats_bento_signals_title
 import io.github.raghavsatyadev.jobfinder.resources.ats_match
 import io.github.raghavsatyadev.jobfinder.resources.ats_overall
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsReview
+import io.github.raghavsatyadev.jobfinder.shared.model.FitRecommendation
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordMatch
 import io.github.raghavsatyadev.jobfinder.shared.model.KeywordPriority
-import io.github.raghavsatyadev.jobfinder.ui.components.luminousLayeredBackdrop
 import io.github.raghavsatyadev.jobfinder.ui.fake.SampleData
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
@@ -54,20 +57,24 @@ import org.jetbrains.compose.resources.stringResource
 private val lastShownMatch = mutableMapOf<Long, Int>()
 
 /**
- * Intent-adaptive Bento summary for an [AtsReview]: a luminous hero verdict tile paired with a 2-up
- * semantic Bento stat strip (required/preferred coverage + gaps/blockers).
+ * Borealis Bento summary for an [AtsReview]: a luminous aurora hero verdict glass tile paired with
+ * a 2-up semantic Bento stat strip (Cobalt coverage + Emerald/Coral signals).
  */
 @Composable
 internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
   val summary = review.summary
   val verdict = review.effectiveRecommendation
+  val verdictHue =
+    when (verdict) {
+      FitRecommendation.YES -> EnergyHue.Emerald
+      FitRecommendation.MAYBE -> EnergyHue.Gold
+      FitRecommendation.PROBABLY_NOT -> EnergyHue.Coral
+    }
   val required = review.keywords.filter { it.priority == KeywordPriority.REQUIRED }
   val requiredHit = required.count { it.match != KeywordMatch.MISSING }
   val preferred = review.keywords.filter { it.priority == KeywordPriority.PREFERRED }
   val preferredHit = preferred.count { it.match != KeywordMatch.MISSING }
   val hasBlockers = review.disqualifiers.isNotEmpty()
-  // The match this job showed last stays still; a new review after a resume change rolls from it,
-  // even when the review card was gone while the new review was written.
   val firstMatch = remember(review.jobId) { lastShownMatch[review.jobId] ?: summary.atsMatch }
   SideEffect { lastShownMatch[review.jobId] = summary.atsMatch }
   val enabled = animationsEnabled()
@@ -84,17 +91,18 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
     }
   }
   val shownMatch = anim.value.roundToInt()
+  val auroraTime = remember { mutableFloatStateOf(0f) }
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    // Hero verdict tile with translucent "1 + 1 = 3" hue-shifted layering
-    Box(
+    GlassPanel(
+      shape = MaterialTheme.shapes.large,
+      hue = verdictHue,
+      glow = { 0.42f },
       modifier =
         Modifier.fillMaxWidth()
-          .clip(MaterialTheme.shapes.large)
-          .luminousLayeredBackdrop()
-          .padding(16.dp)
+          .aurora(hue = { verdictHue }, shape = AuroraShape.ARC, time = auroraTime),
     ) {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         FlowRow(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -102,11 +110,11 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
           itemVerticalAlignment = Alignment.CenterVertically,
         ) {
           Box(Modifier.padding(end = 8.dp)) {
-            StatusPill(stringResource(verdict.label), verdict.tone)
+            EnergyBadge(hue = verdictHue) { Text(stringResource(verdict.label)) }
           }
           Text(
             stringResource(Res.string.ats_overall, oneDecimal(summary.overall)),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
           )
@@ -122,15 +130,14 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
       }
     }
 
-    // 2-up semantic Bento stat strip (indigo coverage tile + warm ochre / error signals tile)
     Row(
       modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Surface(
+      GlassPanel(
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        hue = EnergyHue.Cobalt,
+        glow = { 0.28f },
         modifier = Modifier.weight(1.15f).fillMaxHeight(),
       ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -138,16 +145,18 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
             stringResource(Res.string.ats_bento_coverage_title),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
             stringResource(Res.string.ats_match, shownMatch),
             style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
           )
-          LinearProgressIndicator(
+          EnergyBar(
             progress = { (shownMatch / 100f).coerceIn(0f, 1f) },
+            hue = EnergyHue.Cobalt,
+            thickness = 8.dp,
             modifier = Modifier.fillMaxWidth(),
-            drawStopIndicator = {},
           )
           Text(
             stringResource(Res.string.ats_bento_required_count, requiredHit, required.size),
@@ -157,22 +166,17 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
             Text(
               stringResource(Res.string.ats_bento_preferred_count, preferredHit, preferred.size),
               style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
       }
 
-      val signalContainer =
-        if (hasBlockers) MaterialTheme.colorScheme.errorContainer
-        else MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f)
-      val signalContent =
-        if (hasBlockers) MaterialTheme.colorScheme.onErrorContainer
-        else MaterialTheme.colorScheme.onTertiaryContainer
-
-      Surface(
+      val signalHue = if (hasBlockers) EnergyHue.Coral else EnergyHue.Emerald
+      GlassPanel(
         shape = MaterialTheme.shapes.large,
-        color = signalContainer,
-        contentColor = signalContent,
+        hue = signalHue,
+        glow = { 0.28f },
         modifier = Modifier.weight(0.85f).fillMaxHeight(),
       ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -180,6 +184,7 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
             stringResource(Res.string.ats_bento_signals_title),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
             if (review.gaps.isEmpty()) stringResource(Res.string.ats_bento_no_gaps)
@@ -192,6 +197,7 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
               stringResource(Res.string.ats_bento_blockers_count, review.disqualifiers.size)
             else stringResource(Res.string.ats_bento_no_blockers),
             style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }

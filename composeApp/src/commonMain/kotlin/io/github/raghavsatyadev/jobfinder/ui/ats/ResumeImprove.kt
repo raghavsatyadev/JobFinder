@@ -6,27 +6,18 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,10 +37,15 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCometPill
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_content_copy_filled
-import io.github.raghavsatyadev.jobfinder.resources.ic_hourglass_top_filled
 import io.github.raghavsatyadev.jobfinder.resources.improve_busy
 import io.github.raghavsatyadev.jobfinder.resources.improve_copied
 import io.github.raghavsatyadev.jobfinder.resources.improve_copy
@@ -166,7 +162,6 @@ fun ResumeImproveInline(
 }
 
 /** Stateless inline resume fix plan panel for [ResumeImproveInline] and previews. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ResumeImproveInlineContent(
   state: ResumeImproveUiState,
@@ -184,8 +179,6 @@ fun ResumeImproveInlineContent(
   val animate = animationsEnabled()
   val isQueued = state.status?.state == ImprovementState.QUEUED
   val plan = state.status?.improvement?.takeIf { state.status.state == ImprovementState.READY }
-  val buttonShapes = ButtonDefaults.shapes(shape = RoundedCornerShape(12.dp))
-  val buttonPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
   AnimatedVisibility(
     visible = expanded,
     enter =
@@ -201,10 +194,10 @@ fun ResumeImproveInlineContent(
         fadeOut(snap())
       },
   ) {
-    Surface(
+    GlassPanel(
       shape = MaterialTheme.shapes.medium,
-      color = MaterialTheme.colorScheme.surfaceContainer,
-      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+      hue = EnergyHue.Violet,
+      glow = { 0.24f },
       modifier = modifier.fillMaxWidth(),
     ) {
       Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -227,40 +220,16 @@ fun ResumeImproveInlineContent(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() },
           )
-          TextButton(
-            onClick = onHide,
-            shapes = buttonShapes,
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-          ) {
-            Text(
-              stringResource(Res.string.interview_prep_hide),
-              style = MaterialTheme.typography.labelLarge,
-            )
+          EnergyGhostButton(onClick = onHide, hue = EnergyHue.Violet) {
+            Text(stringResource(Res.string.interview_prep_hide))
           }
         }
         if (isQueued) {
-          Surface(
-            shape = RoundedCornerShape(50),
-            color = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-          ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-              Icon(
-                vectorResource(Res.drawable.ic_hourglass_top_filled),
-                contentDescription = null,
-                modifier = Modifier.size(13.dp),
-              )
-              Text(
-                stringResource(Res.string.interview_prep_running),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-              )
-            }
-          }
+          EnergyCometPill(
+            text = stringResource(Res.string.interview_prep_running),
+            active = true,
+            hue = EnergyHue.Violet,
+          )
         }
         when {
           state.loadFailed -> Muted(stringResource(Res.string.improve_load_failed))
@@ -297,11 +266,10 @@ fun ResumeImproveInlineContent(
               horizontalArrangement = Arrangement.spacedBy(8.dp),
               verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              FilledTonalButton(
+              EnergyButton(
                 onClick = onCopy,
                 enabled = !state.working && state.taken.isNotEmpty(),
-                shapes = buttonShapes,
-                contentPadding = buttonPadding,
+                hue = EnergyHue.Violet,
               ) {
                 Icon(
                   vectorResource(Res.drawable.ic_content_copy_filled),
@@ -311,29 +279,21 @@ fun ResumeImproveInlineContent(
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(Res.string.improve_copy))
               }
-              OutlinedButton(
-                onClick = onSave,
-                enabled = !state.working,
-                shapes = buttonShapes,
-                contentPadding = buttonPadding,
-              ) {
+              EnergySecondaryButton(onClick = onSave, enabled = !state.working) {
                 Text(stringResource(Res.string.improve_save))
               }
               if (onSavePdf != null) {
-                OutlinedButton(
+                EnergySecondaryButton(
                   onClick = onSavePdf,
                   enabled = !state.working && !pdfBusy,
-                  shapes = buttonShapes,
-                  contentPadding = buttonPadding,
                 ) {
                   Text(stringResource(Res.string.pdf_save_job))
                 }
               }
-              OutlinedButton(
+              EnergySecondaryButton(
                 onClick = { onEvent(ResumeImproveEvent.Write) },
                 enabled = !state.working,
-                shapes = buttonShapes,
-                contentPadding = buttonPadding,
+                hue = EnergyHue.Violet,
               ) {
                 Text(stringResource(Res.string.improve_write_again))
               }
@@ -354,10 +314,9 @@ fun ResumeImproveInlineContent(
             state.status?.state == ImprovementState.NONE ||
             plan?.edits?.isEmpty() == true
         if (retry) {
-          FilledTonalButton(
+          EnergySecondaryButton(
             onClick = { onEvent(ResumeImproveEvent.Write) },
-            shapes = buttonShapes,
-            contentPadding = buttonPadding,
+            hue = EnergyHue.Violet,
           ) {
             Text(stringResource(Res.string.improve_write_again))
           }

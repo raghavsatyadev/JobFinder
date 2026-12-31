@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
@@ -7,12 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -21,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,6 +25,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.help_title
@@ -263,14 +263,16 @@ fun SettingsContent(
   // back into its menu row. The menu keeps its own transition.
   val pageFade = if (section != null) Modifier.detailBodyFade() else Modifier
   Scaffold(
+    containerColor = Color.Transparent,
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = { Text(stringResource(section?.title ?: Res.string.settings_title)) },
         modifier = pageFade,
         navigationIcon = {
           if (onBack != null && backArrow) {
             IconTooltip(stringResource(Res.string.nav_back)) {
-              IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+              EnergyIconButton(onClick = onBack) {
                 Icon(
                   vectorResource(Res.drawable.ic_arrow_back_filled),
                   contentDescription = stringResource(Res.string.nav_back),
@@ -282,9 +284,8 @@ fun SettingsContent(
         actions = {
           if (section == null && onOpenHelp != null) {
             IconTooltip(stringResource(Res.string.help_title)) {
-              IconButton(
+              EnergyIconButton(
                 onClick = onOpenHelp,
-                shapes = IconButtonDefaults.shapes(),
                 modifier = Modifier.sharedContainer(HELP_KEY, corner = HelpButtonCorner),
               ) {
                 Icon(
@@ -297,7 +298,7 @@ fun SettingsContent(
         },
       )
     },
-    snackbarHost = { SnackbarHost(snackbar) },
+    snackbarHost = { EnergySnackbarHost(snackbar) },
     contentWindowInsets = screenInsets(),
     modifier = modifier,
   ) { padding ->

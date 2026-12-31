@@ -2,10 +2,9 @@
 
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -24,11 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -38,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -50,7 +45,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import io.github.raghavsatyadev.appkit.components.IconTooltip
-import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_archive
 import io.github.raghavsatyadev.jobfinder.resources.ic_delete_outline
@@ -86,9 +86,19 @@ import org.jetbrains.compose.resources.vectorResource
 /** Test tag on every job card; Android exposes it as the resource id for Maestro. */
 const val JOB_CARD_TAG = "job_card"
 
+internal fun StatusTone.toEnergyHue(): EnergyHue =
+  when (this) {
+    StatusTone.Positive -> EnergyHue.Emerald
+    StatusTone.Negative -> EnergyHue.Coral
+    StatusTone.Active -> EnergyHue.Cobalt
+    StatusTone.Neutral -> EnergyHue.Gold
+    StatusTone.Muted -> EnergyHue.Violet
+  }
+
 /**
- * One job in the feed: logo, title, company, where and how much, labels and when it was found. The
- * card grows into the job detail; its title, company, logo and meta line fly on their own.
+ * One job in the feed: smoked/frost glass card with logo, title, company, where and how much,
+ * luminous badges and when it was found. The card grows into the job detail; its title, company,
+ * logo and meta line fly on their own.
  */
 @Composable
 internal fun JobCard(
@@ -108,37 +118,41 @@ internal fun JobCard(
   val interaction = remember { MutableInteractionSource() }
   val hovered by interaction.collectIsHoveredAsState()
   val focused by interaction.collectIsFocusedAsState()
-  val effects = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
-  val container by
-    animateColorAsState(
-      when {
-        selected -> colors.secondaryContainer
-        hovered || focused -> colors.surfaceContainerHigh
-        else -> colors.surfaceContainerLow
-      },
-      effects,
-      label = "card container",
-    )
-  Surface(
+  val shape = RoundedCornerShape(CardCorner)
+  val cardHue =
+    when {
+      selected -> EnergyHue.Cobalt
+      job.starred -> EnergyHue.Gold
+      else -> null
+    }
+  val focusModifier =
+    when {
+      focused -> Modifier.border(2.5.dp, colors.secondary, shape)
+      selected -> Modifier.border(1.5.dp, colors.primary, shape)
+      else -> Modifier
+    }
+  GlassPanel(
     onClick = onOpen,
     interactionSource = interaction,
-    shape = RoundedCornerShape(CardCorner),
-    color = container,
-    // Keyboard focus needs more than the tint hover uses.
-    border =
+    shape = shape,
+    hue = cardHue,
+    glow = {
       when {
-        focused -> BorderStroke(3.dp, colors.secondary)
-        selected -> BorderStroke(2.dp, colors.primary)
-        else -> null
-      },
+        selected -> 0.50f
+        hovered || focused -> 0.25f
+        job.starred -> 0.16f
+        else -> 0f
+      }
+    },
     modifier =
       modifier
         .sharedContainer(jobContainerKey(job.id))
         .fillMaxWidth()
+        .then(focusModifier)
         .testTag(JOB_CARD_TAG)
         .semantics { this.selected = selected },
   ) {
-    Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 8.dp, bottom = 4.dp)) {
+    Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 8.dp, bottom = 6.dp)) {
       Row(verticalAlignment = Alignment.Top) {
         CompanyLogo(
           job,
@@ -177,12 +191,22 @@ internal fun JobCard(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          if (showStatus) StatusPill(stringResource(job.status.label), job.status.tone)
-          labels.forEach { StatusPill(stringResource(it.label), it.tone) }
+          if (showStatus) {
+            EnergyBadge(hue = job.status.tone.toEnergyHue()) {
+              Text(stringResource(job.status.label))
+            }
+          }
+          labels.forEach {
+            EnergyBadge(hue = it.tone.toEnergyHue()) { Text(stringResource(it.label)) }
+          }
           if (ats != null) AtsPill(ats, Modifier.sharedContent(jobAtsKey(job.id)))
         }
       }
-      Row(verticalAlignment = Alignment.CenterVertically) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.padding(top = 4.dp),
+      ) {
         Text(
           listOfNotNull(siteName, relativeTime(job.updatedAt, now)).joinToString(" · "),
           style = MaterialTheme.typography.labelMedium,
@@ -194,7 +218,7 @@ internal fun JobCard(
         StarButton(job.starred, onStar)
         if (job.status != JobStatus.ARCHIVED) {
           IconTooltip(stringResource(Res.string.jobs_action_archive)) {
-            IconButton(onClick = onArchive, shapes = IconButtonDefaults.shapes()) {
+            EnergyIconButton(onClick = onArchive) {
               Icon(
                 vectorResource(Res.drawable.ic_archive),
                 stringResource(Res.string.jobs_action_archive),
@@ -203,7 +227,7 @@ internal fun JobCard(
           }
         }
         IconTooltip(stringResource(Res.string.jobs_action_delete)) {
-          IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes()) {
+          EnergyIconButton(onClick = onDelete) {
             Icon(
               vectorResource(Res.drawable.ic_delete_outline),
               stringResource(Res.string.jobs_action_delete),
@@ -253,8 +277,8 @@ private fun MetaItem(icon: ImageVector, text: String) {
 }
 
 /**
- * The company logo when the board gave one, else the company's initial on a cookie shape.
- * Decorative: the company name is always next to it.
+ * The company logo when the board gave one, else the company's initial on a soft luminous cookie
+ * shape. Decorative: the company name is always next to it.
  */
 @Composable
 internal fun CompanyLogo(job: Job, size: Dp, modifier: Modifier = Modifier) {
@@ -278,15 +302,15 @@ internal fun CompanyLogo(job: Job, size: Dp, modifier: Modifier = Modifier) {
 
 @Composable
 private fun Monogram(name: String) {
-  Box(
-    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.tertiaryContainer),
-    contentAlignment = Alignment.Center,
-  ) {
+  val dark = isDarkEnergy
+  val bg = EnergyHue.Cobalt.core.copy(alpha = if (dark) 0.22f else 0.14f)
+  val fg = if (dark) EnergyHue.Cobalt.darkInk else EnergyHue.Cobalt.ink
+  Box(Modifier.fillMaxSize().background(bg), contentAlignment = Alignment.Center) {
     Text(
       name.trim().firstOrNull()?.uppercase() ?: "?",
       style = MaterialTheme.typography.titleLarge,
       fontWeight = FontWeight.Bold,
-      color = MaterialTheme.colorScheme.onTertiaryContainer,
+      color = fg,
     )
   }
 }
@@ -329,16 +353,20 @@ internal fun companyRatio(detail: Boolean): Float {
 /** Stars a job (it then shows in the Starred tab) or takes the star away. */
 @Composable
 internal fun StarButton(starred: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+  val dark = isDarkEnergy
   IconTooltip(
     stringResource(if (starred) Res.string.jobs_action_unstar else Res.string.jobs_action_star),
     modifier = modifier,
   ) {
-    IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
+    EnergyIconButton(
+      onClick = onClick,
+      hue = if (starred) EnergyHue.Gold else EnergyHue.Cobalt,
+    ) {
       if (starred) {
         Icon(
           vectorResource(Res.drawable.ic_star_filled),
           stringResource(Res.string.jobs_action_unstar),
-          tint = MaterialTheme.colorScheme.tertiary,
+          tint = if (dark) EnergyHue.Gold.darkInk else EnergyHue.Gold.ink,
         )
       } else {
         Icon(

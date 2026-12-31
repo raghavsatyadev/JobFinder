@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.onboarding
 
@@ -16,17 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +34,12 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_circle_filled
@@ -92,8 +90,9 @@ internal fun ResumeImportStepBody(
   val resume = live.resumeInfo
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    Surface(
-      color = if (resume != null) colors.surfaceContainerHigh else colors.surfaceContainer,
+    GlassPanel(
+      hue = if (resume != null) EnergyHue.Emerald else EnergyHue.Cobalt,
+      glow = { if (resume != null) 0.25f else 0f },
       shape = RoundedCornerShape(20.dp),
       modifier = Modifier.fillMaxWidth(),
     ) {
@@ -131,35 +130,33 @@ internal fun ResumeImportStepBody(
     ) {
       if (live.canPickResume) {
         if (resume == null) {
-          Button(
+          EnergyButton(
             onClick = actions.onPickResume,
             enabled = !live.resumeUploading,
-            shapes = ButtonDefaults.shapes(),
           ) {
             Icon(
               vectorResource(Res.drawable.ic_file_upload),
               null,
-              Modifier.size(ButtonDefaults.IconSize),
+              Modifier.size(18.dp),
             )
             Text(
               stringResource(Res.string.onboarding_resume_choose),
-              Modifier.padding(start = ButtonDefaults.IconSpacing),
+              Modifier.padding(start = 8.dp),
             )
           }
         } else {
-          FilledTonalButton(
+          EnergySecondaryButton(
             onClick = actions.onPickResume,
             enabled = !live.resumeUploading,
-            shapes = ButtonDefaults.shapes(),
           ) {
             Icon(
               vectorResource(Res.drawable.ic_file_upload),
               null,
-              Modifier.size(ButtonDefaults.IconSize),
+              Modifier.size(18.dp),
             )
             Text(
               stringResource(Res.string.onboarding_resume_replace),
-              Modifier.padding(start = ButtonDefaults.IconSpacing),
+              Modifier.padding(start = 8.dp),
             )
           }
         }
@@ -167,38 +164,40 @@ internal fun ResumeImportStepBody(
       if (resume != null) {
         var confirmRemove by remember { mutableStateOf(false) }
         if (confirmRemove) {
-          AlertDialog(
+          EnergyDialog(
             onDismissRequest = { confirmRemove = false },
+            hue = EnergyHue.Coral,
             title = { Text(stringResource(Res.string.onboarding_resume_remove) + "?") },
             text = { Text("This removes your saved resume and clears cached ATS reviews.") },
             confirmButton = {
-              TextButton(
+              EnergyButton(
                 onClick = {
                   confirmRemove = false
                   actions.onRemoveResume()
-                }
+                },
+                hue = EnergyHue.Coral,
               ) {
-                Text(stringResource(Res.string.onboarding_resume_remove), color = colors.error)
+                Text(stringResource(Res.string.onboarding_resume_remove))
               }
             },
             dismissButton = {
-              TextButton(onClick = { confirmRemove = false }) { Text("Cancel") }
+              EnergyGhostButton(onClick = { confirmRemove = false }) { Text("Cancel") }
             },
           )
         }
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { confirmRemove = true },
           enabled = !live.resumeUploading,
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Coral,
         ) {
           Icon(
             vectorResource(Res.drawable.ic_delete_outline),
             null,
-            Modifier.size(ButtonDefaults.IconSize),
+            Modifier.size(18.dp),
           )
           Text(
             stringResource(Res.string.onboarding_resume_remove),
-            Modifier.padding(start = ButtonDefaults.IconSpacing),
+            Modifier.padding(start = 8.dp),
           )
         }
       }
@@ -281,9 +280,9 @@ internal fun DesktopPhoneLinkStepBody(
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
     if (live.desktopPhonePaired) {
-      Surface(
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer,
+      GlassPanel(
+        hue = EnergyHue.Emerald,
+        glow = { 0.35f },
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth(),
       ) {
@@ -292,7 +291,12 @@ internal fun DesktopPhoneLinkStepBody(
           horizontalArrangement = Arrangement.spacedBy(12.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Icon(vectorResource(Res.drawable.ic_check_circle_filled), null, Modifier.size(20.dp))
+          Icon(
+            vectorResource(Res.drawable.ic_check_circle_filled),
+            null,
+            Modifier.size(20.dp),
+            tint = colors.primary,
+          )
           Text(
             text = stringResource(Res.string.onboarding_desktop_pair_connected),
             style = MaterialTheme.typography.titleSmall,
@@ -331,34 +335,32 @@ internal fun DesktopPhoneLinkStepBody(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            FilledTonalButton(
+            EnergyButton(
               onClick = {
                 clipboard.setText(AnnotatedString(pairing.baseUrl))
                 onUpdateAnswers {
                   it.withText(JobFinderOnboardingKeys.TEXT_COPIED_TARGET, "address")
                 }
-              },
-              shapes = ButtonDefaults.shapes(),
+              }
             ) {
               Icon(
                 vectorResource(Res.drawable.ic_content_copy_filled),
                 null,
-                Modifier.size(ButtonDefaults.IconSize),
+                Modifier.size(18.dp),
               )
               Text(
                 stringResource(
                   if (copiedTarget == "address") Res.string.onboarding_desktop_pair_copied
                   else Res.string.onboarding_desktop_pair_copy_address
                 ),
-                Modifier.padding(start = ButtonDefaults.IconSpacing),
+                Modifier.padding(start = 8.dp),
               )
             }
-            OutlinedButton(
+            EnergySecondaryButton(
               onClick = {
                 clipboard.setText(AnnotatedString(pairing.pairingCode))
                 onUpdateAnswers { it.withText(JobFinderOnboardingKeys.TEXT_COPIED_TARGET, "code") }
-              },
-              shapes = ButtonDefaults.shapes(),
+              }
             ) {
               Text(
                 stringResource(
@@ -371,8 +373,9 @@ internal fun DesktopPhoneLinkStepBody(
         }
       }
     } else {
-      Surface(
-        color = colors.surfaceContainer,
+      GlassPanel(
+        hue = EnergyHue.Coral,
+        glow = { 0.25f },
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth(),
       ) {
@@ -392,18 +395,15 @@ internal fun DesktopPhoneLinkStepBody(
               color = colors.onSurfaceVariant,
             )
           }
-          OutlinedButton(
-            onClick = actions.onCheckDesktopServer,
-            shapes = ButtonDefaults.shapes(),
-          ) {
+          EnergySecondaryButton(onClick = actions.onCheckDesktopServer) {
             Icon(
               vectorResource(Res.drawable.ic_refresh_filled),
               null,
-              Modifier.size(ButtonDefaults.IconSize),
+              Modifier.size(18.dp),
             )
             Text(
               stringResource(Res.string.onboarding_desktop_pair_check),
-              Modifier.padding(start = ButtonDefaults.IconSpacing),
+              Modifier.padding(start = 8.dp),
             )
           }
         }

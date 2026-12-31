@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -11,18 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -33,6 +22,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ai_keys_unavailable
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
@@ -122,7 +118,7 @@ fun OnlineKeysContent(state: OnlineKeysUiState, onEvent: (OnlineKeysUiEvent) -> 
     }
     // No key needed, so it comes first.
     OpenCodeSection(pool.openCode, pool.routing.openCode, onEvent)
-    HorizontalDivider()
+    EnergyDivider()
     if (pool.keys.isNotEmpty()) {
       Text(stringResource(Res.string.keys_yours), style = MaterialTheme.typography.titleSmall)
       pool.keys
@@ -134,16 +130,17 @@ fun OnlineKeysContent(state: OnlineKeysUiState, onEvent: (OnlineKeysUiEvent) -> 
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.tertiary,
     )
-    OutlinedTextField(
+    EnergyTextField(
       value = state.draft,
       onValueChange = { onEvent(OnlineKeysUiEvent.SetDraft(it)) },
-      label = { Text(stringResource(Res.string.keys_field)) },
+      label = stringResource(Res.string.keys_field),
       supportingText =
         state.detected?.let { found ->
-          { Text(stringResource(Res.string.keys_detected, stringResource(providerName(found)))) }
+          stringResource(Res.string.keys_detected, stringResource(providerName(found)))
         },
       singleLine = true,
       enabled = !state.adding,
+      hue = EnergyHue.Violet,
       visualTransformation = PasswordVisualTransformation(),
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
       modifier = Modifier.fillMaxWidth(),
@@ -153,23 +150,23 @@ fun OnlineKeysContent(state: OnlineKeysUiState, onEvent: (OnlineKeysUiEvent) -> 
       enabled = !state.adding,
       onChange = { onEvent(OnlineKeysUiEvent.SetExpiryDays(it)) },
     )
-    Button(
+    EnergyButton(
       onClick = { onEvent(OnlineKeysUiEvent.Add) },
       enabled = !state.adding && state.draft.isNotBlank(),
-      shapes = ButtonDefaults.shapes(),
+      hue = EnergyHue.Violet,
     ) {
       Text(stringResource(Res.string.keys_add))
     }
     if (state.adding) {
       Text(stringResource(Res.string.keys_adding), style = MaterialTheme.typography.bodyMedium)
-      WavyProgress()
+      WavyProgress(hue = EnergyHue.Violet)
     }
     state.notice?.let { KeyNoticeText(it) }
-    HorizontalDivider()
+    EnergyDivider()
     Text(stringResource(Res.string.keys_guide_title), style = MaterialTheme.typography.titleSmall)
     FreeAiCatalog.TIERS.forEach { TierRow(it) }
     if (pool.keys.isNotEmpty() || pool.routing.openCode.enabled) {
-      HorizontalDivider()
+      EnergyDivider()
       Routing(pool, onEvent)
     }
   }
@@ -250,22 +247,16 @@ internal fun KeyRow(key: AiKey, state: OnlineKeysUiState, onEvent: (OnlineKeysUi
         .firstOrNull { it.routeId == key.id && it.kind != AiProblemKind.KEY_EXPIRED }
         ?.let { AiProblemLine(it) }
     }
-    TextButton(
-      onClick = { onEvent(OnlineKeysUiEvent.EditKey(key.id)) },
-      shapes = ButtonDefaults.shapes(),
-    ) {
+    EnergyGhostButton(onClick = { onEvent(OnlineKeysUiEvent.EditKey(key.id)) }) {
       Text(stringResource(Res.string.keys_edit))
     }
-    TextButton(
-      onClick = { onEvent(OnlineKeysUiEvent.EditExpiry(key.id)) },
-      shapes = ButtonDefaults.shapes(),
-    ) {
+    EnergyGhostButton(onClick = { onEvent(OnlineKeysUiEvent.EditExpiry(key.id)) }) {
       Text(stringResource(Res.string.keys_expiry_set))
     }
     IconTooltip(stringResource(Res.string.keys_remove, name)) {
-      IconButton(
+      EnergyIconButton(
         onClick = { onEvent(OnlineKeysUiEvent.Remove(key.id)) },
-        shapes = IconButtonDefaults.shapes(),
+        hue = EnergyHue.Coral,
       ) {
         Icon(
           vectorResource(Res.drawable.ic_delete_filled),
@@ -286,16 +277,10 @@ internal fun KeyRow(key: AiKey, state: OnlineKeysUiState, onEvent: (OnlineKeysUi
         onChange = { onEvent(OnlineKeysUiEvent.SetEditDays(it)) },
         modifier = Modifier.weight(1f),
       )
-      TextButton(
-        onClick = { onEvent(OnlineKeysUiEvent.CancelExpiry) },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      EnergyGhostButton(onClick = { onEvent(OnlineKeysUiEvent.CancelExpiry) }) {
         Text(stringResource(Res.string.common_cancel))
       }
-      Button(
-        onClick = { onEvent(OnlineKeysUiEvent.SaveExpiry) },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      EnergyButton(onClick = { onEvent(OnlineKeysUiEvent.SaveExpiry) }, hue = EnergyHue.Violet) {
         Text(stringResource(Res.string.keys_expiry_save))
       }
     }
@@ -307,18 +292,20 @@ internal fun KeyRow(key: AiKey, state: OnlineKeysUiState, onEvent: (OnlineKeysUi
 internal fun KeyEditor(edit: KeyEdit, models: List<String>, onEvent: (OnlineKeysUiEvent) -> Unit) {
   val set = { e: KeyEdit -> onEvent(OnlineKeysUiEvent.SetKeyEdit(e)) }
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    OutlinedTextField(
+    EnergyTextField(
       value = edit.label,
       onValueChange = { set(edit.copy(label = it.take(80))) },
-      label = { Text(stringResource(Res.string.keys_edit_label)) },
+      label = stringResource(Res.string.keys_edit_label),
       singleLine = true,
+      hue = EnergyHue.Violet,
       modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
+    EnergyTextField(
       value = edit.model,
       onValueChange = { set(edit.copy(model = it.take(200))) },
-      label = { Text(stringResource(Res.string.keys_edit_model)) },
+      label = stringResource(Res.string.keys_edit_model),
       singleLine = true,
+      hue = EnergyHue.Violet,
       modifier = Modifier.fillMaxWidth(),
     )
     val typed = edit.model.trim().lowercase()
@@ -326,19 +313,20 @@ internal fun KeyEditor(edit: KeyEdit, models: List<String>, onEvent: (OnlineKeys
     if (offered.isNotEmpty() && offered != listOf(edit.model.trim())) {
       FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         offered.forEach { model ->
-          SuggestionChip(onClick = { set(edit.copy(model = model)) }, label = { Text(model) })
+          EnergyChip(
+            selected = false,
+            onClick = { set(edit.copy(model = model)) },
+            hue = EnergyHue.Violet,
+            label = { Text(model) },
+          )
         }
       }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      NumberField(
-        edit.perMinute,
-        Res.string.keys_edit_per_minute,
-        Modifier.weight(1f),
-      ) {
+      NumberField(edit.perMinute, Res.string.keys_edit_per_minute, Modifier.weight(1f)) {
         set(edit.copy(perMinute = it))
       }
       NumberField(edit.perDay, Res.string.keys_edit_per_day, Modifier.weight(1f)) {
@@ -354,16 +342,10 @@ internal fun KeyEditor(edit: KeyEdit, models: List<String>, onEvent: (OnlineKeys
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      TextButton(
-        onClick = { onEvent(OnlineKeysUiEvent.CancelKey) },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      EnergyGhostButton(onClick = { onEvent(OnlineKeysUiEvent.CancelKey) }) {
         Text(stringResource(Res.string.common_cancel))
       }
-      Button(
-        onClick = { onEvent(OnlineKeysUiEvent.SaveKey) },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      EnergyButton(onClick = { onEvent(OnlineKeysUiEvent.SaveKey) }, hue = EnergyHue.Violet) {
         Text(stringResource(Res.string.keys_edit_save))
       }
     }

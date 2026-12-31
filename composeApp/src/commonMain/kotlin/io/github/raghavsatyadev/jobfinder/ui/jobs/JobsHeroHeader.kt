@@ -12,17 +12,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +43,11 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.FourPointSparkIcon
+import io.github.raghavsatyadev.appkit.energy.filamentPill
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_archive
 import io.github.raghavsatyadev.jobfinder.resources.ic_clear_filled
@@ -59,7 +58,6 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_more_vert_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_checked_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_unchecked_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_refresh
-import io.github.raghavsatyadev.jobfinder.resources.ic_search_filled
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_archive_all
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_delete_all
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_refresh
@@ -198,18 +196,16 @@ internal fun JobsHeroHeader(
           searchFocus.requestFocus()
         }
       }
-      OutlinedTextField(
+      EnergyTextField(
         value = state.searchText,
         onValueChange = { onEvent(JobsListEvent.Search(it)) },
-        placeholder = { Text(stringResource(Res.string.jobs_search_hint), maxLines = 1) },
-        leadingIcon = {
-          Icon(vectorResource(Res.drawable.ic_search_filled), contentDescription = null)
-        },
+        placeholder = stringResource(Res.string.jobs_search_hint),
+        leadingIcon = { FourPointSparkIcon(size = 18.dp) },
         trailingIcon =
           if (state.searchText.isNotEmpty()) {
             {
               IconTooltip(stringResource(Res.string.jobs_search_clear)) {
-                IconButton(onClick = { onEvent(JobsListEvent.Search("")) }) {
+                EnergyIconButton(onClick = { onEvent(JobsListEvent.Search("")) }) {
                   Icon(
                     vectorResource(Res.drawable.ic_clear_filled),
                     contentDescription = stringResource(Res.string.jobs_search_clear),
@@ -219,11 +215,12 @@ internal fun JobsHeroHeader(
             }
           } else null,
         singleLine = true,
-        shape = CircleShape,
         modifier =
-          Modifier.fillMaxWidth().padding(end = 8.dp).focusRequester(searchFocus).onFocusChanged {
-            onSearchFocus(it.isFocused)
-          },
+          Modifier.fillMaxWidth()
+            .padding(end = 8.dp)
+            .filamentPill(continuous = state.searchText.isNotEmpty(), cornerRadius = 28.dp)
+            .focusRequester(searchFocus)
+            .onFocusChanged { onSearchFocus(it.isFocused) },
       )
     }
 
@@ -255,7 +252,7 @@ private fun HeroOverflowMenu(
 
   Box {
     IconTooltip(stringResource(Res.string.jobs_more_actions)) {
-      IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
+      EnergyIconButton(onClick = { open = true }) {
         BadgedBox(badge = { if (onOpenFilters != null && state.activeFilterCount > 0) Badge() }) {
           Icon(
             vectorResource(Res.drawable.ic_more_vert_filled),
@@ -283,7 +280,7 @@ private fun HeroOverflowMenu(
             onOpenFilters()
           },
         )
-        HorizontalDivider()
+        EnergyDivider()
       }
 
       // Secondary views tucked away cleanly
@@ -304,7 +301,7 @@ private fun HeroOverflowMenu(
         },
       )
 
-      HorizontalDivider()
+      EnergyDivider()
 
       // Sort options
       sorts.forEach { (choice, labelRes) ->
@@ -331,7 +328,7 @@ private fun HeroOverflowMenu(
       }
 
       if (!state.starred) {
-        HorizontalDivider()
+        EnergyDivider()
         if (state.status != JobStatus.ARCHIVED) {
           DropdownMenuItem(
             text = { Text(stringResource(Res.string.jobs_action_archive_all)) },

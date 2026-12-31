@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -7,9 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_refresh_filled
@@ -55,13 +52,13 @@ fun UpdateSettingsContent(currentVersion: String, onCheck: () -> Unit) {
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    FilledTonalButton(onClick = onCheck, shapes = ButtonDefaults.shapes()) {
+    EnergySecondaryButton(onClick = onCheck) {
       Icon(
         vectorResource(Res.drawable.ic_refresh_filled),
         contentDescription = null,
-        modifier = Modifier.size(ButtonDefaults.IconSize),
+        modifier = Modifier.size(18.dp),
       )
-      Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+      Spacer(Modifier.width(8.dp))
       Text(stringResource(Res.string.update_check_now))
     }
   }

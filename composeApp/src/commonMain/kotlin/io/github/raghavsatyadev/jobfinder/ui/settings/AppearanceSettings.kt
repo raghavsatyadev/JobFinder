@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,9 +11,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeSwitchRow
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.theme_dark
 import io.github.raghavsatyadev.jobfinder.resources.theme_dark_title
@@ -34,7 +36,7 @@ internal fun ThemeSwitch(
   onModeChange: (AppThemeMode) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  ExpressiveThemeSwitchRow(
+  EnergyThemeSwitchRow(
     mode = mode,
     onModeChange = onModeChange,
     modifier = modifier,
@@ -49,7 +51,11 @@ internal fun ThemeSwitch(
 private fun ThemeSwitchLightPreview() {
   var mode by remember { mutableStateOf(AppThemeMode.LIGHT) }
   ThemeRevealHost(themeKey = mode) {
-    AppTheme(darkTheme = mode.isDark) { Surface { ThemeSwitch(mode, { mode = it }) } }
+    AppTheme(darkTheme = mode.isDark) {
+      Box(Modifier.background(MaterialTheme.colorScheme.background)) {
+        ThemeSwitch(mode, { mode = it })
+      }
+    }
   }
 }
 
@@ -58,6 +64,10 @@ private fun ThemeSwitchLightPreview() {
 private fun ThemeSwitchDarkPreview() {
   var mode by remember { mutableStateOf(AppThemeMode.DARK) }
   ThemeRevealHost(themeKey = mode) {
-    AppTheme(darkTheme = mode.isDark) { Surface { ThemeSwitch(mode, { mode = it }) } }
+    AppTheme(darkTheme = mode.isDark) {
+      Box(Modifier.background(MaterialTheme.colorScheme.background)) {
+        ThemeSwitch(mode, { mode = it })
+      }
+    }
   }
 }

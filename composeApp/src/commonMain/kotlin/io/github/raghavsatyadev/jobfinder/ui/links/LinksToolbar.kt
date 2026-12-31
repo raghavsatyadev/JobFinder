@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.links
 
@@ -15,30 +15,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,6 +41,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_box_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_box_outline_blank_filled
@@ -104,11 +100,10 @@ internal fun LinksToolbar(
     modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    OutlinedTextField(
+    EnergyTextField(
       value = view.query,
       onValueChange = { onChange(view.copy(query = it)) },
-      // No line limit: large text wraps the placeholder instead of cutting it.
-      placeholder = { Text(stringResource(Res.string.links_view_search)) },
+      placeholder = stringResource(Res.string.links_view_search),
       leadingIcon = {
         Icon(vectorResource(Res.drawable.ic_search_filled), contentDescription = null)
       },
@@ -117,7 +112,7 @@ internal fun LinksToolbar(
         else {
           {
             IconTooltip(stringResource(Res.string.links_view_search_clear)) {
-              IconButton(onClick = { onChange(view.copy(query = "")) }) {
+              EnergyIconButton(onClick = { onChange(view.copy(query = "")) }) {
                 Icon(
                   vectorResource(Res.drawable.ic_close_filled),
                   contentDescription = stringResource(Res.string.links_view_search_clear),
@@ -127,7 +122,7 @@ internal fun LinksToolbar(
           }
         },
       singleLine = true,
-      shape = CircleShape,
+      hue = EnergyHue.Emerald,
       keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
       modifier = Modifier.weight(1f),
     )
@@ -137,9 +132,9 @@ internal fun LinksToolbar(
       if (active > 0) stringResource(Res.string.links_filters_active, active)
       else stringResource(Res.string.links_filters)
     IconTooltip(filterLabel) {
-      FilledTonalIconButton(
+      EnergyIconButton(
         onClick = { showFilters = true },
-        shapes = IconButtonDefaults.shapes(),
+        hue = EnergyHue.Emerald,
         modifier = Modifier.semantics { contentDescription = filterLabel },
       ) {
         BadgedBox(badge = { if (active > 0) Badge { Text("$active") } }) {
@@ -165,9 +160,9 @@ private fun SortMenu(view: LinksView, onChange: (LinksView) -> Unit) {
   val label = stringResource(Res.string.links_sort)
   Box {
     IconTooltip(label) {
-      IconButton(
+      EnergyIconButton(
         onClick = { open = true },
-        shapes = IconButtonDefaults.shapes(),
+        hue = EnergyHue.Emerald,
         modifier = Modifier.semantics { contentDescription = label },
       ) {
         BadgedBox(badge = { if (view.sort != LinkSort.NEWEST || view.groupByBoard) Badge() }) {
@@ -188,7 +183,7 @@ private fun SortMenu(view: LinksView, onChange: (LinksView) -> Unit) {
           onChange(view.copy(sort = choice))
         }
       }
-      HorizontalDivider()
+      EnergyDivider()
       MenuItem(
         text = Res.string.links_view_group,
         icon =
@@ -229,21 +224,22 @@ private fun LinksFilterSheet(
   onDismiss: () -> Unit,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  EnergySheet(onDismissRequest = onDismiss, sheetState = sheetState, hue = EnergyHue.Emerald) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
       Text(
         stringResource(Res.string.links_filters),
         style = MaterialTheme.typography.headlineSmall,
-        modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
+        modifier = Modifier.padding(bottom = 12.dp).semantics { heading() },
       )
       Column(
         Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         ChipGroup(stringResource(Res.string.links_filter_status)) {
-          FilterChip(
+          EnergyChip(
             selected = view.brokenOnly,
             onClick = { onChange(view.copy(brokenOnly = !view.brokenOnly)) },
+            hue = EnergyHue.Coral,
             label = { Text(stringResource(Res.string.links_view_broken)) },
             leadingIcon = {
               ChipIcon(
@@ -257,7 +253,7 @@ private fun LinksFilterSheet(
           ChipGroup(stringResource(Res.string.links_filter_boards)) {
             boards.forEach { site ->
               val selected = site.id in view.siteIds
-              FilterChip(
+              EnergyChip(
                 selected = selected,
                 onClick = {
                   onChange(
@@ -266,8 +262,9 @@ private fun LinksFilterSheet(
                     )
                   )
                 },
+                hue = EnergyHue.Emerald,
                 label = { Text(site.name) },
-                leadingIcon = { SiteLogo(site, size = FilterChipDefaults.IconSize) },
+                leadingIcon = { SiteLogo(site, size = 18.dp) },
               )
             }
           }
@@ -277,17 +274,16 @@ private fun LinksFilterSheet(
         Modifier.fillMaxWidth().padding(top = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onChange(view.copy(siteIds = emptySet(), brokenOnly = false)) },
           enabled = view.activeFilters > 0,
-          shapes = ButtonDefaults.shapes(),
           modifier = Modifier.weight(1f).heightIn(min = 48.dp),
         ) {
           Text(stringResource(Res.string.links_view_clear))
         }
-        Button(
+        EnergyButton(
           onClick = onDismiss,
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Emerald,
           modifier = Modifier.weight(1f).heightIn(min = 48.dp),
         ) {
           Text(stringResource(Res.string.links_filter_done))
@@ -300,16 +296,11 @@ private fun LinksFilterSheet(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChipGroup(title: String, content: @Composable () -> Unit) {
-  Column {
-    Text(
-      title,
-      style = MaterialTheme.typography.titleSmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(vertical = 4.dp).semantics { heading() },
-    )
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    EnergySectionHeader(title = title, hue = EnergyHue.Emerald)
     FlowRow(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       content()
     }
@@ -318,7 +309,7 @@ private fun ChipGroup(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun ChipIcon(icon: ImageVector) {
-  Icon(icon, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+  Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
 }
 
 /** Shown in place of the list when the search text or chips hide every search. */
@@ -335,7 +326,7 @@ internal fun NoMatchingLinks(onClear: () -> Unit, modifier: Modifier = Modifier)
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.weight(1f),
     )
-    TextButton(onClick = onClear) { Text(stringResource(Res.string.links_view_clear)) }
+    EnergyGhostButton(onClick = onClear) { Text(stringResource(Res.string.links_view_clear)) }
   }
 }
 

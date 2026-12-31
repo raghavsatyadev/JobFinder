@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
@@ -11,23 +11,16 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +35,11 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_retry
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
@@ -83,7 +81,7 @@ internal fun ScanningSection(scanner: ScannerSettings?, onEvent: (SettingsUiEven
   }
   val enabled = !LocalComputerOffline.current
   FrequencyPicker(scanner.cronRule, enabled) { onEvent(SettingsUiEvent.SetFrequency(it)) }
-  HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+  EnergyDivider(Modifier.padding(horizontal = 16.dp))
   SwitchRow(
     Res.string.settings_ai_paused_title,
     Res.string.settings_ai_paused_hint,
@@ -117,7 +115,7 @@ internal fun ScanningSection(scanner: ScannerSettings?, onEvent: (SettingsUiEven
   ) {
     onEvent(SettingsUiEvent.SetInAppBrowser(it))
   }
-  HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+  EnergyDivider(Modifier.padding(horizontal = 16.dp))
   val keepDays = scanner.excludedKeepDays
   SwitchRow(
     Res.string.settings_excluded_cleanup_title,
@@ -187,7 +185,7 @@ private fun KeepDaysStepper(days: Int, enabled: Boolean, onChange: (Int) -> Unit
     val fewer = KEEP_DAY_STEPS.lastOrNull { it < days }
     val more = KEEP_DAY_STEPS.firstOrNull { it > days }
     IconTooltip(stringResource(Res.string.settings_excluded_keep_fewer)) {
-      IconButton(onClick = { fewer?.let(onChange) }, enabled = enabled && fewer != null) {
+      EnergyIconButton(onClick = { fewer?.let(onChange) }, enabled = enabled && fewer != null) {
         Icon(
           vectorResource(Res.drawable.ic_remove_filled),
           contentDescription = stringResource(Res.string.settings_excluded_keep_fewer),
@@ -195,7 +193,7 @@ private fun KeepDaysStepper(days: Int, enabled: Boolean, onChange: (Int) -> Unit
       }
     }
     IconTooltip(stringResource(Res.string.settings_excluded_keep_more)) {
-      IconButton(onClick = { more?.let(onChange) }, enabled = enabled && more != null) {
+      EnergyIconButton(onClick = { more?.let(onChange) }, enabled = enabled && more != null) {
         Icon(
           vectorResource(Res.drawable.ic_add_filled),
           contentDescription = stringResource(Res.string.settings_excluded_keep_more),
@@ -218,7 +216,9 @@ private fun SwitchRow(
   ListItem(
     headlineContent = { Text(stringResource(title)) },
     supportingContent = { Text(stringResource(hint)) },
-    trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
+    trailingContent = {
+      EnergySwitch(checked = checked, onCheckedChange = null, enabled = enabled)
+    },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     modifier =
       Modifier.toggleable(
@@ -254,13 +254,13 @@ private fun FrequencyPicker(cronRule: String?, enabled: Boolean, onPick: (String
       expanded = expanded,
       onExpandedChange = { expanded = it && enabled },
     ) {
-      OutlinedTextField(
+      EnergyTextField(
         value = label,
         onValueChange = {},
         readOnly = true,
         enabled = enabled,
         singleLine = true,
-        label = { Text(stringResource(Res.string.settings_frequency_title)) },
+        label = stringResource(Res.string.settings_frequency_title),
         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
         modifier =
           Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
@@ -311,8 +311,6 @@ private fun ScannerUnavailable(onRetry: () -> Unit) {
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.error,
     )
-    OutlinedButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
-      Text(stringResource(Res.string.common_retry))
-    }
+    EnergySecondaryButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
   }
 }

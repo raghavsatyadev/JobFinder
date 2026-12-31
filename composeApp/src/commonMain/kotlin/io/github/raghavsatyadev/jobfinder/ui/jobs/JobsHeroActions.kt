@@ -2,11 +2,7 @@ package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +11,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_filter_list_filled
@@ -40,15 +38,14 @@ internal fun HeroSubtitle(text: String, maxLines: Int, modifier: Modifier = Modi
   )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun HeroRefreshAction(state: JobsListUiState, onRefresh: () -> Unit) {
   val offline = LocalComputerOffline.current
   IconTooltip(stringResource(Res.string.jobs_action_refresh)) {
-    FilledTonalIconButton(
+    EnergyIconButton(
       onClick = onRefresh,
       enabled = !offline && !state.refreshing,
-      shapes = IconButtonDefaults.shapes(),
+      hue = EnergyHue.Cobalt,
     ) {
       Icon(
         vectorResource(Res.drawable.ic_refresh),
@@ -58,15 +55,11 @@ internal fun HeroRefreshAction(state: JobsListUiState, onRefresh: () -> Unit) {
   }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun HeroSearchAction(showSearch: Boolean, onToggle: () -> Unit) {
   val searchLabel = stringResource(Res.string.jobs_hero_search_toggle)
   IconTooltip(searchLabel) {
-    IconButton(
-      onClick = onToggle,
-      shapes = IconButtonDefaults.shapes(),
-    ) {
+    EnergyIconButton(onClick = onToggle, hue = EnergyHue.Cobalt) {
       Icon(
         vectorResource(
           if (showSearch) Res.drawable.ic_close_filled else Res.drawable.ic_search_filled
@@ -84,14 +77,13 @@ internal fun filterLabel(state: JobsListUiState): String =
     stringResource(Res.string.jobs_filters_active, state.activeFilterCount)
   else stringResource(Res.string.jobs_filters)
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun HeroFilterAction(state: JobsListUiState, onOpenFilters: () -> Unit) {
   val filterLabel = filterLabel(state)
   IconTooltip(filterLabel) {
-    IconButton(
+    EnergyIconButton(
       onClick = onOpenFilters,
-      shapes = IconButtonDefaults.shapes(),
+      hue = EnergyHue.Cobalt,
       modifier = Modifier.semantics { contentDescription = filterLabel },
     ) {
       BadgedBox(

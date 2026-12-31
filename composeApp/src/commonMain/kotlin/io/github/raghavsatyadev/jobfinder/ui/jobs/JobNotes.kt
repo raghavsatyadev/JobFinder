@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
@@ -12,17 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +27,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
 import io.github.raghavsatyadev.jobfinder.resources.common_delete
@@ -96,19 +93,17 @@ internal fun JobNotesSection(
   val offline = LocalComputerOffline.current
   Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
     if (offline) OfflineNote()
-    OutlinedTextField(
+    EnergyTextField(
       value = draft,
       onValueChange = { draft = it },
-      placeholder = { Text(stringResource(Res.string.jobs_note_hint)) },
+      placeholder = stringResource(Res.string.jobs_note_hint),
       enabled = !offline && !adding,
-      minLines = 2,
-      shape = MaterialTheme.shapes.large,
+      singleLine = false,
       modifier = Modifier.fillMaxWidth(),
     )
-    FilledTonalButton(
+    EnergySecondaryButton(
       onClick = { onAdd(draft) },
       enabled = draft.isNotBlank() && !offline && !adding,
-      shapes = ButtonDefaults.shapes(),
       modifier = Modifier.align(Alignment.End),
     ) {
       Text(stringResource(Res.string.jobs_note_add))
@@ -164,26 +159,25 @@ private fun NoteCard(
   onCancel: () -> Unit,
   onDelete: () -> Unit,
 ) {
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.surfaceContainer,
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 4.dp)) {
       if (editing) {
         var text by rememberSaveable(note.id) { mutableStateOf(note.text) }
-        OutlinedTextField(
+        EnergyTextField(
           value = text,
           onValueChange = { text = it },
           enabled = !saving,
-          minLines = 2,
+          singleLine = false,
           modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
         )
         Row(Modifier.align(Alignment.End)) {
-          TextButton(onClick = onCancel, enabled = !saving) {
+          EnergyGhostButton(onClick = onCancel, enabled = !saving) {
             Text(stringResource(Res.string.common_cancel))
           }
-          TextButton(onClick = { onSave(text) }, enabled = text.isNotBlank() && !anySaving) {
+          EnergyGhostButton(onClick = { onSave(text) }, enabled = text.isNotBlank() && !anySaving) {
             Text(stringResource(Res.string.common_save))
           }
         }
@@ -222,16 +216,12 @@ private fun NoteCard(
           )
           val online = !LocalComputerOffline.current
           IconTooltip(stringResource(Res.string.jobs_note_edit)) {
-            IconButton(
-              onClick = onStartEdit,
-              enabled = online && !anySaving,
-              shapes = IconButtonDefaults.shapes(),
-            ) {
+            EnergyIconButton(onClick = onStartEdit, enabled = online && !anySaving) {
               Icon(vectorResource(Res.drawable.ic_edit), stringResource(Res.string.jobs_note_edit))
             }
           }
           IconTooltip(stringResource(Res.string.jobs_note_delete)) {
-            IconButton(onClick = onDelete, enabled = online, shapes = IconButtonDefaults.shapes()) {
+            EnergyIconButton(onClick = onDelete, enabled = online) {
               Icon(
                 vectorResource(Res.drawable.ic_delete_outline),
                 stringResource(Res.string.jobs_note_delete),

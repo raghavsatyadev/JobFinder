@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TriStateCheckbox
@@ -26,11 +24,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_expand_more_filled
 import io.github.raghavsatyadev.jobfinder.resources.jobs_filter_source_close
@@ -63,17 +62,12 @@ internal fun SourceFilter(
   if (boards.isEmpty()) return
   var open by rememberSaveable { mutableStateOf(emptyList<Long>()) }
   Column {
-    Text(
-      stringResource(Res.string.jobs_filter_sources),
-      style = MaterialTheme.typography.titleSmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(top = 4.dp).semantics { heading() },
-    )
+    EnergySectionHeader(title = stringResource(Res.string.jobs_filter_sources))
     Text(
       stringResource(Res.string.jobs_filter_sources_hint),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(bottom = 4.dp),
+      modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
     )
     boards.forEach { site ->
       val searches = bySite[site.id].orEmpty()
@@ -149,7 +143,7 @@ private fun BoardRow(
           site.name,
         )
       ) {
-        IconButton(onClick = onExpand) {
+        EnergyIconButton(onClick = onExpand) {
           Icon(
             vectorResource(Res.drawable.ic_expand_more_filled),
             contentDescription =
@@ -199,11 +193,11 @@ private fun BoardRow(
             .padding(vertical = 2.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Checkbox(checked = checked, onCheckedChange = null)
+          EnergyCheckbox(checked = checked, onCheckedChange = null)
           Text(
             link.title,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = 10.dp),
           )
         }
       }

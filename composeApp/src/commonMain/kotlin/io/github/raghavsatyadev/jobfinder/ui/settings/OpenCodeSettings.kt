@@ -1,21 +1,17 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +19,10 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_circle_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new_filled
@@ -73,10 +73,11 @@ internal fun OpenCodeSection(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
-      Switch(
+      EnergySwitch(
         checked = choice.enabled,
         onCheckedChange = null,
         enabled = status.installed || choice.enabled,
+        hue = EnergyHue.Violet,
         modifier = Modifier.padding(start = 12.dp),
       )
     }
@@ -104,19 +105,24 @@ internal fun OpenCodeSection(
     )
     if (choice.enabled) {
       Text(stringResource(Res.string.opencode_model), style = MaterialTheme.typography.bodyMedium)
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        EnergyChip(
           selected = choice.model == OpenCodeModels.AUTO,
           onClick = { onEvent(OnlineKeysUiEvent.SetOpenCodeModel(OpenCodeModels.AUTO)) },
+          hue = EnergyHue.Violet,
           label = { Text(stringResource(Res.string.opencode_model_auto)) },
         )
         // The free models OpenCode lists now, and a saved one it no longer lists.
         (status.models + listOf(choice.model).filter { it.isNotBlank() }).distinct().forEach { model
           ->
           val paused = model in status.paused
-          FilterChip(
+          EnergyChip(
             selected = choice.model == model,
             onClick = { onEvent(OnlineKeysUiEvent.SetOpenCodeModel(model)) },
+            hue = EnergyHue.Violet,
             label = {
               Text(if (paused) stringResource(Res.string.opencode_model_paused, model) else model)
             },
@@ -146,15 +152,13 @@ private fun InstallHint() {
       style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
       modifier = Modifier.weight(1f),
     )
-    TextButton(
-      onClick = { runCatching { uriHandler.openUri(INSTALL_PAGE) } },
-      shapes = ButtonDefaults.shapes(),
-    ) {
+    EnergyGhostButton(onClick = { runCatching { uriHandler.openUri(INSTALL_PAGE) } }) {
       Icon(
         vectorResource(Res.drawable.ic_open_in_new_filled),
         contentDescription = null,
-        modifier = Modifier.padding(end = ButtonDefaults.IconSpacing),
+        modifier = Modifier.size(16.dp),
       )
+      Spacer(Modifier.width(6.dp))
       Text(stringResource(Res.string.opencode_install))
     }
   }

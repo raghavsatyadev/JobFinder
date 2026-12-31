@@ -1,7 +1,7 @@
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,16 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -46,6 +41,11 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.EcosystemApps
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_backup_filled
@@ -323,40 +323,46 @@ fun SettingsPlaceholder() {
   )
 }
 
-/** One section on its own page, in a single card. */
+/** One section on its own page, in a single glass card (Diagnostics renders its own glass card). */
 @Composable
 internal fun SettingsPage(entry: SectionEntry) {
   PageColumn(spacing = 12.dp) {
-    Card(
-      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-      shape = MaterialTheme.shapes.large,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Column(Modifier.padding(vertical = 8.dp)) { entry.content() }
+    if (entry.section == SettingsSection.DIAGNOSTICS) {
+      entry.content()
+    } else {
+      GlassPanel(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 8.dp)) { entry.content() }
+      }
     }
   }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MenuRow(section: SettingsSection, chosen: Boolean, onOpen: (SettingsSection) -> Unit) {
   val interaction = remember { MutableInteractionSource() }
   val hovered by interaction.collectIsHoveredAsState()
   val colors = MaterialTheme.colorScheme
-  val container by
-    animateColorAsState(
-      targetValue =
-        when {
-          chosen -> colors.secondaryContainer
-          hovered -> colors.surfaceContainerHigh
-          else -> colors.surfaceContainer
-        },
-      animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-      label = "settings row container",
-    )
-  Card(
-    colors = CardDefaults.cardColors(containerColor = container),
+  val dark = isDarkEnergy
+  val iconHue =
+    when (section) {
+      SettingsSection.AI -> EnergyHue.Violet
+      SettingsSection.SCANNING,
+      SettingsSection.BACKUP -> EnergyHue.Emerald
+      SettingsSection.DIAGNOSTICS -> EnergyHue.Gold
+      else -> EnergyHue.Cobalt
+    }
+  val iconBg = iconHue.core.copy(alpha = if (dark) 0.20f else 0.12f)
+  val iconFg = if (dark) iconHue.darkInk else iconHue.ink
+  GlassPanel(
     shape = MaterialTheme.shapes.large,
+    hue = if (chosen) iconHue else null,
+    glow = {
+      when {
+        chosen -> 0.42f
+        hovered -> 0.20f
+        else -> 0f
+      }
+    },
     modifier =
       Modifier.fillMaxWidth()
         .sharedContainer(settingsSectionKey(section.name))
@@ -367,31 +373,23 @@ private fun MenuRow(section: SettingsSection, chosen: Boolean, onOpen: (Settings
         Text(
           stringResource(section.title),
           style = MaterialTheme.typography.titleMedium,
-          color = if (chosen) colors.onSecondaryContainer else colors.onSurface,
+          color = colors.onSurface,
         )
       },
       supportingContent = {
-        Text(
-          stringResource(section.summary),
-          color =
-            if (chosen) colors.onSecondaryContainer.copy(alpha = 0.82f)
-            else colors.onSurfaceVariant,
-        )
+        Text(stringResource(section.summary), color = colors.onSurfaceVariant)
       },
       leadingContent = {
-        Surface(
-          shape = CircleShape,
-          color = colors.primaryContainer,
-          contentColor = colors.onPrimaryContainer,
-          modifier = Modifier.size(40.dp),
+        Box(
+          Modifier.size(40.dp).clip(CircleShape).background(iconBg),
+          contentAlignment = Alignment.Center,
         ) {
-          Box(contentAlignment = Alignment.Center) {
-            Icon(
-              vectorResource(section.icon),
-              contentDescription = null,
-              modifier = Modifier.size(22.dp),
-            )
-          }
+          Icon(
+            vectorResource(section.icon),
+            contentDescription = null,
+            tint = iconFg,
+            modifier = Modifier.size(22.dp),
+          )
         }
       },
       trailingContent = {
@@ -428,10 +426,10 @@ private fun PageColumn(spacing: Dp, content: @Composable () -> Unit) {
 
 @Composable
 private fun SearchField(query: String, onChange: (String) -> Unit, modifier: Modifier) {
-  OutlinedTextField(
+  EnergyTextField(
     value = query,
     onValueChange = onChange,
-    placeholder = { Text(stringResource(Res.string.settings_search)) },
+    placeholder = stringResource(Res.string.settings_search),
     leadingIcon = {
       Icon(vectorResource(Res.drawable.ic_search_filled), contentDescription = null)
     },
@@ -440,7 +438,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit, modifier: Mod
       else {
         {
           IconTooltip(stringResource(Res.string.settings_search_clear)) {
-            IconButton(onClick = { onChange("") }) {
+            EnergyIconButton(onClick = { onChange("") }) {
               Icon(
                 vectorResource(Res.drawable.ic_close_filled),
                 contentDescription = stringResource(Res.string.settings_search_clear),
@@ -450,7 +448,6 @@ private fun SearchField(query: String, onChange: (String) -> Unit, modifier: Mod
         }
       },
     singleLine = true,
-    shape = MaterialTheme.shapes.extraLarge,
     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
     modifier = modifier,
   )

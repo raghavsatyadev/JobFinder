@@ -2,14 +2,12 @@ package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +20,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ai_problem_expired
 import io.github.raghavsatyadev.jobfinder.resources.ai_problem_failing
@@ -119,10 +121,11 @@ fun AiProblemsWarningDialog(
   onMute: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
+    hue = EnergyHue.Gold,
     title = { Text(stringResource(Res.string.ai_problems_title)) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -137,16 +140,18 @@ fun AiProblemsWarningDialog(
       }
     },
     confirmButton = {
-      TextButton(onClick = onOpenSettings, shapes = ButtonDefaults.shapes()) {
+      EnergyButton(onClick = onOpenSettings, hue = EnergyHue.Gold) {
         Text(stringResource(Res.string.ai_problems_open_settings))
       }
     },
     dismissButton = {
-      TextButton(onClick = onMute, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.ai_problems_mute))
-      }
-      TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.ai_problems_dismiss))
+      Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        EnergyGhostButton(onClick = onMute) {
+          Text(stringResource(Res.string.ai_problems_mute))
+        }
+        EnergyGhostButton(onClick = onDismiss) {
+          Text(stringResource(Res.string.ai_problems_dismiss))
+        }
       }
     },
   )

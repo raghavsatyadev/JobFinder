@@ -1,20 +1,22 @@
 package io.github.raghavsatyadev.jobfinder.ui.links
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.allDrawableResources
 import io.github.raghavsatyadev.jobfinder.resources.ic_language_filled
@@ -62,29 +64,26 @@ fun relativeTime(then: Long, now: Long): String {
 @Composable
 fun SiteLogo(site: Site?, modifier: Modifier = Modifier, size: Dp = 48.dp) {
   val logo = site?.let { Res.allDrawableResources["site_${it.logoKey}"] }
-  Surface(
-    shape = CircleShape,
-    color =
-      if (logo != null) MaterialTheme.colorScheme.surfaceBright
-      else MaterialTheme.colorScheme.secondaryContainer,
-    modifier = modifier.size(size),
-  ) {
-    Box(contentAlignment = Alignment.Center) {
-      if (logo != null) {
-        Image(
-          painterResource(logo),
-          contentDescription = null,
-          contentScale = ContentScale.Fit,
-          modifier = Modifier.padding(size / 8).clip(CircleShape),
-        )
-      } else {
-        Icon(
-          vectorResource(Res.drawable.ic_language_filled),
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.onSecondaryContainer,
-          modifier = Modifier.size(size / 2),
-        )
-      }
+  val dark = isDarkEnergy
+  val bg =
+    if (logo != null) Color(0xFFF5F7FA)
+    else EnergyHue.Emerald.core.copy(alpha = if (dark) 0.20f else 0.12f)
+  val fg = if (dark) EnergyHue.Emerald.darkInk else EnergyHue.Emerald.ink
+  Box(modifier.size(size).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+    if (logo != null) {
+      Image(
+        painterResource(logo),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = Modifier.padding(size / 8).clip(CircleShape),
+      )
+    } else {
+      Icon(
+        vectorResource(Res.drawable.ic_language_filled),
+        contentDescription = null,
+        tint = fg,
+        modifier = Modifier.size(size / 2),
+      )
     }
   }
 }

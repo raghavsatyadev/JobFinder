@@ -1,18 +1,14 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -25,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_delete_outline
 import io.github.raghavsatyadev.jobfinder.resources.ic_file_upload
@@ -208,40 +207,29 @@ fun ResumeContent(state: ResumeUiState, now: Long, onEvent: (ResumeUiEvent) -> U
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       if (state.canPick) {
-        Button(
+        EnergyButton(
           onClick = { onEvent(ResumeUiEvent.Pick) },
           enabled = !state.uploading && !offline,
-          shapes = ButtonDefaults.shapes(),
         ) {
-          Icon(
-            vectorResource(Res.drawable.ic_file_upload),
-            null,
-            Modifier.size(ButtonDefaults.IconSize),
-          )
+          Icon(vectorResource(Res.drawable.ic_file_upload), null, Modifier.size(18.dp))
+          Spacer(Modifier.width(8.dp))
           Text(
             stringResource(
               if (resume == null) Res.string.settings_resume_upload
               else Res.string.settings_resume_replace
-            ),
-            Modifier.padding(start = ButtonDefaults.IconSpacing),
+            )
           )
         }
       }
       if (resume != null) {
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onEvent(ResumeUiEvent.RequestRemove) },
           enabled = !state.uploading && !offline,
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Coral,
         ) {
-          Icon(
-            vectorResource(Res.drawable.ic_delete_outline),
-            null,
-            Modifier.size(ButtonDefaults.IconSize),
-          )
-          Text(
-            stringResource(Res.string.settings_resume_remove),
-            Modifier.padding(start = ButtonDefaults.IconSpacing),
-          )
+          Icon(vectorResource(Res.drawable.ic_delete_outline), null, Modifier.size(18.dp))
+          Spacer(Modifier.width(8.dp))
+          Text(stringResource(Res.string.settings_resume_remove))
         }
       }
     }

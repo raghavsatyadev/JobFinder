@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +34,9 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.appkit.motion.LocalFlyToTargetState
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
@@ -179,14 +181,24 @@ fun JobDetailContent(
   var confirmDelete by remember { mutableStateOf(false) }
   val scrollState = rememberScrollState()
   Scaffold(
-    snackbarHost = { SnackbarHost(snackbar) },
-    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+    snackbarHost = { EnergySnackbarHost(snackbar) },
+    containerColor = MaterialTheme.colorScheme.background,
     contentWindowInsets = screenInsets(),
     modifier = Modifier.sharedContainer(jobContainerKey(state.jobId), fullScreen = true),
   ) { padding ->
     val job = state.job
     val scrolled by remember(job) { derivedStateOf { job != null && scrollState.value > 0 } }
     Box(Modifier.fillMaxSize().paddingAbove(padding).imePadding()) {
+      StageLight(
+        hue = {
+          when (job?.status) {
+            JobStatus.APPLIED -> EnergyHue.Emerald
+            JobStatus.EXCLUDED_BY_ADVANCED_MATCHING -> EnergyHue.Coral
+            else -> EnergyHue.Cobalt
+          }
+        },
+        gain = { 0.24f },
+      )
       when {
         state.notFound ->
           EmptyState(

@@ -6,7 +6,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -26,14 +25,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -47,8 +41,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.StatusPill
-import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyTaskBanner
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_travel_explore_filled
@@ -88,30 +85,20 @@ internal fun ScanBanner(scan: ScanState) {
     enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
     exit = fadeOut(motion.fastEffectsSpec()),
   ) {
-    Surface(
-      color = MaterialTheme.colorScheme.secondaryContainer,
-      shape = MaterialTheme.shapes.large,
+    val total = scan.linksTotal
+    EnergyTaskBanner(
+      title = stringResource(Res.string.links_scanning_all),
+      subtitle =
+        if (total > 0) stringResource(Res.string.links_scanning_progress, scan.linksDone, total)
+        else "",
+      progress = if (total > 0) scan.linksDone.toFloat() / total else null,
+      active = true,
+      hue = EnergyHue.Emerald,
       modifier =
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).semantics {
           liveRegion = LiveRegionMode.Polite
         },
-    ) {
-      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-          stringResource(Res.string.links_scanning_all),
-          style = MaterialTheme.typography.titleSmall,
-          fontWeight = FontWeight.SemiBold,
-        )
-        val total = scan.linksTotal
-        if (total > 0) {
-          Text(
-            stringResource(Res.string.links_scanning_progress, scan.linksDone, total),
-            style = MaterialTheme.typography.bodyMedium,
-          )
-        }
-        WavyProgress(progress = if (total > 0) scan.linksDone.toFloat() / total else null)
-      }
-    }
+    )
   }
 }
 
@@ -132,10 +119,10 @@ internal fun EmptyLinks(sites: ImmutableList<Site>, onAddLink: () -> Unit) {
           verticalArrangement = Arrangement.spacedBy(16.dp),
           modifier = Modifier.widthIn(max = 560.dp),
         ) {
-          Button(
+          EnergyButton(
             onClick = onAddLink,
             enabled = !LocalComputerOffline.current,
-            shapes = ButtonDefaults.shapes(),
+            hue = EnergyHue.Emerald,
             modifier = Modifier.sharedContainer(ADD_LINK_KEY, corner = FabCorner),
           ) {
             Icon(vectorResource(Res.drawable.ic_add_filled), contentDescription = null)
@@ -166,10 +153,7 @@ internal fun SiteChips(sites: ImmutableList<Site>, modifier: Modifier = Modifier
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     sites.forEach { site ->
-      Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-      ) {
+      GlassPanel(shape = MaterialTheme.shapes.small) {
         Row(
           Modifier.padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
           verticalAlignment = Alignment.CenterVertically,
@@ -272,10 +256,10 @@ internal fun LinkCard(
 ) {
   val broken = link.isBroken
   val colors = MaterialTheme.colorScheme
-  Card(
+  GlassPanel(
     shape = MaterialTheme.shapes.large,
-    colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
-    border = if (broken) BorderStroke(2.dp, colors.error) else null,
+    hue = if (broken) EnergyHue.Coral else null,
+    glow = { if (broken) 0.35f else 0f },
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -300,7 +284,7 @@ internal fun LinkCard(
         }
         if (broken) {
           Spacer(Modifier.width(8.dp))
-          StatusPill(stringResource(Res.string.links_broken), StatusTone.Negative)
+          EnergyBadge(hue = EnergyHue.Coral) { Text(stringResource(Res.string.links_broken)) }
         }
       }
       Text(

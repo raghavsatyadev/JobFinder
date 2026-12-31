@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.filters
 
 import androidx.compose.foundation.layout.Arrangement
@@ -11,13 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -27,6 +21,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
 import io.github.raghavsatyadev.jobfinder.resources.common_retry
@@ -86,10 +84,7 @@ fun AiPromptsContent(state: AiPromptsUiState, onEvent: (AiPromptsEvent) -> Unit)
             modifier = Modifier.weight(1f),
           )
           if (!offline) {
-            TextButton(
-              onClick = { onEvent(AiPromptsEvent.Retry) },
-              shapes = ButtonDefaults.shapes(),
-            ) {
+            EnergyGhostButton(onClick = { onEvent(AiPromptsEvent.Retry) }) {
               Text(stringResource(Res.string.common_retry))
             }
           }
@@ -134,11 +129,12 @@ private fun AiPromptsDarkPreview() {
 /** First what may break; for a strong warning, a second "Are you sure?". */
 @Composable
 internal fun ConfirmPromptDialog(confirm: PromptConfirm, onEvent: (AiPromptsEvent) -> Unit) {
-  val error = MaterialTheme.colorScheme.error
-  AlertDialog(
+  val hue = if (confirm.strong) EnergyHue.Coral else EnergyHue.Gold
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(AiPromptsEvent.CancelSave) },
+    hue = hue,
     icon = {
       Icon(vectorResource(Res.drawable.ic_warning_amber_filled), contentDescription = null)
     },
@@ -163,13 +159,7 @@ internal fun ConfirmPromptDialog(confirm: PromptConfirm, onEvent: (AiPromptsEven
       }
     },
     confirmButton = {
-      TextButton(
-        onClick = { onEvent(AiPromptsEvent.ConfirmSave) },
-        shapes = ButtonDefaults.shapes(),
-        colors =
-          if (confirm.strong) ButtonDefaults.textButtonColors(contentColor = error)
-          else ButtonDefaults.textButtonColors(),
-      ) {
+      EnergyButton(onClick = { onEvent(AiPromptsEvent.ConfirmSave) }, hue = hue) {
         Text(
           stringResource(
             if (confirm.strong && !confirm.again) Res.string.prompt_warn_continue
@@ -179,10 +169,7 @@ internal fun ConfirmPromptDialog(confirm: PromptConfirm, onEvent: (AiPromptsEven
       }
     },
     dismissButton = {
-      TextButton(
-        onClick = { onEvent(AiPromptsEvent.CancelSave) },
-        shapes = ButtonDefaults.shapes(),
-      ) {
+      EnergyGhostButton(onClick = { onEvent(AiPromptsEvent.CancelSave) }) {
         Text(stringResource(Res.string.common_cancel))
       }
     },

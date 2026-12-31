@@ -1,18 +1,15 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.components
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new
 import io.github.raghavsatyadev.jobfinder.resources.settings_privacy_policy
@@ -28,13 +25,12 @@ private const val PRIVACY_POLICY_URL =
 @Composable
 fun PrivacyPolicyLink(modifier: Modifier = Modifier) {
   val uriHandler = LocalUriHandler.current
-  TextButton(
+  EnergyGhostButton(
     onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } },
-    shapes = ButtonDefaults.shapes(),
     modifier = modifier,
   ) {
-    Icon(vectorResource(Res.drawable.ic_open_in_new), null, Modifier.size(ButtonDefaults.IconSize))
-    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+    Icon(vectorResource(Res.drawable.ic_open_in_new), null, Modifier.size(18.dp))
+    Spacer(Modifier.size(8.dp))
     Text(stringResource(Res.string.settings_privacy_policy))
   }
 }

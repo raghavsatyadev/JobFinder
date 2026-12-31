@@ -6,10 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +16,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_auto_awesome_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_circle_filled
@@ -66,15 +65,22 @@ internal fun PageTabs(state: SetupUiState, onEvent: (SetupUiEvent) -> Unit) {
       val done = state.pageDone(page)
       val name = stringResource(page.label)
       val described = stringResource(Res.string.setup_page_done, name)
-      FilterChip(
+      val chipHue =
+        when (page) {
+          SetupPage.AI -> EnergyHue.Violet
+          SetupPage.SEARCHES -> EnergyHue.Emerald
+          SetupPage.PHONE -> EnergyHue.Cobalt
+        }
+      EnergyChip(
         selected = page == state.page,
         onClick = { onEvent(SetupUiEvent.GoTo(page)) },
+        hue = chipHue,
         label = { Text(name) },
         leadingIcon = {
           Icon(
             if (done) vectorResource(Res.drawable.ic_check_circle_filled) else page.icon,
             contentDescription = null,
-            modifier = Modifier.size(FilterChipDefaults.IconSize),
+            modifier = Modifier.size(16.dp),
           )
         },
         modifier = if (done) Modifier.semantics { contentDescription = described } else Modifier,
@@ -150,8 +156,9 @@ internal val SetupPage.fixLabel: StringResource?
 @Composable
 internal fun AiPathCard(profile: PcProfile) {
   val tier = profile.tier
-  Card(
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+  GlassPanel(
+    hue = EnergyHue.Violet,
+    glow = { 0.22f },
     shape = MaterialTheme.shapes.large,
     modifier = Modifier.fillMaxWidth(),
   ) {

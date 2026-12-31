@@ -1,7 +1,4 @@
-@file:OptIn(
-  ExperimentalMaterial3ExpressiveApi::class,
-  ExperimentalLayoutApi::class,
-)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.filters
 
@@ -19,36 +16,31 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.filters_companies_empty
 import io.github.raghavsatyadev.jobfinder.resources.filters_company_add
@@ -74,19 +66,9 @@ import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun Section(title: String, content: @Composable () -> Unit) {
-  Card(
-    shape = MaterialTheme.shapes.large,
-    colors =
-      CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    modifier = Modifier.fillMaxWidth(),
-  ) {
+  GlassPanel(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-      Text(
-        title,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.semantics { heading() },
-      )
+      EnergySectionHeader(title = title, hue = EnergyHue.Violet)
       content()
     }
   }
@@ -96,27 +78,21 @@ internal fun Section(title: String, content: @Composable () -> Unit) {
 internal fun PromptField(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit) {
   val max = AdvancedMatchingConfig.MAX_PROMPT_LENGTH
   val counter = stringResource(Res.string.filters_prompt_counter, state.prompt.length, max)
-  OutlinedTextField(
+  val helper =
+    if (state.promptTooLong) stringResource(Res.string.filters_prompt_too_long, max)
+    else stringResource(Res.string.filters_prompt_tips)
+  EnergyTextField(
     value = state.prompt,
     onValueChange = { onEvent(AiFiltersEvent.PromptChanged(it)) },
-    label = { Text(stringResource(Res.string.filters_prompt_label)) },
-    placeholder = { Text(stringResource(Res.string.filters_prompt_hint)) },
+    label = stringResource(Res.string.filters_prompt_label),
+    placeholder = stringResource(Res.string.filters_prompt_hint),
     isError = state.promptTooLong,
     enabled = editable(state),
-    minLines = 5,
+    singleLine = false,
     maxLines = 14,
+    hue = EnergyHue.Violet,
     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-    supportingText = {
-      Row(verticalAlignment = Alignment.Top) {
-        Text(
-          if (state.promptTooLong) stringResource(Res.string.filters_prompt_too_long, max)
-          else stringResource(Res.string.filters_prompt_tips),
-          modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(counter, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"))
-      }
-    },
+    supportingText = "$helper ($counter)",
     modifier = Modifier.fillMaxWidth(),
   )
 }
@@ -125,25 +101,22 @@ internal fun PromptField(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> U
 internal fun CompanyInput(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit) {
   val add = { onEvent(AiFiltersEvent.AddCompany) }
   Row(verticalAlignment = Alignment.Top) {
-    OutlinedTextField(
+    EnergyTextField(
       value = state.companyInput,
       onValueChange = { onEvent(AiFiltersEvent.CompanyInputChanged(it)) },
-      label = { Text(stringResource(Res.string.filters_company_label)) },
+      label = stringResource(Res.string.filters_company_label),
       isError = state.companyError != null,
       supportingText =
         state.companyError?.let { error ->
-          {
-            Text(
-              when (error) {
-                CompanyError.Blank -> stringResource(Res.string.filters_company_error_blank)
-                is CompanyError.Duplicate ->
-                  stringResource(Res.string.filters_company_error_duplicate, error.existing)
-              }
-            )
+          when (error) {
+            CompanyError.Blank -> stringResource(Res.string.filters_company_error_blank)
+            is CompanyError.Duplicate ->
+              stringResource(Res.string.filters_company_error_duplicate, error.existing)
           }
         },
       singleLine = true,
       enabled = editable(state),
+      hue = EnergyHue.Violet,
       keyboardOptions =
         KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
       keyboardActions = KeyboardActions(onDone = { add() }),
@@ -151,10 +124,11 @@ internal fun CompanyInput(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> 
     )
     Spacer(Modifier.width(8.dp))
     IconTooltip(stringResource(Res.string.filters_company_add)) {
-      FilledTonalIconButton(
+      EnergyIconButton(
         onClick = add,
         enabled = editable(state),
-        modifier = Modifier.padding(top = 8.dp).size(48.dp),
+        hue = EnergyHue.Violet,
+        modifier = Modifier.padding(top = 6.dp),
       ) {
         Icon(
           vectorResource(Res.drawable.ic_add_filled),
@@ -181,27 +155,28 @@ internal fun CompanyChips(
   }
   FlowRow(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     companies.forEach { company ->
       val remove = stringResource(Res.string.filters_company_remove, company)
-      InputChip(
-        selected = false,
+      EnergyChip(
+        selected = true,
         enabled = enabled,
         onClick = { onEvent(AiFiltersEvent.RemoveCompany(company)) },
+        hue = EnergyHue.Coral,
         label = { Text(company) },
         leadingIcon = {
           Icon(
             vectorResource(Res.drawable.ic_block_filled),
             contentDescription = null,
-            modifier = Modifier.size(InputChipDefaults.IconSize),
+            modifier = Modifier.size(16.dp),
           )
         },
         trailingIcon = {
           Icon(
             vectorResource(Res.drawable.ic_close_filled),
             contentDescription = null,
-            modifier = Modifier.size(InputChipDefaults.IconSize),
+            modifier = Modifier.size(16.dp),
           )
         },
         modifier = Modifier.semantics { contentDescription = remove },
@@ -217,14 +192,13 @@ internal fun editable(state: AiFiltersUiState): Boolean = !state.saving
 @Composable
 internal fun SaveBar(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit) {
   Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-    Surface(
-      color = MaterialTheme.colorScheme.secondaryContainer,
-      contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    GlassPanel(
+      hue = EnergyHue.Violet,
+      glow = { 0.36f },
       shape = MaterialTheme.shapes.large,
       modifier =
         Modifier.widthIn(max = 820.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-      // Buttons wrap below the note (and onto separate lines if needed) when space is tight.
       val noteWidth = 100.dp * LocalDensity.current.fontScale
       FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -235,7 +209,6 @@ internal fun SaveBar(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit)
         Text(
           stringResource(Res.string.filters_unsaved),
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSecondaryContainer,
           modifier =
             Modifier.weight(1f).widthIn(min = noteWidth).semantics {
               liveRegion = LiveRegionMode.Polite
@@ -246,17 +219,20 @@ internal fun SaveBar(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> Unit)
           verticalArrangement = Arrangement.spacedBy(4.dp),
           itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-          TextButton(onClick = { onEvent(AiFiltersEvent.Discard) }, enabled = !state.saving) {
+          EnergyGhostButton(
+            onClick = { onEvent(AiFiltersEvent.Discard) },
+            enabled = !state.saving,
+          ) {
             Text(stringResource(Res.string.filters_discard))
           }
-          Button(
+          EnergyButton(
             onClick = { onEvent(AiFiltersEvent.Save) },
             enabled = state.canSave,
-            shapes = ButtonDefaults.shapes(),
+            hue = EnergyHue.Violet,
           ) {
             if (state.saving) {
-              LoadingIndicator(Modifier.size(ButtonDefaults.IconSize))
-              Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+              EnergyOpenRing(size = 18.dp, strokeWidth = 2.dp, hue = EnergyHue.Violet)
+              Spacer(Modifier.width(8.dp))
             }
             Text(stringResource(Res.string.filters_save))
           }

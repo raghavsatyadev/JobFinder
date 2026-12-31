@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.links
 
@@ -10,14 +10,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallExtendedFloatingActionButton
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,9 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_error_generic
 import io.github.raghavsatyadev.jobfinder.resources.common_stale
@@ -82,18 +86,22 @@ fun LinksContent(
   val enter = if (animate) expandVertically() + fadeIn() else EnterTransition.None
   val exit = if (animate) shrinkVertically() + fadeOut() else ExitTransition.None
   Scaffold(
+    containerColor = Color.Transparent,
     contentWindowInsets = screenInsets(),
     floatingActionButton = {
       if (!state.links.isNullOrEmpty() && !offline) {
-        SmallExtendedFloatingActionButton(
+        EnergyButton(
           onClick = onAddLink,
-          icon = { Icon(vectorResource(Res.drawable.ic_add_filled), contentDescription = null) },
-          text = { Text(stringResource(Res.string.links_add)) },
+          hue = EnergyHue.Emerald,
           modifier = Modifier.sharedContainer(ADD_LINK_KEY, corner = FabCorner),
-        )
+        ) {
+          Icon(vectorResource(Res.drawable.ic_add_filled), contentDescription = null)
+          Spacer(Modifier.width(8.dp))
+          Text(stringResource(Res.string.links_add))
+        }
       }
     },
-    snackbarHost = { SnackbarHost(snackbarHostState) },
+    snackbarHost = { EnergySnackbarHost(snackbarHostState) },
   ) { padding ->
     val links = state.links
     Column(Modifier.fillMaxSize().paddingAbove(padding).nestedScroll(bars.connection)) {

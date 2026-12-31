@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +21,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.desktop.browser.EmbeddedBrowser
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.browser_back
@@ -58,7 +57,7 @@ internal fun BrowserToolbar(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     IconTooltip(stringResource(Res.string.browser_back)) {
-      IconButton(onClick = browser::goBack, enabled = canGoBack) {
+      EnergyIconButton(onClick = browser::goBack, enabled = canGoBack) {
         Icon(
           vectorResource(Res.drawable.ic_arrow_back_filled),
           stringResource(Res.string.browser_back),
@@ -66,7 +65,7 @@ internal fun BrowserToolbar(
       }
     }
     IconTooltip(stringResource(Res.string.browser_forward)) {
-      IconButton(onClick = browser::goForward, enabled = canGoForward) {
+      EnergyIconButton(onClick = browser::goForward, enabled = canGoForward) {
         Icon(
           vectorResource(Res.drawable.ic_arrow_forward_filled),
           stringResource(Res.string.browser_forward),
@@ -74,18 +73,18 @@ internal fun BrowserToolbar(
       }
     }
     IconTooltip(stringResource(Res.string.browser_reload)) {
-      IconButton(onClick = browser::reload) {
+      EnergyIconButton(onClick = browser::reload) {
         Icon(
           vectorResource(Res.drawable.ic_refresh_filled),
           stringResource(Res.string.browser_reload),
         )
       }
     }
-    OutlinedTextField(
+    EnergyTextField(
       value = address,
       onValueChange = { address = it },
       singleLine = true,
-      label = { Text(stringResource(Res.string.settings_browser_address)) },
+      label = stringResource(Res.string.settings_browser_address),
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
       keyboardActions = KeyboardActions(onGo = { browser.load(address) }),
       modifier = Modifier.weight(1f),

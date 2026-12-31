@@ -1,7 +1,6 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.setup
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,22 +15,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +35,15 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
 import io.github.raghavsatyadev.jobfinder.resources.setup_all_done
@@ -108,107 +106,108 @@ fun SetupContent(
 ) {
   val pages = SetupPage.entries
   val index = pages.indexOf(state.page)
-  Surface(modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-      Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Column(
-          Modifier.align(Alignment.TopCenter)
+  val pageHue =
+    when (state.page) {
+      SetupPage.AI -> EnergyHue.Violet
+      SetupPage.SEARCHES -> EnergyHue.Emerald
+      SetupPage.PHONE -> EnergyHue.Cobalt
+    }
+  CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+      StageLight(hue = { pageHue }, gain = { 0.28f })
+      Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+          Column(
+            Modifier.align(Alignment.TopCenter)
+              .widthIn(max = 640.dp)
+              .fillMaxWidth()
+              .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Text(
+                stringResource(Res.string.setup_title),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f).semantics { heading() },
+              )
+              IconTooltip(stringResource(Res.string.setup_close)) {
+                EnergyIconButton(onClick = { onEvent(SetupUiEvent.Close) }) {
+                  Icon(
+                    vectorResource(Res.drawable.ic_close_filled),
+                    stringResource(Res.string.setup_close),
+                  )
+                }
+              }
+            }
+            Text(
+              stringResource(Res.string.setup_intro),
+              style = MaterialTheme.typography.bodyLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            PageTabs(state, onEvent)
+            PageHeader(state.page, index, pages.size)
+            if (state.page == SetupPage.AI) {
+              state.profile?.takeIf { it.tier != ModelTier.UNKNOWN }?.let { AiPathCard(it) }
+            }
+            GlassPanel(
+              hue = pageHue,
+              shape = MaterialTheme.shapes.large,
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Column(Modifier.padding(vertical = 8.dp)) {
+                state.pageSteps.forEachIndexed { i, step ->
+                  if (i > 0) EnergyDivider(Modifier.padding(horizontal = 16.dp))
+                  StepRow(step, state, onEvent)
+                }
+              }
+            }
+            helpers(state.page)
+            val fix = state.page.fixLabel
+            if (fix != null && state.plan.isNotEmpty()) {
+              EnergyButton(onClick = { onEvent(SetupUiEvent.FixPage) }, hue = pageHue) {
+                Text(stringResource(fix))
+              }
+            }
+            if (state.allDone && index == pages.lastIndex) {
+              Text(
+                stringResource(Res.string.setup_all_done),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+              )
+            }
+          }
+        }
+        EnergyDivider()
+        Row(
+          Modifier.align(Alignment.CenterHorizontally)
             .widthIn(max = 640.dp)
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-          verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          verticalAlignment = Alignment.CenterVertically,
         ) {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-              stringResource(Res.string.setup_title),
-              style = MaterialTheme.typography.headlineMedium,
-              modifier = Modifier.weight(1f).semantics { heading() },
-            )
-            IconTooltip(stringResource(Res.string.setup_close)) {
-              IconButton(onClick = { onEvent(SetupUiEvent.Close) }) {
-                Icon(
-                  vectorResource(Res.drawable.ic_close_filled),
-                  stringResource(Res.string.setup_close),
-                )
-              }
+          if (index > 0) {
+            EnergyGhostButton(onClick = { onEvent(SetupUiEvent.GoTo(pages[index - 1])) }) {
+              Text(stringResource(Res.string.setup_back))
             }
           }
-          Text(
-            stringResource(Res.string.setup_intro),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          PageTabs(state, onEvent)
-          PageHeader(state.page, index, pages.size)
-          if (state.page == SetupPage.AI) {
-            state.profile?.takeIf { it.tier != ModelTier.UNKNOWN }?.let { AiPathCard(it) }
+          Spacer(Modifier.weight(1f))
+          EnergySecondaryButton(onClick = { onEvent(SetupUiEvent.CheckAgain) }) {
+            Text(stringResource(Res.string.setup_check_again))
           }
-          Card(
-            colors =
-              CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier.fillMaxWidth(),
+          EnergyButton(
+            onClick = {
+              if (index < pages.lastIndex) onEvent(SetupUiEvent.GoTo(pages[index + 1]))
+              else onEvent(SetupUiEvent.Close)
+            }
           ) {
-            Column(Modifier.padding(vertical = 8.dp)) {
-              state.pageSteps.forEachIndexed { i, step ->
-                if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                StepRow(step, state, onEvent)
-              }
-            }
-          }
-          helpers(state.page)
-          val fix = state.page.fixLabel
-          if (fix != null && state.plan.isNotEmpty()) {
-            FilledTonalButton(
-              onClick = { onEvent(SetupUiEvent.FixPage) },
-              shapes = ButtonDefaults.shapes(),
-            ) {
-              Text(stringResource(fix))
-            }
-          }
-          if (state.allDone && index == pages.lastIndex) {
             Text(
-              stringResource(Res.string.setup_all_done),
-              style = MaterialTheme.typography.bodyLarge,
-              color = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+              stringResource(
+                if (index < pages.lastIndex) Res.string.setup_next else Res.string.setup_finish
+              )
             )
           }
-        }
-      }
-      HorizontalDivider()
-      Row(
-        Modifier.align(Alignment.CenterHorizontally)
-          .widthIn(max = 640.dp)
-          .fillMaxWidth()
-          .padding(horizontal = 24.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        if (index > 0) {
-          TextButton(onClick = { onEvent(SetupUiEvent.GoTo(pages[index - 1])) }) {
-            Text(stringResource(Res.string.setup_back))
-          }
-        }
-        Spacer(Modifier.weight(1f))
-        OutlinedButton(
-          onClick = { onEvent(SetupUiEvent.CheckAgain) },
-          shapes = ButtonDefaults.shapes(),
-        ) {
-          Text(stringResource(Res.string.setup_check_again))
-        }
-        Button(
-          onClick = {
-            if (index < pages.lastIndex) onEvent(SetupUiEvent.GoTo(pages[index + 1]))
-            else onEvent(SetupUiEvent.Close)
-          },
-          shapes = ButtonDefaults.shapes(),
-        ) {
-          Text(
-            stringResource(
-              if (index < pages.lastIndex) Res.string.setup_next else Res.string.setup_finish
-            )
-          )
         }
       }
     }
@@ -343,7 +342,7 @@ private fun SetupAllDonePreview() {
 
 @Composable
 internal fun SetupConfirmDialog(state: SetupUiState, onEvent: (SetupUiEvent) -> Unit) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(SetupUiEvent.Cancel) },
@@ -365,12 +364,12 @@ internal fun SetupConfirmDialog(state: SetupUiState, onEvent: (SetupUiEvent) -> 
       }
     },
     confirmButton = {
-      TextButton(onClick = { onEvent(SetupUiEvent.Confirm) }) {
+      EnergyButton(onClick = { onEvent(SetupUiEvent.Confirm) }) {
         Text(stringResource(Res.string.setup_confirm_go))
       }
     },
     dismissButton = {
-      TextButton(onClick = { onEvent(SetupUiEvent.Cancel) }) {
+      EnergyGhostButton(onClick = { onEvent(SetupUiEvent.Cancel) }) {
         Text(stringResource(Res.string.setup_confirm_cancel))
       }
     },

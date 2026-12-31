@@ -1,8 +1,4 @@
-@file:OptIn(
-  ExperimentalMaterial3Api::class,
-  ExperimentalMaterial3ExpressiveApi::class,
-  ExperimentalLayoutApi::class,
-)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
@@ -17,16 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -42,6 +31,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_check_filled
 import io.github.raghavsatyadev.jobfinder.resources.jobs_filter_apply
@@ -74,7 +68,7 @@ internal fun JobFilterSheet(
   onDismiss: () -> Unit,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  EnergySheet(onDismissRequest = onDismiss, sheetState = sheetState) {
     JobFilterSheetBody(
       filter = filter,
       sites = sites,
@@ -154,7 +148,7 @@ internal fun JobFilterSheetBody(
     Text(
       stringResource(Res.string.jobs_filter_title),
       style = MaterialTheme.typography.headlineSmall,
-      modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
+      modifier = Modifier.padding(bottom = 12.dp).semantics { heading() },
     )
     Column(
       Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
@@ -187,16 +181,14 @@ internal fun JobFilterSheetBody(
       Modifier.fillMaxWidth().padding(top = 16.dp),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      OutlinedButton(
+      EnergySecondaryButton(
         onClick = { draft = JobFilter() },
-        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
       ) {
         Text(stringResource(Res.string.jobs_filter_clear))
       }
-      Button(
+      EnergyButton(
         onClick = { onApply(draft) },
-        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
       ) {
         Text(stringResource(Res.string.jobs_filter_apply))
@@ -215,33 +207,26 @@ internal fun <T> List<T>.toggle(item: T): List<T> = if (item in this) this - ite
 
 @Composable
 private fun ChipGroup(title: String, content: @Composable () -> Unit) {
-  Column {
-    Text(
-      title,
-      style = MaterialTheme.typography.titleSmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(vertical = 4.dp).semantics { heading() },
-    )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    EnergySectionHeader(title = title)
+    FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      content()
+    }
   }
 }
 
 @Composable
 private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
-  FilterChip(
+  EnergyChip(
     selected = selected,
     onClick = onClick,
     label = { Text(text) },
     leadingIcon =
       if (selected) {
-        {
-          Icon(
-            vectorResource(Res.drawable.ic_check_filled),
-            null,
-            Modifier.size(FilterChipDefaults.IconSize),
-          )
-        }
+        { Icon(vectorResource(Res.drawable.ic_check_filled), null, Modifier.size(16.dp)) }
       } else null,
-    colors = FilterChipDefaults.filterChipColors(),
   )
 }

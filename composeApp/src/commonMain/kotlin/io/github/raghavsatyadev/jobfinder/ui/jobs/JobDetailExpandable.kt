@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.animation.AnimatedVisibility
@@ -17,15 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,6 +37,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_section_title
 import io.github.raghavsatyadev.jobfinder.resources.detail_collapse_section
@@ -194,10 +192,9 @@ internal fun MovableSection(
         selectable = true,
         action = {
           IconTooltip(stringResource(Res.string.jobs_detail_refresh_description)) {
-            IconButton(
+            EnergyIconButton(
               onClick = { onEvent(JobDetailEvent.RefreshDescription) },
               enabled = !state.descriptionLoading,
-              shapes = IconButtonDefaults.shapes(),
             ) {
               Icon(
                 vectorResource(Res.drawable.ic_refresh),
@@ -288,9 +285,8 @@ internal fun ExpandableSection(
       if (expanded) Res.string.detail_collapse_section else Res.string.detail_expand_section,
       title,
     )
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(Modifier.fillMaxWidth()) {
@@ -376,55 +372,35 @@ internal fun ExpandableSection(
 
 @Composable
 private fun LabelHeaderPill(currentLabel: JobLabel?) {
-  val colors = MaterialTheme.colorScheme
-  val (container, content) =
+  val hue =
     when (currentLabel) {
-      null -> colors.surfaceContainerHigh to colors.onSurfaceVariant
+      null -> EnergyHue.Cobalt
       JobLabel.OFFER,
-      JobLabel.INTERVIEWING -> colors.tertiaryContainer to colors.onTertiaryContainer
+      JobLabel.INTERVIEWING -> EnergyHue.Emerald
       JobLabel.REJECTED,
-      JobLabel.GHOSTED -> colors.errorContainer to colors.onErrorContainer
+      JobLabel.GHOSTED -> EnergyHue.Coral
       JobLabel.CONSIDERING,
       JobLabel.SUBMITTED,
-      JobLabel.STARRED -> colors.secondaryContainer to colors.onSecondaryContainer
+      JobLabel.STARRED -> EnergyHue.Gold
     }
-  Surface(shape = RoundedCornerShape(50), color = container, contentColor = content) {
-    Row(
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      if (currentLabel != null) {
-        Icon(
-          vectorResource(Res.drawable.ic_check_filled),
-          contentDescription = null,
-          modifier = Modifier.size(14.dp),
-        )
-      }
-      Text(
-        stringResource(currentLabel?.label ?: Res.string.jobs_label_none),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = if (currentLabel != null) FontWeight.SemiBold else FontWeight.Medium,
+  EnergyBadge(hue = hue, filled = currentLabel != null) {
+    if (currentLabel != null) {
+      Icon(
+        vectorResource(Res.drawable.ic_check_filled),
+        contentDescription = null,
+        modifier = Modifier.size(14.dp),
       )
     }
+    Text(stringResource(currentLabel?.label ?: Res.string.jobs_label_none))
   }
 }
 
 @Composable
 private fun SectionSubHeading(title: String) {
-  Text(
-    title,
-    style = MaterialTheme.typography.labelLarge,
-    fontWeight = FontWeight.SemiBold,
-    color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.semantics { heading() },
-  )
+  EnergySectionHeader(title = title)
 }
 
 @Composable
 private fun SectionSubDivider() {
-  HorizontalDivider(
-    modifier = Modifier.padding(vertical = 4.dp),
-    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-  )
+  EnergyDivider(modifier = Modifier.padding(vertical = 4.dp))
 }

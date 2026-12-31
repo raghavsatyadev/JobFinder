@@ -16,15 +16,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +33,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.help_a_apply
 import io.github.raghavsatyadev.jobfinder.resources.help_a_away
@@ -138,27 +137,28 @@ suspend fun helpMarkdown(): String = buildString {
 /** A pill search field with a clear button. */
 @Composable
 internal fun HelpSearchField(query: String, onChange: (String) -> Unit) {
-  OutlinedTextField(
+  EnergyTextField(
     value = query,
     onValueChange = onChange,
-    placeholder = { Text(stringResource(Res.string.help_search)) },
+    placeholder = stringResource(Res.string.help_search),
     leadingIcon = {
       Icon(vectorResource(Res.drawable.ic_search_filled), contentDescription = null)
     },
-    trailingIcon = {
-      if (query.isNotEmpty()) {
-        IconTooltip(stringResource(Res.string.help_search_clear)) {
-          IconButton(onClick = { onChange("") }, shapes = IconButtonDefaults.shapes()) {
-            Icon(
-              vectorResource(Res.drawable.ic_close_filled),
-              stringResource(Res.string.help_search_clear),
-            )
+    trailingIcon =
+      if (query.isEmpty()) null
+      else {
+        {
+          IconTooltip(stringResource(Res.string.help_search_clear)) {
+            EnergyIconButton(onClick = { onChange("") }) {
+              Icon(
+                vectorResource(Res.drawable.ic_close_filled),
+                stringResource(Res.string.help_search_clear),
+              )
+            }
           }
         }
-      }
-    },
+      },
     singleLine = true,
-    shape = CircleShape,
     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
     modifier = Modifier.fillMaxWidth(),
   )
@@ -196,11 +196,9 @@ internal fun faqMatches(query: String, faq: Faq): Boolean {
 
 @Composable
 internal fun SectionTitle(text: String) {
-  Text(
-    text,
-    style = MaterialTheme.typography.titleMedium,
-    color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() },
+  EnergySectionHeader(
+    title = text,
+    modifier = Modifier.padding(horizontal = 4.dp).semantics { heading() },
   )
 }
 
@@ -269,15 +267,10 @@ internal fun ShortcutRow(shortcut: Shortcut) {
     verticalArrangement = Arrangement.spacedBy(4.dp),
     itemVerticalAlignment = Alignment.CenterVertically,
   ) {
-    Surface(
-      color = MaterialTheme.colorScheme.secondaryContainer,
-      contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-      shape = MaterialTheme.shapes.small,
-    ) {
+    EnergyBadge {
       Text(
         stringResource(shortcut.keys),
         style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
       )
     }
     Text(stringResource(shortcut.action), style = MaterialTheme.typography.bodyMedium)

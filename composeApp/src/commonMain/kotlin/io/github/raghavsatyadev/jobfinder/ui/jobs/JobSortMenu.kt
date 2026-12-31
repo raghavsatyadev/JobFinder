@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.foundation.layout.Box
@@ -7,10 +5,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +18,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_checked_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_radio_button_unchecked_filled
@@ -53,9 +50,9 @@ internal fun SortMenu(sort: JobSort, onPick: (JobSort) -> Unit) {
   val label = stringResource(Res.string.jobs_sort)
   Box {
     IconTooltip(label) {
-      IconButton(
+      EnergyIconButton(
         onClick = { open = true },
-        shapes = IconButtonDefaults.shapes(),
+        hue = EnergyHue.Cobalt,
         modifier = Modifier.semantics { contentDescription = label },
       ) {
         BadgedBox(badge = { if (sort != JobSort.LATEST) Badge() }) {

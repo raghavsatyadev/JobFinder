@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.setup
 
 import androidx.compose.foundation.layout.Arrangement
@@ -8,17 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +27,12 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_content_copy_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new_filled
@@ -101,8 +98,8 @@ fun AssistantHelpCard(
   val uriHandler = LocalUriHandler.current
   var copied by remember(task) { mutableStateOf(false) }
   val request = state.requests[task].orEmpty()
-  Card(
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+  GlassPanel(
+    hue = EnergyHue.Violet,
     shape = MaterialTheme.shapes.large,
     modifier = modifier.fillMaxWidth(),
   ) {
@@ -121,18 +118,18 @@ fun AssistantHelpCard(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        FilledTonalButton(
+        EnergyButton(
           onClick = {
             clipboard.setText(AnnotatedString(request))
             copied = true
           },
           enabled = request.isNotEmpty(),
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Violet,
         ) {
           Icon(
             vectorResource(Res.drawable.ic_content_copy_filled),
             null,
-            Modifier.padding(end = 8.dp),
+            Modifier.padding(end = 8.dp).size(18.dp),
           )
           Text(
             stringResource(
@@ -141,11 +138,14 @@ fun AssistantHelpCard(
           )
         }
         Assistant.entries.forEach { assistant ->
-          TextButton(onClick = { uriHandler.openUri(assistant.url) }) {
+          EnergyGhostButton(
+            onClick = { uriHandler.openUri(assistant.url) },
+            hue = EnergyHue.Violet,
+          ) {
             Icon(
               vectorResource(Res.drawable.ic_open_in_new_filled),
               null,
-              Modifier.padding(end = 8.dp),
+              Modifier.padding(end = 8.dp).size(18.dp),
             )
             Text(stringResource(Res.string.setup_helper_open, assistant.label))
           }
@@ -153,18 +153,19 @@ fun AssistantHelpCard(
       }
       task.answerLabel?.let { label ->
         val applying = state.applying == task
-        OutlinedTextField(
+        EnergyTextField(
           value = state.answers[task].orEmpty(),
           onValueChange = { onAnswer(task, it) },
-          label = { Text(stringResource(label)) },
-          minLines = 3,
+          label = stringResource(label),
+          singleLine = false,
           maxLines = 8,
+          hue = EnergyHue.Violet,
           modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onApply(task) },
           enabled = !applying && !state.answers[task].isNullOrBlank(),
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Violet,
         ) {
           Text(
             stringResource(

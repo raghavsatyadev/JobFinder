@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +41,7 @@ import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_loading
 import io.github.raghavsatyadev.jobfinder.ui.components.LocalComputerOffline
+import io.github.raghavsatyadev.jobfinder.ui.components.WavyProgress
 import io.github.raghavsatyadev.jobfinder.ui.navigation.AppShell
 import io.github.raghavsatyadev.jobfinder.ui.navigation.TopLevel
 import io.github.raghavsatyadev.jobfinder.ui.onboarding.JobFinderOnboardingScreen
@@ -215,9 +215,10 @@ private fun CopyBusyBar(copy: PhoneCopy, modifier: Modifier = Modifier) {
   }
   AnimatedVisibility(visible, modifier.fillMaxWidth(), enter = fadeIn(), exit = fadeOut()) {
     val description = stringResource(Res.string.common_loading)
-    LinearProgressIndicator(
-      Modifier.fillMaxWidth().height(3.dp).semantics { contentDescription = description },
-      gapSize = 0.dp,
+    WavyProgress(
+      progress = null,
+      modifier =
+        Modifier.fillMaxWidth().height(4.dp).semantics { contentDescription = description },
     )
   }
 }

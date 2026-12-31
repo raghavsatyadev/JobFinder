@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.compose.foundation.layout.Arrangement
@@ -8,23 +6,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.common_cancel
 import io.github.raghavsatyadev.jobfinder.resources.ic_flag
@@ -50,10 +48,11 @@ import org.jetbrains.compose.resources.vectorResource
 fun ReportDialog(report: ReportUi, onEvent: (JobDetailEvent) -> Unit) {
   val result = report.result
   val offline = LocalComputerOffline.current
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { if (!report.checking) onEvent(JobDetailEvent.CloseReport) },
+    hue = EnergyHue.Violet,
     icon = { Icon(vectorResource(Res.drawable.ic_flag), null) },
     title = { Text(stringResource(Res.string.jobs_report)) },
     text = {
@@ -70,7 +69,7 @@ fun ReportDialog(report: ReportUi, onEvent: (JobDetailEvent) -> Unit) {
           }
           report.checking ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-              LoadingIndicator(Modifier.size(40.dp))
+              EnergyOpenRing(size = 32.dp, strokeWidth = 3.dp, hue = EnergyHue.Violet)
               Spacer(Modifier.width(12.dp))
               Text(
                 stringResource(Res.string.jobs_report_checking),
@@ -83,11 +82,11 @@ fun ReportDialog(report: ReportUi, onEvent: (JobDetailEvent) -> Unit) {
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedTextField(
+            EnergyTextField(
               value = report.note,
               onValueChange = { onEvent(JobDetailEvent.SetReportNote(it)) },
-              label = { Text(stringResource(Res.string.jobs_report_note)) },
-              minLines = 2,
+              label = stringResource(Res.string.jobs_report_note),
+              singleLine = false,
               maxLines = 5,
               modifier = Modifier.fillMaxWidth(),
             )
@@ -106,17 +105,18 @@ fun ReportDialog(report: ReportUi, onEvent: (JobDetailEvent) -> Unit) {
     confirmButton = {
       when {
         result != null && !result.userRight ->
-          TextButton(onClick = { onEvent(JobDetailEvent.MoveAnyway) }) {
+          EnergyButton(onClick = { onEvent(JobDetailEvent.MoveAnyway) }, hue = EnergyHue.Coral) {
             Text(stringResource(Res.string.jobs_report_move_anyway))
           }
         result != null ->
-          TextButton(onClick = { onEvent(JobDetailEvent.CloseReport) }) {
+          EnergyButton(onClick = { onEvent(JobDetailEvent.CloseReport) }, hue = EnergyHue.Violet) {
             Text(stringResource(Res.string.jobs_report_close))
           }
         else ->
-          TextButton(
+          EnergyButton(
             onClick = { onEvent(JobDetailEvent.SendReport) },
             enabled = !report.checking && !offline,
+            hue = EnergyHue.Violet,
           ) {
             Text(stringResource(Res.string.jobs_report_send))
           }
@@ -124,7 +124,7 @@ fun ReportDialog(report: ReportUi, onEvent: (JobDetailEvent) -> Unit) {
     },
     dismissButton = {
       if (result == null || !result.userRight) {
-        TextButton(
+        EnergyGhostButton(
           onClick = { onEvent(JobDetailEvent.CloseReport) },
           enabled = !report.checking,
         ) {

@@ -1,8 +1,5 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -19,16 +16,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +32,12 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyRadio
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ai_address
 import io.github.raghavsatyadev.jobfinder.resources.ai_address_hint
@@ -184,9 +179,9 @@ fun AiModelContent(
         )
       }
       if (state.provider.online) {
-        Surface(
-          color = MaterialTheme.colorScheme.tertiaryContainer,
-          contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        GlassPanel(
+          hue = EnergyHue.Gold,
+          glow = { 0.22f },
           shape = MaterialTheme.shapes.medium,
           modifier = Modifier.fillMaxWidth(),
         ) {
@@ -197,10 +192,10 @@ fun AiModelContent(
           )
         }
       }
-      OutlinedTextField(
+      EnergyTextField(
         value = state.model,
         onValueChange = { onEvent(AiUiEvent.SetModel(it)) },
-        label = { Text(stringResource(Res.string.ai_model)) },
+        label = stringResource(Res.string.ai_model),
         textStyle =
           MaterialTheme.typography.bodyLarge.copy(
             fontFamily = FontFamily.Monospace,
@@ -208,38 +203,35 @@ fun AiModelContent(
           ),
         singleLine = true,
         enabled = !busy,
+        hue = EnergyHue.Violet,
         modifier = Modifier.fillMaxWidth(),
       )
       if (state.provider == AiProvider.CUSTOM) {
-        OutlinedTextField(
+        EnergyTextField(
           value = state.baseUrl,
           onValueChange = { onEvent(AiUiEvent.SetBaseUrl(it)) },
-          label = { Text(stringResource(Res.string.ai_address)) },
-          supportingText = { Text(stringResource(Res.string.ai_address_hint)) },
+          label = stringResource(Res.string.ai_address),
+          supportingText = stringResource(Res.string.ai_address_hint),
           textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
           singleLine = true,
           enabled = !busy,
+          hue = EnergyHue.Violet,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
           modifier = Modifier.fillMaxWidth(),
         )
       }
       if (state.provider.online) {
-        OutlinedTextField(
+        EnergyTextField(
           value = state.key,
           onValueChange = { onEvent(AiUiEvent.SetKey(it)) },
-          label = {
-            Text(
-              stringResource(
-                if (state.provider.needsKey) Res.string.ai_key else Res.string.ai_key_optional
-              )
-            )
-          },
-          supportingText =
-            if (state.keySaved) {
-              { Text(stringResource(Res.string.ai_key_saved)) }
-            } else null,
+          label =
+            stringResource(
+              if (state.provider.needsKey) Res.string.ai_key else Res.string.ai_key_optional
+            ),
+          supportingText = if (state.keySaved) stringResource(Res.string.ai_key_saved) else null,
           singleLine = true,
           enabled = !busy,
+          hue = EnergyHue.Violet,
           visualTransformation = PasswordVisualTransformation(),
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
           modifier = Modifier.fillMaxWidth(),
@@ -249,37 +241,28 @@ fun AiModelContent(
         if (state.testing) {
           Text(stringResource(Res.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
         }
-        WavyProgress()
+        WavyProgress(hue = EnergyHue.Violet)
       }
       state.notice?.let { Notice(it, state.draft().model) }
       FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Button(
+        EnergyButton(
           onClick = { onEvent(AiUiEvent.Save) },
           enabled = !busy && state.changed,
-          shapes = ButtonDefaults.shapes(),
+          hue = EnergyHue.Violet,
         ) {
           Text(stringResource(Res.string.ai_save))
         }
-        OutlinedButton(
-          onClick = { onEvent(AiUiEvent.Test) },
-          enabled = !busy,
-          shapes = ButtonDefaults.shapes(),
-        ) {
+        EnergySecondaryButton(onClick = { onEvent(AiUiEvent.Test) }, enabled = !busy) {
           Text(stringResource(Res.string.ai_test))
         }
         if (state.provider.online && state.keySaved) {
-          FilledTonalButton(
+          EnergySecondaryButton(
             onClick = { onEvent(AiUiEvent.RemoveKey) },
             enabled = !busy,
-            shapes = ButtonDefaults.shapes(),
-            colors =
-              ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-              ),
+            hue = EnergyHue.Coral,
           ) {
             Text(stringResource(Res.string.ai_key_remove))
           }
@@ -304,20 +287,16 @@ private fun ProviderRow(
   val interaction = remember { MutableInteractionSource() }
   val hovered by interaction.collectIsHoveredAsState()
   val colors = MaterialTheme.colorScheme
-  val container by
-    animateColorAsState(
-      targetValue =
-        when {
-          selected -> colors.secondaryContainer
-          hovered && enabled -> colors.surfaceContainerHigh
-          else -> colors.surfaceContainerLow
-        },
-      animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-      label = "provider row container",
-    )
-  Surface(
+  GlassPanel(
     shape = segmentedRowShape(index, count),
-    color = container,
+    hue = if (selected) EnergyHue.Violet else null,
+    glow = {
+      when {
+        selected -> 0.36f
+        hovered && enabled -> 0.16f
+        else -> 0f
+      }
+    },
     modifier = Modifier.fillMaxWidth().hoverable(interaction),
   ) {
     Row(
@@ -330,23 +309,26 @@ private fun ProviderRow(
           role = Role.RadioButton,
           onClick = onClick,
         )
-        .padding(horizontal = 12.dp, vertical = 8.dp),
+        .padding(horizontal = 12.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      RadioButton(selected = selected, onClick = null, enabled = radioEnabled)
+      EnergyRadio(
+        selected = selected,
+        onClick = null,
+        enabled = radioEnabled,
+        hue = EnergyHue.Violet,
+      )
       Column(Modifier.padding(start = 12.dp)) {
         Text(
           stringResource(label),
           style = MaterialTheme.typography.bodyLarge,
-          color = if (selected) colors.onSecondaryContainer else colors.onSurface,
+          color = colors.onSurface,
         )
         if (provider == AiProvider.OLLAMA) {
           Text(
             stringResource(Res.string.ai_provider_ollama_hint),
             style = MaterialTheme.typography.bodySmall,
-            color =
-              if (selected) colors.onSecondaryContainer.copy(alpha = 0.8f)
-              else colors.onSurfaceVariant,
+            color = colors.onSurfaceVariant,
           )
         }
       }

@@ -1,14 +1,15 @@
 package io.github.raghavsatyadev.jobfinder.desktop.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -23,6 +24,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import io.github.raghavsatyadev.appkit.desktop.window.AppWindowFrame
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.jobfinder.desktop.browser.CefRuntime
 import io.github.raghavsatyadev.jobfinder.desktop.browser.EmbeddedBrowser
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -94,10 +96,12 @@ fun LoginBrowserWindow(
     // AppKit's frame draws its title bar from the surrounding Material theme.
     AppTheme {
       AppWindowFrame(title, dark = savedDarkTheme()) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-          Column(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(
+          LocalContentColor provides MaterialTheme.colorScheme.onBackground
+        ) {
+          Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             BrowserToolbar(browser) {
-              Button(onClick = onDone) { Text(stringResource(Res.string.login_window_done)) }
+              EnergyButton(onClick = onDone) { Text(stringResource(Res.string.login_window_done)) }
             }
             Text(
               stringResource(Res.string.login_window_hint),

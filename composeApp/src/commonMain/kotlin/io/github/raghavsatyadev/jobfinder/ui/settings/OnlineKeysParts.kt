@@ -1,33 +1,30 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_close_filled
@@ -78,11 +75,12 @@ internal fun NumberField(
   modifier: Modifier,
   onChange: (String) -> Unit,
 ) {
-  OutlinedTextField(
+  EnergyTextField(
     value = value,
     onValueChange = onChange,
-    label = { Text(stringResource(label)) },
+    label = stringResource(label),
     singleLine = true,
+    hue = EnergyHue.Violet,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
     modifier = modifier,
   )
@@ -125,13 +123,14 @@ internal fun DaysField(
   onChange: (String) -> Unit,
   modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
-  OutlinedTextField(
+  EnergyTextField(
     value = days,
     onValueChange = onChange,
-    label = { Text(stringResource(Res.string.keys_expiry_days)) },
-    supportingText = { Text(stringResource(Res.string.keys_expiry_days_hint)) },
+    label = stringResource(Res.string.keys_expiry_days),
+    supportingText = stringResource(Res.string.keys_expiry_days_hint),
     singleLine = true,
     enabled = enabled,
+    hue = EnergyHue.Violet,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
     modifier = modifier,
   )
@@ -190,15 +189,13 @@ internal fun TierRow(tier: FreeTier) {
         )
       }
     }
-    TextButton(
-      onClick = { runCatching { uriHandler.openUri(tier.keyPage) } },
-      shapes = ButtonDefaults.shapes(),
-    ) {
+    EnergyGhostButton(onClick = { runCatching { uriHandler.openUri(tier.keyPage) } }) {
       Icon(
         vectorResource(Res.drawable.ic_open_in_new_filled),
         contentDescription = null,
-        modifier = Modifier.padding(end = ButtonDefaults.IconSpacing),
+        modifier = Modifier.size(16.dp),
       )
+      Spacer(Modifier.width(6.dp))
       Text(stringResource(Res.string.keys_get))
     }
   }
@@ -222,16 +219,20 @@ internal fun Routing(pool: AiKeysState, onEvent: (OnlineKeysUiEvent) -> Unit) {
       }
       val others = all.filter { c -> chosen.none { it.keyId == c.keyId } }
       if (others.isNotEmpty()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
           others.forEach { route ->
-            FilterChip(
+            EnergyChip(
               selected = false,
               onClick = { onEvent(OnlineKeysUiEvent.Toggle(task, route)) },
+              hue = EnergyHue.Violet,
               leadingIcon = {
                 Icon(
                   vectorResource(Res.drawable.ic_add_filled),
                   contentDescription = null,
-                  Modifier.size(18.dp),
+                  Modifier.size(16.dp),
                 )
               },
               label = { Text(routeName(route, pool)) },
@@ -248,10 +249,7 @@ internal fun Routing(pool: AiKeysState, onEvent: (OnlineKeysUiEvent) -> Unit) {
       }
     }
   }
-  TextButton(
-    onClick = { onEvent(OnlineKeysUiEvent.ResetRouting) },
-    shapes = ButtonDefaults.shapes(),
-  ) {
+  EnergyGhostButton(onClick = { onEvent(OnlineKeysUiEvent.ResetRouting) }) {
     Text(stringResource(Res.string.keys_reset))
   }
 }
@@ -292,10 +290,9 @@ internal fun RouteRow(
       pool.problems.firstOrNull { it.routeId == routeId }?.let { AiProblemLine(it) }
     }
     IconTooltip(stringResource(Res.string.keys_route_up, name)) {
-      IconButton(
+      EnergyIconButton(
         onClick = { onEvent(OnlineKeysUiEvent.Move(task, route, -1)) },
         enabled = index > 0,
-        shapes = IconButtonDefaults.shapes(),
       ) {
         Icon(
           vectorResource(Res.drawable.ic_keyboard_arrow_up_filled),
@@ -304,10 +301,9 @@ internal fun RouteRow(
       }
     }
     IconTooltip(stringResource(Res.string.keys_route_down, name)) {
-      IconButton(
+      EnergyIconButton(
         onClick = { onEvent(OnlineKeysUiEvent.Move(task, route, 1)) },
         enabled = index < count - 1,
-        shapes = IconButtonDefaults.shapes(),
       ) {
         Icon(
           vectorResource(Res.drawable.ic_keyboard_arrow_down_filled),
@@ -317,10 +313,10 @@ internal fun RouteRow(
     }
     // A task always keeps one model.
     IconTooltip(stringResource(Res.string.keys_route_remove, name)) {
-      IconButton(
+      EnergyIconButton(
         onClick = { onEvent(OnlineKeysUiEvent.Toggle(task, route)) },
         enabled = count > 1,
-        shapes = IconButtonDefaults.shapes(),
+        hue = EnergyHue.Coral,
       ) {
         Icon(
           vectorResource(Res.drawable.ic_close_filled),

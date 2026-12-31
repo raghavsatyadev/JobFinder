@@ -9,12 +9,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -22,6 +18,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.backup_password
 import io.github.raghavsatyadev.jobfinder.resources.backup_password_again
@@ -88,7 +89,7 @@ fun ExportPasswordDialog(
   deviceLock: Boolean,
   onEvent: (BackupUiEvent) -> Unit,
 ) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(BackupUiEvent.Dismiss) },
@@ -119,7 +120,7 @@ fun ExportPasswordDialog(
           error = mismatch,
         )
         if (deviceLock) {
-          HorizontalDivider(Modifier.padding(top = 4.dp))
+          EnergyDivider(Modifier.padding(top = 4.dp))
           Text(
             stringResource(
               if (desktop) Res.string.backup_password_plain_keys
@@ -128,19 +129,19 @@ fun ExportPasswordDialog(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
-          TextButton(onClick = { onEvent(BackupUiEvent.ExportDevice) }) {
+          EnergyGhostButton(onClick = { onEvent(BackupUiEvent.ExportDevice) }) {
             Text(stringResource(Res.string.backup_password_plain))
           }
         }
       }
     },
     confirmButton = {
-      TextButton(onClick = { onEvent(BackupUiEvent.ExportLocked) }, enabled = lock.ready) {
+      EnergyButton(onClick = { onEvent(BackupUiEvent.ExportLocked) }, enabled = lock.ready) {
         Text(stringResource(Res.string.backup_password_export))
       }
     },
     dismissButton = {
-      TextButton(onClick = { onEvent(BackupUiEvent.Dismiss) }) {
+      EnergyGhostButton(onClick = { onEvent(BackupUiEvent.Dismiss) }) {
         Text(stringResource(Res.string.common_cancel))
       }
     },
@@ -150,7 +151,7 @@ fun ExportPasswordDialog(
 /** A locked backup's password; a wrong one says so and lets the user try again. */
 @Composable
 fun ImportPasswordDialog(unlock: ImportUnlock, onEvent: (BackupUiEvent) -> Unit) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onEvent(BackupUiEvent.Dismiss) },
@@ -178,7 +179,7 @@ fun ImportPasswordDialog(unlock: ImportUnlock, onEvent: (BackupUiEvent) -> Unit)
       }
     },
     confirmButton = {
-      TextButton(
+      EnergyButton(
         onClick = { onEvent(BackupUiEvent.OpenLocked) },
         enabled = unlock.password.isNotEmpty() && !unlock.opening,
       ) {
@@ -186,7 +187,7 @@ fun ImportPasswordDialog(unlock: ImportUnlock, onEvent: (BackupUiEvent) -> Unit)
       }
     },
     dismissButton = {
-      TextButton(onClick = { onEvent(BackupUiEvent.Dismiss) }, enabled = !unlock.opening) {
+      EnergyGhostButton(onClick = { onEvent(BackupUiEvent.Dismiss) }, enabled = !unlock.opening) {
         Text(stringResource(Res.string.common_cancel))
       }
     },
@@ -214,11 +215,11 @@ private fun PasswordField(
   onDone: () -> Unit = {},
   enabled: Boolean = true,
 ) {
-  OutlinedTextField(
+  EnergyTextField(
     value = value,
     onValueChange = onValue,
-    label = { Text(label) },
-    supportingText = supporting?.let { { Text(it) } },
+    label = label,
+    supportingText = supporting,
     isError = error,
     singleLine = true,
     enabled = enabled,

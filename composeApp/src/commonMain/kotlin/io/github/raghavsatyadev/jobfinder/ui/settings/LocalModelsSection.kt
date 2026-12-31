@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
-
 package io.github.raghavsatyadev.jobfinder.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -9,22 +7,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_add_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_delete_filled
@@ -60,22 +57,19 @@ fun LocalModelsSection(
       Modifier.widthIn(max = 820.dp).fillMaxWidth().padding(top = 4.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      Text(
-        stringResource(Res.string.models_title),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-      )
+      EnergySectionHeader(title = stringResource(Res.string.models_title), hue = EnergyHue.Violet)
       state.profile?.let { Profile(it, state, onEvent) }
       if (!state.ollamaRunning) {
-        Surface(
-          color = MaterialTheme.colorScheme.errorContainer,
-          contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        GlassPanel(
+          hue = EnergyHue.Coral,
+          glow = { 0.25f },
           shape = MaterialTheme.shapes.medium,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(
             stringResource(Res.string.models_ollama_off),
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
           )
         }
@@ -99,17 +93,17 @@ fun LocalModelsSection(
       }
       Progress(state, onEvent)
       state.result?.let { Result(it, onEvent, onUse) }
-      OutlinedButton(
+      EnergySecondaryButton(
         onClick = { onEvent(LocalModelsEvent.OpenAdd) },
         enabled = state.ollamaRunning && !state.busy,
-        shapes = ButtonDefaults.shapes(),
+        hue = EnergyHue.Violet,
       ) {
         Icon(
           vectorResource(Res.drawable.ic_add_filled),
           contentDescription = null,
-          Modifier.size(ButtonDefaults.IconSize),
+          Modifier.size(18.dp),
         )
-        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+        Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.models_add))
       }
     }
