@@ -17,8 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -33,10 +31,8 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
-import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.jobfinder.ui.theme.PreviewHost
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
 
@@ -117,17 +113,12 @@ fun LuminousLockOnSurface(
     } else {
       0.3f
     }
-  val auroraTime = remember { mutableFloatStateOf(0f) }
-
   GlassPanel(
     onClick = if (enabled) onClick else null,
     shape = MaterialTheme.shapes.large,
     hue = EnergyHue.Cobalt,
     glow = { if (enabled) 0.45f else 0.12f },
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .aurora(hue = { EnergyHue.Cobalt }, shape = AuroraShape.ARC, time = auroraTime),
+    modifier = modifier.fillMaxWidth(),
   ) {
     Box(
       modifier =

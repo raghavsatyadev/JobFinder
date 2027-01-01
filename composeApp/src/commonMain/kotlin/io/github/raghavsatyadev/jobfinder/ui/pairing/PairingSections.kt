@@ -14,8 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -29,7 +27,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
@@ -38,7 +35,6 @@ import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
-import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_computer_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_error_outline_filled
@@ -232,15 +228,11 @@ internal fun ScanButton(state: PairingUiState, onEvent: (PairingUiEvent) -> Unit
 /** The request waiting on the computer, with the code the user compares there. */
 @Composable
 internal fun ApprovalCard(approval: PendingApproval, onCancel: () -> Unit) {
-  val auroraTime = remember { mutableFloatStateOf(0f) }
   GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
     hue = EnergyHue.Cobalt,
     glow = { 0.42f },
-    modifier =
-      Modifier.fillMaxWidth()
-        .aurora(hue = { EnergyHue.Cobalt }, shape = AuroraShape.ARC, time = auroraTime)
-        .semantics { liveRegion = LiveRegionMode.Polite },
+    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
   ) {
     Column(
       Modifier.fillMaxWidth().padding(24.dp),

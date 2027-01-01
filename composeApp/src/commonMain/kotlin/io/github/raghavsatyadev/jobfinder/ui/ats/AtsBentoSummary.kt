@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,12 +25,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyBar
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
-import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_bento_blockers_count
 import io.github.raghavsatyadev.jobfinder.resources.ats_bento_coverage_title
@@ -91,16 +88,13 @@ internal fun AtsBentoSummary(review: AtsReview, modifier: Modifier = Modifier) {
     }
   }
   val shownMatch = anim.value.roundToInt()
-  val auroraTime = remember { mutableFloatStateOf(0f) }
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     GlassPanel(
       shape = MaterialTheme.shapes.large,
       hue = verdictHue,
       glow = { 0.42f },
-      modifier =
-        Modifier.fillMaxWidth()
-          .aurora(hue = { verdictHue }, shape = AuroraShape.ARC, time = auroraTime),
+      modifier = Modifier.fillMaxWidth(),
     ) {
       Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         FlowRow(
