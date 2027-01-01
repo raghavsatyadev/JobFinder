@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -30,6 +27,7 @@ import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ats_section_title
@@ -260,8 +258,8 @@ private fun SectionRow(
   val moveUp = stringResource(Res.string.layout_move_up)
   val moveDown = stringResource(Res.string.layout_move_down)
   val row: @Composable () -> Unit = {
-    ListItem(
-      leadingContent = {
+    EnergyRow(
+      leading = {
         Icon(
           vectorResource(Res.drawable.ic_drag_indicator_filled),
           stringResource(Res.string.layout_drag, title),
@@ -271,17 +269,9 @@ private fun SectionRow(
           modifier = handle.padding(8.dp),
         )
       },
-      headlineContent = {
-        Text(
-          title,
-          color =
-            if (hidden) MaterialTheme.colorScheme.onSurfaceVariant
-            else MaterialTheme.colorScheme.onSurface,
-        )
-      },
-      supportingContent =
-        if (hidden) ({ Text(stringResource(Res.string.layout_hidden)) }) else null,
-      trailingContent = {
+      title = title,
+      subtitle = if (hidden) stringResource(Res.string.layout_hidden) else null,
+      trailing = {
         IconTooltip(
           stringResource(if (hidden) Res.string.layout_show else Res.string.layout_hide, title)
         ) {
@@ -297,7 +287,6 @@ private fun SectionRow(
           }
         }
       },
-      colors = ListItemDefaults.colors(containerColor = Color.Transparent),
       modifier =
         Modifier.semantics {
           if (enabled) {

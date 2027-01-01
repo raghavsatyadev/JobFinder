@@ -16,25 +16,25 @@ const DRAFT_CHARS_PER_ROW = 60;
 
 const STYLE = `
 :host { all: initial; position: fixed; z-index: 2147483647; color-scheme: light; font: 13px/1.4 'Google Sans Flex', 'Google Sans', system-ui, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
-.box { color: #1a1b23; background: #faf9f5; border: 1px solid #c7c5d3; border-radius: 14px; box-shadow: 0 2px 8px rgba(18,20,30,.14); padding: 4px; max-width: 360px; }
+.box { color: #0B1220; background: #FFFFFF; border: 1px solid rgba(11,18,32,.14); border-radius: 14px; box-shadow: 0 4px 16px rgba(11,18,32,.14); padding: 4px; max-width: 360px; }
 .row { display: flex; gap: 4px; }
-button { font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: #dfe1ff; color: #142288; }
-button:hover { background: #ccd1ff; }
-button:focus-visible, textarea:focus-visible { outline: 2px solid #3b4cca; outline-offset: 1px; }
-button.plain { background: transparent; color: #3b4cca; }
+button { font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: linear-gradient(135deg, #2563EB, #38BDF8); color: #07130D; }
+button:hover { filter: brightness(1.06); }
+button:focus-visible, textarea:focus-visible { outline: 2px solid #2563EB; outline-offset: 1px; }
+button.plain { background: transparent; color: #2563EB; }
 .panel { padding: 6px 4px 2px; }
 .panel p { margin: 0 0 6px; }
 .box.wide { box-sizing: border-box; max-width: none; }
-textarea { box-sizing: border-box; width: 100%; min-height: 72px; max-height: 50vh; font: inherit; border: 1px solid #c7c5d3; border-radius: 8px; padding: 6px; resize: vertical; color: inherit; background: transparent; }
-.error { color: #b3261e; }
+textarea { box-sizing: border-box; width: 100%; min-height: 72px; max-height: 50vh; font: inherit; border: 1px solid rgba(11,18,32,.16); border-radius: 8px; padding: 6px; resize: vertical; color: inherit; background: transparent; }
+.error { color: #DC2626; }
 :host([data-theme='dark']) { color-scheme: dark; }
-:host([data-theme='dark']) .box { color: #e5e6f0; background: #181b27; border-color: #434658; }
-:host([data-theme='dark']) button { background: #2839b0; color: #e2e6ff; }
-:host([data-theme='dark']) button:hover { background: #3447c8; }
-:host([data-theme='dark']) button.plain { color: #bac3ff; background: transparent; }
-:host([data-theme='dark']) textarea { border-color: #434658; }
-:host([data-theme='dark']) :is(button, textarea):focus-visible { outline-color: #bac3ff; }
-:host([data-theme='dark']) .error { color: #ffb4ab; }`;
+:host([data-theme='dark']) .box { color: #F2F6FF; background: #0C0F14; border-color: rgba(255,255,255,.14); box-shadow: 0 6px 20px rgba(0,0,0,.55); }
+:host([data-theme='dark']) button { background: linear-gradient(135deg, #4B8CFF, #77C6FE); color: #07130D; }
+:host([data-theme='dark']) button:hover { filter: brightness(1.08); }
+:host([data-theme='dark']) button.plain { color: #77C6FE; background: transparent; }
+:host([data-theme='dark']) textarea { border-color: rgba(255,255,255,.16); }
+:host([data-theme='dark']) :is(button, textarea):focus-visible { outline-color: #77C6FE; }
+:host([data-theme='dark']) .error { color: #FF8A7A; }`;
 
 export class FieldButtons {
   private host: HTMLElement | null = null;

@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.jobfinder.ui.pairing
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,10 +18,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -38,6 +33,7 @@ import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
@@ -98,15 +94,14 @@ private fun ComputerRow(
   testTag: String,
   onClick: () -> Unit,
 ) {
-  ListItem(
-    headlineContent = { Text(name) },
-    supportingContent = { Text(detail) },
-    leadingContent = {
+  EnergyRow(
+    title = name,
+    subtitle = detail,
+    leading = {
       Icon(vectorResource(Res.drawable.ic_computer_filled), contentDescription = null)
     },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    modifier =
-      Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(testTag),
+    onClick = if (enabled) onClick else null,
+    modifier = Modifier.testTag(testTag),
   )
 }
 

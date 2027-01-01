@@ -2,7 +2,6 @@
 
 package io.github.raghavsatyadev.jobfinder.ui.onboarding
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,15 +14,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -36,6 +31,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergyDivider
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
@@ -317,17 +313,13 @@ private fun DiscoveryAndManualSection(
               if (computer.savedKey != null) Res.string.pairing_found_saved
               else Res.string.pairing_found_new
             )
-          ListItem(
-            headlineContent = { Text(computer.name) },
-            supportingContent = { Text("$badge · ${computer.address}") },
-            leadingContent = {
+          EnergyRow(
+            title = computer.name,
+            subtitle = "$badge · ${computer.address}",
+            leading = {
               Icon(vectorResource(Res.drawable.ic_computer_filled), contentDescription = null)
             },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier =
-              Modifier.clickable(enabled = !live.pairingBusy, role = Role.Button) {
-                actions.onPairDiscovered(computer)
-              },
+            onClick = if (!live.pairingBusy) ({ actions.onPairDiscovered(computer) }) else null,
           )
         }
         Row(

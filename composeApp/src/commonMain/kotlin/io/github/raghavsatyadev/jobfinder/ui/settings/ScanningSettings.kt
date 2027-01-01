@@ -18,8 +18,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.energy.EnergyDivider
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergySwitch
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
@@ -213,13 +211,12 @@ private fun SwitchRow(
   enabled: Boolean,
   onChange: (Boolean) -> Unit,
 ) {
-  ListItem(
-    headlineContent = { Text(stringResource(title)) },
-    supportingContent = { Text(stringResource(hint)) },
-    trailingContent = {
+  EnergyRow(
+    title = stringResource(title),
+    subtitle = stringResource(hint),
+    trailing = {
       EnergySwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     modifier =
       Modifier.toggleable(
         value = checked,

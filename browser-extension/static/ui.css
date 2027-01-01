@@ -327,6 +327,8 @@ body.popup #auto-reconnect-note:empty {
 
 body.popup section[aria-label='Connection'] {
   background: none;
+  border: 0;
+  box-shadow: none;
   padding: 0;
 }
 

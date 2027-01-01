@@ -16,10 +16,6 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.energy.EnergyThemeToggleButton
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
-import io.github.raghavsatyadev.jobfinder.resources.Res
-import io.github.raghavsatyadev.jobfinder.resources.theme_dark
-import io.github.raghavsatyadev.jobfinder.resources.theme_light
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * The light/dark button for the home screen's top bar, saving the choice in [ThemeStore]. The new
@@ -42,8 +38,8 @@ fun ThemeToggleButtonContent(
     mode = mode,
     onModeChange = onModeChange,
     modifier = modifier,
-    toLightLabel = stringResource(Res.string.theme_light),
-    toDarkLabel = stringResource(Res.string.theme_dark),
+    toLightLabel = "Switch to light theme",
+    toDarkLabel = "Switch to dark theme",
   )
 }
 

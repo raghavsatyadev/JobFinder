@@ -19,8 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
@@ -43,6 +40,7 @@ import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
@@ -368,18 +366,10 @@ private fun MenuRow(section: SettingsSection, chosen: Boolean, onOpen: (Settings
         .sharedContainer(settingsSectionKey(section.name))
         .hoverable(interaction),
   ) {
-    ListItem(
-      headlineContent = {
-        Text(
-          stringResource(section.title),
-          style = MaterialTheme.typography.titleMedium,
-          color = colors.onSurface,
-        )
-      },
-      supportingContent = {
-        Text(stringResource(section.summary), color = colors.onSurfaceVariant)
-      },
-      leadingContent = {
+    EnergyRow(
+      title = stringResource(section.title),
+      subtitle = stringResource(section.summary),
+      leading = {
         Box(
           Modifier.size(40.dp).clip(CircleShape).background(iconBg),
           contentAlignment = Alignment.Center,
@@ -392,10 +382,9 @@ private fun MenuRow(section: SettingsSection, chosen: Boolean, onOpen: (Settings
           )
         }
       },
-      trailingContent = {
+      trailing = {
         Icon(vectorResource(Res.drawable.ic_keyboard_arrow_right_filled), contentDescription = null)
       },
-      colors = ListItemDefaults.colors(containerColor = Color.Transparent),
       modifier =
         Modifier.clickable(
           interactionSource = interaction,

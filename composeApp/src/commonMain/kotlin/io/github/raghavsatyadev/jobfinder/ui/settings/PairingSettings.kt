@@ -20,8 +20,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +38,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.appkit.energy.EnergyRadio
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.jobfinder.resources.Res
@@ -77,14 +76,11 @@ internal fun ComputersSection(state: SettingsUiState, onEvent: (SettingsUiEvent)
         state.phoneConnected -> stringResource(Res.string.settings_desktop_connected)
         else -> stringResource(Res.string.settings_desktop_offline)
       }
-    ListItem(
-      headlineContent = { Text(computer.label) },
-      supportingContent = {
-        // A computer without a name already shows its address as the title.
-        Text(if (computer.name != null) "$status · ${computer.address}" else status)
-      },
-      leadingContent = { EnergyRadio(selected = computer.active, onClick = null) },
-      trailingContent = {
+    EnergyRow(
+      title = computer.label,
+      subtitle = if (computer.name != null) "$status · ${computer.address}" else status,
+      leading = { EnergyRadio(selected = computer.active, onClick = null) },
+      trailing = {
         IconTooltip(stringResource(Res.string.settings_unpair_description, computer.label)) {
           EnergyIconButton(
             onClick = { onEvent(SettingsUiEvent.RequestForget(computer)) },
@@ -97,7 +93,6 @@ internal fun ComputersSection(state: SettingsUiState, onEvent: (SettingsUiEvent)
           }
         }
       },
-      colors = ListItemDefaults.colors(containerColor = Color.Transparent),
       modifier =
         Modifier.selectable(
           selected = computer.active,
