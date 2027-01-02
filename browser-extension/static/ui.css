@@ -2,16 +2,16 @@
 
 :root {
   color-scheme: light;
-  --primary: #3b6cf6;
+  --primary: #2957db;
   --on-primary: #07130d;
   --primary-container: #e3ecff;
   --on-primary-container: #0c1f57;
-  --energy-fill: linear-gradient(135deg, #3b6cf6 0%, #638eff 52%, #a8c5ff 100%);
+  --energy-fill: linear-gradient(135deg, #5b8cff 0%, #7aa7ff 52%, #a8c5ff 100%);
   --energy-emerald: linear-gradient(135deg, #16c97e 0%, #3ce0aa 52%, #74f0ff 100%);
   --secondary: #4c5673;
   --secondary-container: rgba(17, 22, 34, 0.055);
   --on-secondary-container: #0e1320;
-  --tertiary: #a66200;
+  --tertiary: #995a00;
   --tertiary-container: rgba(255, 196, 61, 0.18);
   --on-tertiary-container: #4a2a00;
   --surface: #ffffff;

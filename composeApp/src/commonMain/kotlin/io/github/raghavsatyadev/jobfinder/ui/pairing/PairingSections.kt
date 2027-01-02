@@ -173,6 +173,7 @@ internal fun ManualSection(state: PairingUiState, onEvent: (PairingUiEvent) -> U
       supportingText = stringResource(Res.string.pairing_manual_hint),
       enabled = !state.busy,
       singleLine = false,
+      minLines = 2,
       maxLines = 4,
       keyboardOptions =
         KeyboardOptions(

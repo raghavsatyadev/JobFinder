@@ -4,7 +4,6 @@ import io.github.raghavsatyadev.jobfinder.shared.api.PairingPayload
 import io.github.raghavsatyadev.jobfinder.shared.model.ServerSettings
 import io.ktor.server.application.Application
 import io.ktor.server.engine.EmbeddedServer
-import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.netty.NettyApplicationEngine
@@ -92,12 +91,9 @@ class ApiServerHost(
         withContext(Dispatchers.IO) {
           embeddedServer(
               Netty,
-              configure = {
-                connector {
-                  host = wanted
-                  port = settings.port
-                }
-              },
+              port = settings.port,
+              host = wanted,
+              watchPaths = emptyList(),
               module = module,
             )
             .start(wait = false)

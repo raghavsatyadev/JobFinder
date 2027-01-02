@@ -65,12 +65,13 @@ class DpapiSecretStore(private val dir: Path) : SecretStore {
     private const val FLAGS = WinCrypt.CRYPTPROTECT_UI_FORBIDDEN
 
     /**
-     * DPAPI on Windows, the Keychain on macOS; elsewhere no keys, so only the local model works.
+     * DPAPI on Windows, the Keychain on macOS, Secret Service keyring on Linux; elsewhere no keys.
      */
     fun forThisComputer(dir: Path): SecretStore =
       when {
         Platform.isWindows() -> DpapiSecretStore(dir)
         Platform.isMac() -> KeychainSecretStore()
+        Platform.isLinux() -> SecretServiceSecretStore()
         else -> NoSecretStore
       }
   }

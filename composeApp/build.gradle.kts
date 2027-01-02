@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -34,15 +35,30 @@ kotlin {
   iosArm64()
   iosSimulatorArm64()
 
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  applyDefaultHierarchyTemplate {
+    common {
+      group("nonAndroid") {
+        withJvm()
+        withIos()
+      }
+    }
+  }
+
   sourceSets {
     androidMain.dependencies {
       implementation(appkit.androidx.compose.ui.tooling.preview)
       implementation(appkit.androidx.activity.compose)
-      // Android runs the AndroidX Navigation 3 alphas and Compose 1.14 (SeekToTarget shared
-      // elements); Desktop and iOS stay on the JetBrains ports in commonMain.
+      // Pure Android Jetpack Navigation Compose 2.10.2 (SeekableTransitionState predictive back).
       implementation(appkit.bundles.navigation)
-      implementation(appkit.lifecycle.viewmodel.navigation3)
       implementation(appkit.androidx.compose.animation)
+    }
+
+    val nonAndroidMain by getting {
+      dependencies {
+        // Multiplatform Navigation Compose 2.10.0 strictly for Desktop (JVM) and iOS.
+        implementation(appkit.navigation.compose.mp)
+      }
     }
 
     commonMain.dependencies {
@@ -52,16 +68,14 @@ kotlin {
       implementation(appkit.bundles.appkit.theme)
       // Self-updater API + dialog (Play-clean); the APK installer is androidCMP Dev/Git only.
       api(appkit.bundles.appkit.updater.play.clean)
-      // IconTooltip, seekable shared elements, motion; api so desktopCMP's toolbar sees them too.
+      // IconTooltip, zero-hack shared elements (:ui-nav), motion; api so desktopCMP sees them too.
       api(appkit.bundles.appkit.ui)
       api(appkit.bundles.appkit.energy)
       implementation(appkit.appkit.onboarding)
       implementation(appkit.bundles.compose.mp)
       implementation(appkit.bundles.koin.mp)
       implementation(appkit.bundles.lifecycle.mp)
-      implementation(appkit.bundles.navigation.mp)
       implementation(appkit.compose.adaptive.mp)
-      implementation(libs.adaptive.navigation3.mp)
       implementation(appkit.compose.material3.adaptive.navigation.suite.mp)
       implementation(appkit.kotlinx.collections.immutable)
       implementation(libs.markdown.renderer.m3)

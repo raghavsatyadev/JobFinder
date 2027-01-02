@@ -102,7 +102,7 @@ fun PairingContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-          EnergyVolumetricOrb(onClick = {}, active = true, hue = EnergyHue.Cobalt, size = 56.dp) {
+          EnergyVolumetricOrb(onClick = null, active = true, hue = EnergyHue.Cobalt, size = 56.dp) {
             Icon(
               vectorResource(Res.drawable.ic_devices_filled),
               contentDescription = null,

@@ -135,7 +135,7 @@ fun EmptyState(
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
             EnergyVolumetricOrb(
-              onClick = {},
+              onClick = null,
               active = true,
               hue = appHue,
               size = orbSize,
@@ -179,7 +179,7 @@ fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifi
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        EnergyVolumetricOrb(onClick = onRetry, active = true, hue = EnergyHue.Coral, size = 64.dp) {
+        EnergyVolumetricOrb(onClick = null, active = true, hue = EnergyHue.Coral, size = 64.dp) {
           Icon(
             vectorResource(Res.drawable.ic_error_outline_filled),
             contentDescription = null,

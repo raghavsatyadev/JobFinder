@@ -51,11 +51,11 @@
     - {action: wait_for_ui_text, value: "Read your job matches on your phone"}
     - {action: tap_text, target: "Skip"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Address or pairing code"}
+    - {action: scroll_to_text, target: "Connect"}
     - {action: tap_text, target: "Address or pairing code"}
+    - {action: wait, value: "0.5"}
     # RFC 5737 documentation address: never a real host.
     - {action: type, value: "192.0.2.1"}
-    - {action: scroll_to_text, target: "Connect"}
     - {action: tap_text, target: "Connect"}
     - {action: wait, value: "1.5"}
     - {action: wait_for_ui_text, value: "outside your home or office network"}

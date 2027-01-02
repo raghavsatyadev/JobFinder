@@ -2,6 +2,8 @@ package io.github.raghavsatyadev.jobfinder.ui.jobs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.LogLevel
 import io.github.raghavsatyadev.jobfinder.shared.api.ServerEvent
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsState
 import io.github.raghavsatyadev.jobfinder.shared.model.AtsStatus
@@ -290,8 +292,9 @@ class JobDetailViewModel(
       _state.update { it.copy(translation = status) }
     } catch (e: CancellationException) {
       throw e
-    } catch (_: Exception) {
+    } catch (e: Exception) {
       // The original stays on show.
+      DiagnosticsManager.log(LogLevel.WARN, "JobDetail", "Could not load job translation", e)
     }
   }
 
@@ -303,7 +306,9 @@ class JobDetailViewModel(
       _state.update { it.copy(layout = layout) }
     } catch (e: CancellationException) {
       throw e
-    } catch (_: Exception) {}
+    } catch (e: Exception) {
+      DiagnosticsManager.log(LogLevel.WARN, "JobDetail", "Could not load detail layout", e)
+    }
   }
 
   private suspend fun loadSource(job: Job) {
@@ -315,8 +320,9 @@ class JobDetailViewModel(
       }
     } catch (e: CancellationException) {
       throw e
-    } catch (_: Exception) {
+    } catch (e: Exception) {
       // The source line is optional.
+      DiagnosticsManager.log(LogLevel.WARN, "JobDetail", "Could not load job source", e)
     }
   }
 

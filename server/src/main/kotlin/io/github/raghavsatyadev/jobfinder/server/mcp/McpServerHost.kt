@@ -7,7 +7,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.engine.EmbeddedServer
-import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.netty.NettyApplicationEngine
@@ -85,12 +84,9 @@ class McpServerHost(
         val engine =
           embeddedServer(
               Netty,
-              configure = {
-                connector {
-                  host = HOST
-                  port = this@McpServerHost.port
-                }
-              },
+              port = this@McpServerHost.port,
+              host = HOST,
+              watchPaths = emptyList(),
               module = { mcpModule() },
             )
             .start(wait = false)

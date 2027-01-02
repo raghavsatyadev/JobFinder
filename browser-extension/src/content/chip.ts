@@ -18,10 +18,10 @@ const STYLE = `
 :host { all: initial; position: fixed; z-index: 2147483647; color-scheme: light; font: 13px/1.4 'Google Sans Flex', 'Google Sans', system-ui, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
 .box { color: #0B1220; background: #FFFFFF; border: 1px solid rgba(11,18,32,.14); border-radius: 14px; box-shadow: 0 4px 16px rgba(11,18,32,.14); padding: 4px; max-width: 360px; }
 .row { display: flex; gap: 4px; }
-button { font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: linear-gradient(135deg, #2563EB, #38BDF8); color: #07130D; }
+button { font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: linear-gradient(135deg, #5B8CFF, #77C6FE); color: #07130D; }
 button:hover { filter: brightness(1.06); }
-button:focus-visible, textarea:focus-visible { outline: 2px solid #2563EB; outline-offset: 1px; }
-button.plain { background: transparent; color: #2563EB; }
+button:focus-visible, textarea:focus-visible { outline: 2px solid #2957DB; outline-offset: 1px; }
+button.plain { background: transparent; color: #2957DB; }
 .panel { padding: 6px 4px 2px; }
 .panel p { margin: 0 0 6px; }
 .box.wide { box-sizing: border-box; max-width: none; }
@@ -45,7 +45,7 @@ export class FieldButtons {
   private hideTimer: ReturnType<typeof setTimeout> | undefined;
   /** The field the box just handed the focus back to: no new box for that focus. */
   private returning: Control | null = null;
-  private theme: ThemeMode = 'light';
+  private theme: ThemeMode = 'dark';
   private themeReady = false;
 
   attach(doc: Document): void {

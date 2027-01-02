@@ -60,9 +60,13 @@ import io.github.raghavsatyadev.jobfinder.resources.ic_star_filled
 import io.github.raghavsatyadev.jobfinder.resources.ic_star_outline
 import io.github.raghavsatyadev.jobfinder.resources.ic_work
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_archive
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_archive_item
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_delete
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_delete_item
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_star
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_star_item
 import io.github.raghavsatyadev.jobfinder.resources.jobs_action_unstar
+import io.github.raghavsatyadev.jobfinder.resources.jobs_action_unstar_item
 import io.github.raghavsatyadev.jobfinder.shared.model.Job
 import io.github.raghavsatyadev.jobfinder.shared.model.JobLabel
 import io.github.raghavsatyadev.jobfinder.shared.model.JobStatus
@@ -78,6 +82,7 @@ import io.github.raghavsatyadev.jobfinder.ui.components.label
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContainer
 import io.github.raghavsatyadev.jobfinder.ui.components.sharedContent
 import io.github.raghavsatyadev.jobfinder.ui.components.tone
+import io.github.raghavsatyadev.jobfinder.ui.navigation.LocalSideBySide
 import io.github.raghavsatyadev.jobfinder.ui.translate.TranslatedMark
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -115,6 +120,8 @@ internal fun JobCard(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val sideBySide = LocalSideBySide.current
+  val displayTitle = job.translation?.title ?: job.title
   val interaction = remember { MutableInteractionSource() }
   val hovered by interaction.collectIsHoveredAsState()
   val focused by interaction.collectIsFocusedAsState()
@@ -150,7 +157,7 @@ internal fun JobCard(
         .fillMaxWidth()
         .then(focusModifier)
         .testTag(JOB_CARD_TAG)
-        .semantics { this.selected = selected },
+        .semantics { if (sideBySide) this.selected = selected },
   ) {
     Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 8.dp, bottom = 6.dp)) {
       Row(verticalAlignment = Alignment.Top) {
@@ -215,13 +222,13 @@ internal fun JobCard(
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
         )
-        StarButton(job.starred, onStar)
+        StarButton(job.starred, onStar, itemTitle = displayTitle)
         if (job.status != JobStatus.ARCHIVED) {
           IconTooltip(stringResource(Res.string.jobs_action_archive)) {
             EnergyIconButton(onClick = onArchive) {
               Icon(
                 vectorResource(Res.drawable.ic_archive),
-                stringResource(Res.string.jobs_action_archive),
+                stringResource(Res.string.jobs_action_archive_item, displayTitle),
               )
             }
           }
@@ -230,7 +237,7 @@ internal fun JobCard(
           EnergyIconButton(onClick = onDelete) {
             Icon(
               vectorResource(Res.drawable.ic_delete_outline),
-              stringResource(Res.string.jobs_action_delete),
+              stringResource(Res.string.jobs_action_delete_item, displayTitle),
             )
           }
         }
@@ -352,8 +359,20 @@ internal fun companyRatio(detail: Boolean): Float {
 
 /** Stars a job (it then shows in the Starred tab) or takes the star away. */
 @Composable
-internal fun StarButton(starred: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun StarButton(
+  starred: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  itemTitle: String? = null,
+) {
   val dark = isDarkEnergy
+  val description =
+    when {
+      starred && itemTitle != null -> stringResource(Res.string.jobs_action_unstar_item, itemTitle)
+      starred -> stringResource(Res.string.jobs_action_unstar)
+      itemTitle != null -> stringResource(Res.string.jobs_action_star_item, itemTitle)
+      else -> stringResource(Res.string.jobs_action_star)
+    }
   IconTooltip(
     stringResource(if (starred) Res.string.jobs_action_unstar else Res.string.jobs_action_star),
     modifier = modifier,
@@ -365,13 +384,13 @@ internal fun StarButton(starred: Boolean, onClick: () -> Unit, modifier: Modifie
       if (starred) {
         Icon(
           vectorResource(Res.drawable.ic_star_filled),
-          stringResource(Res.string.jobs_action_unstar),
+          description,
           tint = if (dark) EnergyHue.Gold.darkInk else EnergyHue.Gold.ink,
         )
       } else {
         Icon(
           vectorResource(Res.drawable.ic_star_outline),
-          stringResource(Res.string.jobs_action_star),
+          description,
         )
       }
     }

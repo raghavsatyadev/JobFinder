@@ -15,6 +15,8 @@
     <string name="theme_dark_title">Dark theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="theme_switch_to_light">Switch to light theme</string>
+    <string name="theme_switch_to_dark">Switch to dark theme</string>
     <string name="settings_summary_layout">The order of the parts of a job</string>
     <string name="settings_summary_ai">The model that reads jobs, and free online keys</string>
     <string name="settings_summary_resume">The resume jobs are matched against</string>

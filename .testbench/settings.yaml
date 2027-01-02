@@ -1,5 +1,5 @@
 # Settings. The app is dark by default and has no Follow System option: the home toggle's
-# content-description is "Light" while dark and "Dark" while light.
+# content-description is "Switch to light theme" while dark and "Switch to dark theme" while light.
 
 - id: jobfinder_settings_theme_persists
   project_id: jobfinder
@@ -23,14 +23,14 @@
     - {action: tap_text, target: "Try with sample jobs"}
     - {action: wait, value: "4"}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
-    - {action: tap_text, target: "Light"}
+    - {action: tap_text, target: "Switch to light theme"}
     - {action: wait, value: "1.5"}
     - {action: relaunch}
     - {action: tap_text_optional, target: "Not now"}
     - {action: wait_for_ui_text, value: "Sample jobs: nothing here is real"}
     - {action: wait, value: "1.5"}
-    # "Dark" only exists if the light choice was saved.
-    - {action: tap_text, target: "Dark"}
+    # "Switch to dark theme" only exists if the light choice was saved.
+    - {action: tap_text, target: "Switch to dark theme"}
     - {action: wait, value: "1.5"}
     - {action: assert_ui_text, value: "Top Matches"}
   visual_expectations:

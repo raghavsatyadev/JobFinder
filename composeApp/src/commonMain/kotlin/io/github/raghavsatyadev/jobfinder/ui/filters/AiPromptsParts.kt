@@ -176,6 +176,7 @@ internal fun PromptEditor(
       label = stringResource(Res.string.prompt_field),
       enabled = !saving,
       singleLine = false,
+      minLines = 6,
       maxLines = 16,
       hue = EnergyHue.Violet,
       textStyle = MaterialTheme.typography.bodyMedium,

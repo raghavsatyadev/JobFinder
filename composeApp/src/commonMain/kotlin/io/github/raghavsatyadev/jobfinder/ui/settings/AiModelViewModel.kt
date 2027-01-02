@@ -3,6 +3,8 @@ package io.github.raghavsatyadev.jobfinder.ui.settings
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.LogLevel
 import io.github.raghavsatyadev.jobfinder.shared.model.AiProvider
 import io.github.raghavsatyadev.jobfinder.shared.model.AiSettings
 import io.github.raghavsatyadev.jobfinder.ui.platform.AiChoice
@@ -115,7 +117,10 @@ class AiModelViewModel(private val choice: AiChoice) : ViewModel() {
         show(choice.load())
       } catch (e: CancellationException) {
         throw e
-      } catch (_: Exception) {}
+      } catch (e: Exception) {
+        DiagnosticsManager.log(LogLevel.WARN, "AiModel", "Could not reload AI model settings", e)
+        _state.update { it.copy(loading = false, notice = AiNotice.Failed(e.message.orEmpty())) }
+      }
     }
   }
 

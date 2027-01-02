@@ -54,9 +54,11 @@ import io.github.raghavsatyadev.jobfinder.resources.links_broken_explain
 import io.github.raghavsatyadev.jobfinder.resources.links_broken_explain_title
 import io.github.raghavsatyadev.jobfinder.resources.links_broken_summary
 import io.github.raghavsatyadev.jobfinder.resources.links_delete
+import io.github.raghavsatyadev.jobfinder.resources.links_delete_item
 import io.github.raghavsatyadev.jobfinder.resources.links_delete_text
 import io.github.raghavsatyadev.jobfinder.resources.links_delete_title
 import io.github.raghavsatyadev.jobfinder.resources.links_edit
+import io.github.raghavsatyadev.jobfinder.resources.links_edit_item
 import io.github.raghavsatyadev.jobfinder.resources.links_edit_text
 import io.github.raghavsatyadev.jobfinder.resources.links_edit_title
 import io.github.raghavsatyadev.jobfinder.resources.links_error_title_required
@@ -64,7 +66,9 @@ import io.github.raghavsatyadev.jobfinder.resources.links_field_title
 import io.github.raghavsatyadev.jobfinder.resources.links_field_title_hint
 import io.github.raghavsatyadev.jobfinder.resources.links_field_url
 import io.github.raghavsatyadev.jobfinder.resources.links_open_in_browser
+import io.github.raghavsatyadev.jobfinder.resources.links_open_in_browser_item
 import io.github.raghavsatyadev.jobfinder.resources.links_scan_now
+import io.github.raghavsatyadev.jobfinder.resources.links_scan_now_item
 import io.github.raghavsatyadev.jobfinder.resources.links_why
 import io.github.raghavsatyadev.jobfinder.shared.api.ServerEvent
 import io.github.raghavsatyadev.jobfinder.shared.model.Link
@@ -150,7 +154,7 @@ internal fun CardActions(
         EnergyIconButton(onClick = { onEvent(LinksEvent.OpenPage(link)) }) {
           Icon(
             vectorResource(Res.drawable.ic_open_in_browser_filled),
-            contentDescription = stringResource(Res.string.links_open_in_browser),
+            contentDescription = stringResource(Res.string.links_open_in_browser_item, link.title),
           )
         }
       }
@@ -164,7 +168,7 @@ internal fun CardActions(
         ) {
           Icon(
             vectorResource(Res.drawable.ic_refresh_filled),
-            contentDescription = stringResource(Res.string.links_scan_now),
+            contentDescription = stringResource(Res.string.links_scan_now_item, link.title),
           )
         }
       }
@@ -173,7 +177,7 @@ internal fun CardActions(
       EnergyIconButton(onClick = { onEvent(LinksEvent.StartEdit(link)) }, enabled = online) {
         Icon(
           vectorResource(Res.drawable.ic_edit_filled),
-          contentDescription = stringResource(Res.string.links_edit),
+          contentDescription = stringResource(Res.string.links_edit_item, link.title),
         )
       }
     }
@@ -185,7 +189,7 @@ internal fun CardActions(
       ) {
         Icon(
           vectorResource(Res.drawable.ic_delete_outline_filled),
-          contentDescription = stringResource(Res.string.links_delete),
+          contentDescription = stringResource(Res.string.links_delete_item, link.title),
           tint = MaterialTheme.colorScheme.error,
         )
       }

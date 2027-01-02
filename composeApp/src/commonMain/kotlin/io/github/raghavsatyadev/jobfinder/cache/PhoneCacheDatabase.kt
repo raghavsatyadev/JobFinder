@@ -205,13 +205,13 @@ abstract class PhoneCacheDatabase : RoomDatabase() {
     /** The file name of the unencrypted database, in the app's own storage. */
     const val NAME = "phone-cache.db"
 
-    /** Builds the database from the platform's [builder] (it knows the file and the driver). */
+    /**
+     * Builds the database from the platform's [builder] (it knows the file and the driver). Never
+     * enables `fallbackToDestructiveMigration` in release so unsynced offline `pending_changes` and
+     * `pending_imports` cannot be wiped by a missing migration.
+     */
     fun create(builder: RoomDatabase.Builder<PhoneCacheDatabase>): PhoneCacheDatabase =
-      builder
-        .setQueryCoroutineContext(Dispatchers.IO)
-        // A cache: a newer layout starts empty and fills from the computer again.
-        .fallbackToDestructiveMigration(dropAllTables = true)
-        .build()
+      builder.setQueryCoroutineContext(Dispatchers.IO).build()
   }
 }
 

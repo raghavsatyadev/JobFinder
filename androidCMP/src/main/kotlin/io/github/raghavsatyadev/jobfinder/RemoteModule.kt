@@ -82,6 +82,11 @@ class AndroidPlatform(
           plainFile = context.getDatabasePath(PhoneCacheDatabase.NAME),
         )
       )
+      .apply {
+        if (BuildConfig.DEBUG) {
+          fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
+        }
+      }
 
   override fun secureInt(bound: Int): Int = random.nextInt(bound)
 

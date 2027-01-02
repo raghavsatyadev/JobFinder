@@ -32,6 +32,9 @@ dependencies {
   implementation(libs.jcefmaven)
   // Windows calls: keep the PC awake during scans, and the notification-area icon.
   implementation(appkit.jna.platform)
+  // Linux Secret Service keyring over D-Bus for backup and agent secrets.
+  implementation(appkit.dbus.java.core)
+  implementation(appkit.dbus.java.transport.native.unixsocket)
   // AppKit desktop chrome (title bar, window motion, startup log, sleep/priority) and tray.
   implementation(appkit.bundles.appkit.desktop)
   implementation(appkit.filekit.dialogs)

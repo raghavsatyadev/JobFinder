@@ -87,6 +87,8 @@
     <string name="jobs_label_starred">Starred</string>
     <string name="jobs_action_star">Star</string>
     <string name="jobs_action_unstar">Remove the star</string>
+    <string name="jobs_action_star_item">Star %1$s</string>
+    <string name="jobs_action_unstar_item">Remove the star for %1$s</string>
     <string name="jobs_tab_starred">Starred</string>
     <string name="jobs_empty_starred_title">No starred jobs</string>
     <string name="jobs_empty_starred_hint">Tap the star on a job to keep it here, whatever its tab.</string>
@@ -115,6 +117,8 @@
     <string name="jobs_action_applied">Mark applied</string>
     <string name="jobs_action_archive">Archive</string>
     <string name="jobs_action_delete">Delete</string>
+    <string name="jobs_action_archive_item">Archive %1$s</string>
+    <string name="jobs_action_delete_item">Delete %1$s</string>
     <string name="jobs_action_restore">Restore</string>
     <string name="jobs_delete_title">Delete this job?</string>
     <string name="jobs_delete_text">The job is removed from every tab, and a later scan will not add it again.</string>

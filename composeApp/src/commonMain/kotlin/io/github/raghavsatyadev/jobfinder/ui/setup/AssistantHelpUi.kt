@@ -158,6 +158,7 @@ fun AssistantHelpCard(
           onValueChange = { onAnswer(task, it) },
           label = stringResource(label),
           singleLine = false,
+          minLines = 4,
           maxLines = 8,
           hue = EnergyHue.Violet,
           modifier = Modifier.fillMaxWidth(),

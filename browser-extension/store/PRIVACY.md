@@ -12,6 +12,7 @@ handles and where that data goes.
   browser's native messaging. It has no remote server and sends no data off your computer. Only if
   you turn on "Reconnect by itself when JobFinder restarts" does it ask for `http://127.0.0.1/*`
   to check whether the local app is running again.
+  The browser extension has permission to contact 127.0.0.1, which is this computer only, so it can reconnect to the JobFinder desktop app. It does not use this permission to contact any other computer.
 - The developer receives **no data** from the extension. There are no analytics, ads, trackers or
   accounts.
 - Every feature that reads data is **off until you turn it on**, and the browser asks you for

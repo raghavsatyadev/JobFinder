@@ -50,6 +50,10 @@
     <string name="links_why">Why?</string>
     <string name="links_edit">Edit search</string>
     <string name="links_delete">Delete search</string>
+    <string name="links_open_in_browser_item">Open page for %1$s</string>
+    <string name="links_scan_now_item">Scan %1$s again</string>
+    <string name="links_edit_item">Edit search %1$s</string>
+    <string name="links_delete_item">Delete search %1$s</string>
     <string name="links_actions">More actions for %1$s</string>
     <string name="links_delete_title">Delete this search?</string>
     <string name="links_delete_text">JobFinder stops checking “%1$s”. Jobs it already found stay.</string>

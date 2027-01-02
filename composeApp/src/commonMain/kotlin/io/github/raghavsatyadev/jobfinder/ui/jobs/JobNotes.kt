@@ -99,6 +99,8 @@ internal fun JobNotesSection(
       placeholder = stringResource(Res.string.jobs_note_hint),
       enabled = !offline && !adding,
       singleLine = false,
+      minLines = 3,
+      maxLines = 8,
       modifier = Modifier.fillMaxWidth(),
     )
     EnergySecondaryButton(
@@ -169,8 +171,11 @@ private fun NoteCard(
         EnergyTextField(
           value = text,
           onValueChange = { text = it },
+          label = stringResource(Res.string.jobs_note_edit),
           enabled = !saving,
           singleLine = false,
+          minLines = 3,
+          maxLines = 8,
           modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
         )
         Row(Modifier.align(Alignment.End)) {

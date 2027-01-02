@@ -4,9 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -113,7 +117,12 @@ fun SampleModeBanner(onExit: () -> Unit, modifier: Modifier = Modifier) {
         }
       },
       modifier =
-        Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 4.dp),
+        Modifier.windowInsetsPadding(
+            WindowInsets.statusBars.union(
+              WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+            )
+          )
+          .padding(start = 16.dp, end = 4.dp),
     ) { measurables, constraints ->
       val gapPx = 8.dp.roundToPx()
       val stackedTopPx = 8.dp.roundToPx()

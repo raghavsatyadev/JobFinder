@@ -297,7 +297,6 @@ internal fun SettingsMenu(
       shown.forEach { entry ->
         key(entry.section.name) { MenuRow(entry.section, entry.section == selected, onOpen) }
       }
-      PrivacyPolicyLink()
       val showReleaseDeck = entries.any { it.section == SettingsSection.UPDATES }
       RelatedAppsSection(
         apps =
@@ -307,6 +306,7 @@ internal fun SettingsMenu(
             EcosystemApps.ReleaseDeck.takeIf { showReleaseDeck },
           )
       )
+      PrivacyPolicyLink(Modifier.align(Alignment.CenterHorizontally))
     }
   }
 }
@@ -405,7 +405,7 @@ private fun PageColumn(spacing: Dp, content: @Composable () -> Unit) {
       Modifier.align(Alignment.TopCenter)
         .widthIn(max = 820.dp)
         .fillMaxWidth()
-        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp + scrollBottom()),
+        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 36.dp + scrollBottom()),
       verticalArrangement = Arrangement.spacedBy(spacing),
     ) {
       content()

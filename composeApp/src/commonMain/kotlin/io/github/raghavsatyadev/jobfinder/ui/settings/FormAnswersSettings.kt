@@ -332,6 +332,7 @@ private fun EditDialog(answer: FormAnswer, draft: String, onEvent: (FormAnswersE
         onValueChange = { onEvent(FormAnswersEvent.Draft(it)) },
         label = stringResource(Res.string.form_answers_answer),
         singleLine = false,
+        minLines = 3,
         maxLines = 8,
         modifier = Modifier.fillMaxWidth(),
       )

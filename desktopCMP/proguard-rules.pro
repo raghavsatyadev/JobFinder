@@ -61,6 +61,7 @@
 -keep class dev.whyoleg.cryptography.** { *; }
 -keep class androidx.room3.** { *; }
 -keep class * extends androidx.room3.RoomDatabase { *; }
+-keep class androidx.navigation.** { *; }
 -keep class org.koin.** { *; }
 -keep class com.charleskorn.kaml.** { *; }
 

@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.LogLevel
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.jobfinder.resources.Res
 import io.github.raghavsatyadev.jobfinder.resources.ic_open_in_new
@@ -26,7 +28,17 @@ private const val PRIVACY_POLICY_URL =
 fun PrivacyPolicyLink(modifier: Modifier = Modifier) {
   val uriHandler = LocalUriHandler.current
   EnergyGhostButton(
-    onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } },
+    onClick = {
+      runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) }
+        .onFailure {
+          DiagnosticsManager.log(
+            LogLevel.WARN,
+            "PrivacyPolicy",
+            "Could not open privacy policy",
+            it,
+          )
+        }
+    },
     modifier = modifier,
   ) {
     Icon(vectorResource(Res.drawable.ic_open_in_new), null, Modifier.size(18.dp))

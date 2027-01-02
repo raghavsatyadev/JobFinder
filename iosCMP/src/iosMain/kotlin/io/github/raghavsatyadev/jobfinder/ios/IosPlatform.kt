@@ -4,7 +4,7 @@ package io.github.raghavsatyadev.jobfinder.ios
 
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import io.github.raghavsatyadev.appkit.database.EncryptedDatabaseDriver
 import io.github.raghavsatyadev.jobfinder.cache.PhoneCacheDatabase
 import io.github.raghavsatyadev.jobfinder.client.ClientPlatform
 import io.github.raghavsatyadev.jobfinder.pairing.LanAddress
@@ -68,9 +68,17 @@ class IosPlatform(private val scanner: QrScanner) : ClientPlatform {
       config()
     }
 
-  override fun cacheDatabase(): RoomDatabase.Builder<PhoneCacheDatabase> =
-    Room.databaseBuilder<PhoneCacheDatabase>(name = appSupportDir() + "/" + PhoneCacheDatabase.NAME)
-      .setDriver(BundledSQLiteDriver())
+  override fun cacheDatabase(): RoomDatabase.Builder<PhoneCacheDatabase> {
+    val supportDir = appSupportDir()
+    return Room.databaseBuilder<PhoneCacheDatabase>(name = "$supportDir/$ENCRYPTED_CACHE")
+      .setDriver(
+        EncryptedDatabaseDriver(
+          plainFilePath = "$supportDir/${PhoneCacheDatabase.NAME}",
+          appId = APP_ID,
+          unreadableDirPath = "$supportDir/unreadable_database",
+        )
+      )
+  }
 
   override fun secureInt(bound: Int): Int = arc4random_uniform(bound.toUInt()).toInt()
 
@@ -111,6 +119,8 @@ class IosPlatform(private val scanner: QrScanner) : ClientPlatform {
 
   private companion object {
     const val CONNECT_TIMEOUT_MS = 3_000L
+    const val APP_ID = "io.github.raghavsatyadev.jobfinder"
+    const val ENCRYPTED_CACHE = "phone-cache-encrypted.db"
   }
 }
 

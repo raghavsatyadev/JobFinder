@@ -305,6 +305,7 @@ private fun AddLinkForm(
     supportingText = state.urlError?.let { urlErrorText(it) },
     enabled = !state.saving,
     singleLine = false,
+    minLines = 2,
     maxLines = 4,
     hue = EnergyHue.Emerald,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),

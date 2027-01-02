@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.nav3.rememberSeekableSharedContentState
 import io.github.raghavsatyadev.jobfinder.ui.theme.AppMotion
 import io.github.raghavsatyadev.jobfinder.ui.theme.animationsEnabled
 
@@ -115,7 +114,7 @@ fun Modifier.sharedContainer(
   val containerShape = RoundedCornerShape(animatedCorner)
   val backdrop = MaterialTheme.colorScheme.background
   return with(transition) {
-    val sharedState = rememberSeekableSharedContentState(key = key)
+    val sharedState = rememberSharedContentState(key = key)
     this@sharedContainer.sharedBounds(
         sharedContentState = sharedState,
         animatedVisibilityScope = visibility,
@@ -173,7 +172,7 @@ fun Modifier.sharedContent(key: String, scaleFrom: Float = 1f): Modifier {
       if (it == EnterExitState.Visible) 1f else 0f
     }
   return with(transition) {
-    val state = rememberSeekableSharedContentState(key = key)
+    val state = rememberSharedContentState(key = key)
     this@sharedContent.sharedElement(
         sharedContentState = state,
         animatedVisibilityScope = visibility,

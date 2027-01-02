@@ -24,6 +24,7 @@ kotlin {
       implementation(libs.ktor.network)
       implementation(appkit.multiplatform.settings)
       implementation(appkit.bundles.room.mp)
+      implementation(appkit.appkit.encrypted.database)
     }
   }
 }

@@ -89,6 +89,7 @@ internal fun PromptField(state: AiFiltersUiState, onEvent: (AiFiltersEvent) -> U
     isError = state.promptTooLong,
     enabled = editable(state),
     singleLine = false,
+    minLines = 5,
     maxLines = 14,
     hue = EnergyHue.Violet,
     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

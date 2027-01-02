@@ -87,6 +87,7 @@ fun ReportDialog(report: ReportUi, onEvent: (JobDetailEvent) -> Unit) {
               onValueChange = { onEvent(JobDetailEvent.SetReportNote(it)) },
               label = stringResource(Res.string.jobs_report_note),
               singleLine = false,
+              minLines = 3,
               maxLines = 5,
               modifier = Modifier.fillMaxWidth(),
             )

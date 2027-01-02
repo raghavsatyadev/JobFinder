@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
@@ -85,7 +86,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
 /** Below this Refresh and Filters move into the overflow menu, so the title keeps its room. */
-private val HERO_ONE_ROW_MIN_WIDTH = 480.dp
+private val HERO_ONE_ROW_MIN_WIDTH = 520.dp
 
 /**
  * Calm, hero-focused header for the Home screen: keeps Today's Top Matched Jobs + 1-tap Refresh &
@@ -145,6 +146,7 @@ internal fun JobsHeroHeader(
   ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
       val narrow = maxWidth < HERO_ONE_ROW_MIN_WIDTH
+      val compactTitle = maxWidth < 360.dp
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -153,9 +155,11 @@ internal fun JobsHeroHeader(
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = heroTitle,
-            style = MaterialTheme.typography.headlineSmall,
+            style =
+              if (compactTitle) MaterialTheme.typography.titleLarge
+              else MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
+            maxLines = if (narrow) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics { heading() },
           )
@@ -215,10 +219,12 @@ internal fun JobsHeroHeader(
             }
           } else null,
         singleLine = true,
+        shape = CircleShape,
+        bordered = false,
         modifier =
           Modifier.fillMaxWidth()
             .padding(end = 8.dp)
-            .filamentPill(continuous = state.searchText.isNotEmpty(), cornerRadius = 28.dp)
+            .filamentPill(continuous = state.searchText.isNotEmpty())
             .focusRequester(searchFocus)
             .onFocusChanged { onSearchFocus(it.isFocused) },
       )

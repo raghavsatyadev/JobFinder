@@ -18,12 +18,9 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
-import kotlin.io.path.isDirectory
-import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.nameWithoutExtension
 import kotlinx.coroutines.Dispatchers
-import org.slf4j.LoggerFactory
 
 /** The desktop app's SQLite database (Room 3, SQLite with FTS5 and JSON1). */
 @Database(
@@ -128,72 +125,57 @@ object ServerDatabaseFactory {
   private const val KEY_FOLDER = "secrets"
   private const val KEY_FILE = "database-key.dpapi"
 
-  /** `%LOCALAPPDATA%\jobfinder` (`~/.local/share/jobfinder` off Windows). */
+  /**
+   * `%LOCALAPPDATA%\jobfinder-data`, `~/Library/Application Support/JobFinder` on macOS, or
+   * `~/.jobfinder-data` elsewhere (matching `AppPaths.default()`).
+   */
   fun defaultDataDir(): Path {
-    val base =
-      System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() }?.let { Path.of(it) }
-        ?: Path.of(System.getProperty("user.home"), ".local", "share")
-    return base.resolve("jobfinder")
+    val localAppData = System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() }
+    if (localAppData != null) return Path.of(localAppData, "jobfinder-data")
+    val home = System.getProperty("user.home")
+    if (isMac) return Path.of(home, "Library", "Application Support", "JobFinder")
+    return Path.of(home, ".jobfinder-data")
   }
 
-  /** `%LOCALAPPDATA%\jobfinder\jobfinder.db`. */
+  /** `%LOCALAPPDATA%\jobfinder-data\jobfinder.db`. */
   fun defaultPath(): Path = defaultDataDir().resolve("jobfinder.db")
 
-  private val log = LoggerFactory.getLogger(ServerDatabaseFactory::class.java)
-
   /**
-   * Opens (and creates, with parent folders) the database [path] names.
+   * Opens (and creates, with parent folders) the encrypted database [path] names.
    *
-   * On Windows (DPAPI) and Linux (Secret Service keyring over D-Bus) the data is kept encrypted in
-   * [encryptedFile] beside [path], and an unencrypted database at [path] is moved there first. On
-   * Linux [prepare] decides that; without an earlier call it runs here, and can throw.
+   * On Windows (DPAPI), macOS (login Keychain) and Linux (Secret Service keyring over D-Bus) the
+   * data is kept encrypted in [encryptedFile] beside [path], and an unencrypted database at [path]
+   * is moved there first. Fails closed with [DatabaseKeyStoreException] if the system key store is
+   * unavailable, locked, or missing the key (never falling back to an unencrypted database).
    */
   fun create(path: Path = defaultPath()): ServerDatabase {
     val plain = path.toAbsolutePath()
-    plain.parent.createDirectories()
-    val encrypted = encryptedFile(plain)
-    if (isLinux) {
-      prepare(plain)
-      val driver = linuxDrivers.getValue(plain)
-      return open(if (driver is EncryptedDatabaseDriver) encrypted else plain, driver)
-    }
-    if (!encryptedDatabaseAvailable && !encrypted.exists()) {
-      return open(plain, BundledSQLiteDriver())
-    }
-    return open(encrypted, encryptedDriver(plain))
+    prepare(plain)
+    return open(encryptedFile(plain), drivers.getValue(plain))
   }
 
   /**
-   * On Linux, reads the key of the database [path] names from the system keyring, which may ask the
-   * user to unlock it, so [create] then opens without asking. Throws [DatabaseKeyStoreException]
-   * when existing encrypted data cannot be read now; a later call tries again. Does nothing on
-   * other systems. Blocks: call it off the main thread.
-   *
-   * Data that was never encrypted stays usable: with no working keyring it is opened unencrypted,
-   * and the next start tries to encrypt it again.
+   * Loads (or creates) the key of the database [path] names from the system key store, migrating an
+   * older unencrypted database at [path] if present, so [create] then opens without prompting
+   * twice. Throws [DatabaseKeyStoreException] when the system key store is unavailable or locked or
+   * existing encrypted data cannot be read now; a later call tries again. Blocks: call it off the
+   * main thread.
    */
   @Synchronized
   fun prepare(path: Path = defaultPath()) {
     val plain = path.toAbsolutePath()
-    if (!isLinux || linuxDrivers.containsKey(plain)) return
+    if (drivers.containsKey(plain)) return
     plain.parent.createDirectories()
+    if (!encryptedDatabaseAvailable) {
+      throw DatabaseKeyStoreException(
+        DatabaseKeyStoreException.Reason.UNAVAILABLE,
+        "No usable system key store for the encrypted database",
+      )
+    }
     val encrypted = encryptedFile(plain)
-    val encryptedBefore = encrypted.exists() || hasUnreadableDatabase(plain)
-    linuxDrivers[plain] =
-      if (!encryptedBefore && !encryptedDatabaseAvailable) {
-        log.info("No usable system keyring; keeping the database unencrypted")
-        BundledSQLiteDriver()
-      } else {
-        val driver = encryptedDriver(plain)
-        try {
-          driver.prepare(encrypted.toString())
-          driver
-        } catch (e: DatabaseKeyStoreException) {
-          if (encryptedBefore) throw e
-          log.warn("The keyring did not take a key; keeping the database unencrypted for now", e)
-          BundledSQLiteDriver()
-        }
-      }
+    val driver = encryptedDriver(plain)
+    driver.prepare(encrypted.toString())
+    drivers[plain] = driver
   }
 
   /**
@@ -203,15 +185,25 @@ object ServerDatabaseFactory {
   @Synchronized
   fun startEmpty(path: Path = defaultPath()) {
     val plain = path.toAbsolutePath()
+    plain.parent.createDirectories()
+    if (!encryptedDatabaseAvailable) {
+      throw DatabaseKeyStoreException(
+        DatabaseKeyStoreException.Reason.UNAVAILABLE,
+        "No usable system key store for the encrypted database",
+      )
+    }
     val driver = encryptedDriver(plain)
     driver.startEmpty(encryptedFile(plain).toString())
-    linuxDrivers[plain] = driver
+    drivers[plain] = driver
   }
 
-  private val isLinux = System.getProperty("os.name").orEmpty().startsWith("Linux")
+  private val isMac =
+    System.getProperty("os.name").orEmpty().let {
+      it.startsWith("Mac", ignoreCase = true) || it.startsWith("Darwin", ignoreCase = true)
+    }
 
-  /** The driver [prepare] chose for each unencrypted path. */
-  private val linuxDrivers = ConcurrentHashMap<Path, SQLiteDriver>()
+  /** The prepared [EncryptedDatabaseDriver] for each plain database path. */
+  private val drivers = ConcurrentHashMap<Path, EncryptedDatabaseDriver>()
 
   private fun encryptedDriver(plain: Path) =
     EncryptedDatabaseDriver(
@@ -220,12 +212,6 @@ object ServerDatabaseFactory {
       keyDir = plain.resolveSibling(KEY_FOLDER).toFile(),
       keyFileName = KEY_FILE,
     )
-
-  /** True when an encrypted database was moved aside: this data must not become plain again. */
-  private fun hasUnreadableDatabase(plain: Path): Boolean {
-    val folder = plain.resolveSibling(KEY_FOLDER).resolve("unreadable_database")
-    return folder.isDirectory() && folder.listDirectoryEntries().isNotEmpty()
-  }
 
   /** `jobfinder-encrypted.db` for `jobfinder.db`. */
   private fun encryptedFile(plain: Path): Path =

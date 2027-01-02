@@ -68,7 +68,7 @@ fun UpdateSettingsContent(currentVersion: String, onCheck: () -> Unit) {
 @Composable
 private fun UpdateSettingsLightPreview() {
   PreviewHost(darkTheme = false, fillMaxSize = false) {
-    UpdateSettingsContent(currentVersion = "0.0.63", onCheck = {})
+    UpdateSettingsContent(currentVersion = "0.0.77", onCheck = {})
   }
 }
 
@@ -80,6 +80,6 @@ private fun UpdateSettingsLightPreview() {
 @Composable
 private fun UpdateSettingsDarkPreview() {
   PreviewHost(darkTheme = true, fillMaxSize = false) {
-    UpdateSettingsContent(currentVersion = "0.0.63", onCheck = {})
+    UpdateSettingsContent(currentVersion = "0.0.77", onCheck = {})
   }
 }

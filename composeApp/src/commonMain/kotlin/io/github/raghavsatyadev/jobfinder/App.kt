@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsHost
@@ -87,6 +88,7 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
   val updates = remember(koin) { koin.getOrNull<AppUpdates>() }
   val dark = savedDarkTheme()
   val showOnboarding by OnboardingStore.showOnboarding.collectAsStateWithLifecycle()
+  val onboardingSummary by OnboardingStore.summary.collectAsStateWithLifecycle()
   // Android reports this to the system as "fully drawn" (ReportDrawnWhen in MainActivity).
   LaunchedEffect(Unit) {
     withFrameNanos {}
@@ -95,6 +97,14 @@ fun App(navigation: Flow<TopLevel> = emptyFlow(), onFirstContentLoaded: () -> Un
   ThemeRevealHost(themeKey = io.github.raghavsatyadev.appkit.theme.AppThemeMode.of(dark)) {
     AppTheme(darkTheme = dark) {
       if (showOnboarding) {
+        // Re-running the setup guide from Settings returns to Settings on Step-1 system Back.
+        if (LocalNavigationEventDispatcherOwner.current != null) {
+          NavigationBackHandler(
+            state = rememberNavigationEventState(NavigationEventInfo.None),
+            isBackEnabled = onboardingSummary.hasCompletedOnboarding,
+            onBackCompleted = { OnboardingStore.dismissReplay() },
+          )
+        }
         JobFinderOnboardingScreen(
           onFinished = { OnboardingStore.complete(it) },
           onSkip = { OnboardingStore.dismissReplay() },

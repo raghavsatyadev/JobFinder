@@ -59,7 +59,7 @@ fun FloatingTabBar(
     selectedIndex = selectedIndex,
     onSelect = { idx -> tabs.getOrNull(idx)?.let(onSelect) },
     showLabels = true,
-    modifier = modifier.padding(horizontal = 16.dp),
+    modifier = modifier,
   )
 }
 

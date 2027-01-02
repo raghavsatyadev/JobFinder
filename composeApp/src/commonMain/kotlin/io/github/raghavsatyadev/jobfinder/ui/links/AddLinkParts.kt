@@ -112,7 +112,7 @@ internal fun Created(created: CreateLinkResponse, onDone: () -> Unit, onAddAnoth
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      EnergyVolumetricOrb(onClick = {}, active = true, hue = EnergyHue.Emerald, size = 84.dp) {
+      EnergyVolumetricOrb(onClick = null, active = true, hue = EnergyHue.Emerald, size = 84.dp) {
         Icon(
           vectorResource(Res.drawable.ic_check_circle_filled),
           contentDescription = null,

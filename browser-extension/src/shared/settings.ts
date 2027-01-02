@@ -97,7 +97,7 @@ const THEME_KEY = 'theme';
 
 export async function getTheme(): Promise<ThemeMode> {
   const got = await chrome.storage.local.get(THEME_KEY);
-  return got[THEME_KEY] === 'dark' ? 'dark' : 'light';
+  return got[THEME_KEY] === 'light' ? 'light' : 'dark';
 }
 
 export function setTheme(theme: ThemeMode): Promise<void> {
@@ -107,7 +107,7 @@ export function setTheme(theme: ThemeMode): Promise<void> {
 export function onThemeChange(listener: (theme: ThemeMode) => void): void {
   chrome.storage.onChanged.addListener((changes, area) => {
     const change = changes[THEME_KEY];
-    if (area === 'local' && change) listener(change.newValue === 'dark' ? 'dark' : 'light');
+    if (area === 'local' && change) listener(change.newValue === 'light' ? 'light' : 'dark');
   });
 }
 
